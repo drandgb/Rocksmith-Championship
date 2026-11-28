@@ -33,6 +33,7 @@ t = (t.replace("__SITE_ISO__", site_iso).replace("__SITE_DAY__", day(site_iso))
       .replace("__PLNEW__", open("plist_new.json").read() if os.path.exists("plist_new.json") else "{}")
       .replace("__LEVEL__", open("level.json").read() if os.path.exists("level.json") else "null")
       .replace("__DATAWEEK__", open("data_week.txt").read().strip())
+      .replace("__WINWEEK__", open("winners_week.txt").read().strip() if os.path.exists("winners_week.txt") else "0")
       .replace("__SBMAX__", str(max(map(int, sb["weeks"]))))
       .replace("__SBMIN__", str(min(map(int, sb["weeks"]))))
       # medal leaders worked out by a first build of the page in headless Chrome (build.sh); null if that step was skipped

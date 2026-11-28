@@ -7155,14 +7155,18 @@ async function prefPull(){try{const {data}=await ACCT.sb.auth.getUser(); const u
     [()=>renderNewWeekNote(),()=>renderDownloads(),()=>renderTwPast(),()=>acctBtn()].forEach(f=>{try{f()}catch(e){}})}}catch(e){}}
 function myPlayer(){return typeof ACCT!=="undefined"&&ACCT&&ACCT.claim&&ACCT.claim.status==="approved"?ACCT.claim.player:null}
 function myTiers(){const n=myPlayer(), p=n&&byName[n]; return p?String(p[8]||"").split(""):null}
+// the newest week whose winners list has been made (the sheet's "Generate winners list"; 0 if unknown): a week is only called
+// final, with its winners in, once that has run for it
+const WIN_WEEK=+"__WINWEEK__"||0, weekFinal=w=>!WIN_WEEK||WIN_WEEK>=w;
 function renderNewWeekNote(){
   const el=$("twnote"); if(!el)return; const w=TW_MAX, W=WEEKS[w-1];
   const days=W?(Date.now()-new Date(W[1]+"T00:00:00").getTime())/864e5:99;
-  if(!TW_LIVE||twWeek!==w||!SB.weeks[w]||days>3||lsGet(NW_SEEN)===String(w)){el.hidden=true;return}
+  const fin=weekFinal(w-1);   // (closed before the winners were in, saved as w-0.5: it shows again once they are)
+  if(!TW_LIVE||twWeek!==w||!SB.weeks[w]||days>3||lsGet(NW_SEEN)===String(w)||(!fin&&lsGet(NW_SEEN)===String(w-0.5))){el.hidden=true;return}
   const n=myPlayer(); let meds=[]; try{if(n)meds=twMedals(n,w-1,false)}catch(e){meds=[]}
   const songs=new Set((SB.weeks[w]||[]).filter(c=>c[3]&&!/^n\/a$/i.test(c[3])).map(c=>c[3].toLowerCase())).size;
-  el.innerHTML=`<button type="button" class="nwx" data-nw="x" aria-label="Close" title="Close">✕</button><div class="nwbody"><h2>Week ${w-1} is final · Week ${w} is on</h2>
-    <div class="sub">${n&&meds.length?`Your medals from Week ${w-1} (hover one to see what it's for). `:`Week ${w-1}'s winners are in. `}The new songs are out: ${songs} to download.</div>
+  el.innerHTML=`<button type="button" class="nwx" data-nw="x" aria-label="Close" title="Close">✕</button><div class="nwbody"><h2>${fin?`Week ${w-1} is final · `:""}Week ${w} is on</h2>
+    <div class="sub">${n&&meds.length?`Your medals from Week ${w-1}${fin?"":" so far"} (hover one to see what it's for). `:fin?`Week ${w-1}'s winners are in. `:""}The new songs are out: ${songs} to download.</div>
     ${n&&meds.length?`<div class="nwmeds">${meds.join("")}</div>`:""}${n?`<div class="nwgrid">${["nwSeason","nwRodman","nwElo"].map(f=>{try{return window[f](n,w-1)}catch(e){return ""}}).join("")}</div>`:""}</div>
     <div class="nwbtns"><button type="button" class="clear" data-nw="dl" style="background:var(--accent);color:#1a1004;font-weight:800">Download Week ${w} songs ↓</button>${n?`<button type="button" class="clear" data-nw="me">Go to my profile ›</button>`:""}</div>`;
   el.hidden=false;
@@ -7224,7 +7228,7 @@ function renderDownloads(){
 document.addEventListener("click",e=>{
   const nw=e.target.closest("[data-nw]");
   if(nw){const a=nw.dataset.nw;
-    if(a==="x"){lsSet(NW_SEEN,String(TW_MAX)); renderNewWeekNote(); return}
+    if(a==="x"){lsSet(NW_SEEN,String(weekFinal(TW_MAX-1)?TW_MAX:TW_MAX-0.5)); renderNewWeekNote(); return}
     if(a==="dl"){lsSet(DL_FOLD,null); renderDownloads(); const d=$("twdl"); if(d&&!d.hidden)d.scrollIntoView({behavior:"smooth",block:"start"}); return}
     if(a==="me"){const b=$("acctbtn"); if(b)b.click(); return}}
   if(e.target.closest("#twdl [data-dl=fold]")){lsSet(DL_FOLD,lsGet(DL_FOLD)===String(TW_MAX)?null:String(TW_MAX)); renderDownloads(); return}

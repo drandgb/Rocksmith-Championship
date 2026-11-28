@@ -185,3 +185,18 @@ except Exception as e:
     wm = json.load(open(wcache)) if os.path.exists(wcache) else None
     print("songsel: couldn't read the Song Selection List for the Week Maker, using the saved copy:", e)
 json.dump(wm, open("weekmaker.json", "w"))
+
+# The newest week whose winners list has been made: the "Generate winners list" script writes "Week N Winners List" in the
+# Song Selection List's NewWeekPost tab. Until it has run for a week, the page doesn't call that week final.
+# Written to winners_week.txt (the saved copy, or 0 = unknown, if the tab can't be read).
+ncache = "cache/winners_week.json"
+try:
+    nurl = f"https://docs.google.com/spreadsheets/d/{SSL_ID}/gviz/tq?tqx=out:csv&sheet=NewWeekPost"
+    text = urllib.request.urlopen(urllib.request.Request(nurl, headers={"User-Agent": "Mozilla/5.0"}), timeout=60).read().decode("utf-8")
+    found = [int(m) for m in re.findall(r"Week (\d+) Winners List", text)]
+    if not found: raise ValueError("no 'Week N Winners List' header")
+    ww = max(found); json.dump(ww, open(ncache, "w")); print("songsel: winners list made for Week", ww)
+except Exception as e:
+    ww = json.load(open(ncache)) if os.path.exists(ncache) else 0
+    print("songsel: couldn't read the winners list header, using the saved copy:", e, ww)
+open("winners_week.txt", "w").write(str(ww))
