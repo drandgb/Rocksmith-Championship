@@ -3606,7 +3606,9 @@ function hlParts0(w){eloBuild(); const I=sbIx(), L=[], G1=[], G2=[], G2b=[], G3=
   const both=xs=>xs.length>1?xs.slice(0,-1).join(", ")+" and "+xs[xs.length-1]:xs[0];
   const newc=played.filter(k=>I.wk[k][0]===w).map(nm); if(newc.length)G1.push(`🐣 **Welcome** to our new player${newc.length===1?"":"s"}: ${newc.join(", ")}`);
   // everyone back after missing at least the week before, the same as This Week's "Back from a break" and the Welcome back messages
-  const back=hmBack(w).map(x=>`@${x.n} (after ${x.away} week${x.away===1?"":"s"} away)`); if(back.length)G1.push(`🎟️ **Welcome back** to the championship, ${both(back)}!`);
+  // players away for the same number of weeks share one "(after N weeks away)", after the last of them
+  const bk=hmBack(w), aw=[...new Set(bk.map(x=>x.away))], back=aw.map(n=>`${both(bk.filter(x=>x.away===n).map(x=>"@"+x.n))} (after ${n} week${n===1?"":"s"} away)`);
+  if(back.length)G1.push(`🎟️ **Welcome back** to the championship, ${both(back)}!`);
   const ups=(WR.ups||[]).filter(u=>u[4]===w&&LVI.indexOf(u[3])>LVI.indexOf(u[2])).map(u=>`@${u[0]} (${PATHS[u[1]]} ${TIER_NAME[u[2]]||u[2]} → ${TIER_NAME[u[3]]||u[3]})`); if(ups.length)G1.push(`⬆️ **Rank-ups**: ${ups.join(", ")}`);
   // firsts: a medal collected for the first time ever this week, other than the ones the Host tab's player messages already cover
   const gains=[];   // every medal count that went up this week: who, which kind, the new total and how many were added
