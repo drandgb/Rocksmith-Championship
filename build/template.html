@@ -981,7 +981,7 @@ html.acctwait body{visibility:hidden}html.acctwait{background:var(--bg)}html.acc
 .engt{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0 4px}.engt th,.engt td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 .engt thead th{font-size:12px;color:var(--muted);font-weight:600}.engt thead th small{display:block;font-weight:400;font-size:11px;opacity:.8}
 .engt td.num small{display:block}.engt td.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.engt small.up{color:var(--s-green)}.engt small.slip{color:var(--s-red)}
-.engchart{width:100%;height:auto;display:block;margin:6px 0 4px}
+.englg{display:inline-block;width:10px;height:10px;border-radius:2px;vertical-align:-1px}.engsec .fetchwk{display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:8px;margin:8px 0}.engsec .fetchwk label{width:auto!important;margin:0!important;flex:none}.engsec .fetchwk select{width:auto!important;flex:0 1 auto;min-width:0;max-width:100%}.engchart{width:100%;height:auto;display:block;margin:6px 0 4px}
 /* motivation: next rung, nearest rival, welcome back, seasons, lapsed players, host highlights */
 .nwelo li .nwriv{grid-column:1/-1;font-size:.76rem;color:var(--muted);margin-top:-3px}.nwriv b{color:var(--fg);font-weight:700}.nwriv .nm{cursor:pointer;text-decoration:underline dotted}
 .hrnext{margin-top:-6px;grid-column:1/-1}.pc>.hrnext{margin-top:-10px}.hrnext ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px}.hrnext li{grid-template-columns:62px minmax(0,1fr) auto}.hrnext li:nth-child(2){border-top:0}@media(max-width:700px){.hrnext ul{grid-template-columns:1fr}.hrnext li:nth-child(2){border-top:1px solid var(--line)}}.hrnext .hnsong{font-size:.84rem;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hrnext .hnsong .fwgo{font-weight:600}.hrnext .nwr{font-size:.8rem;white-space:nowrap}.hrnext .nwr b{color:var(--s-green)}
@@ -3780,6 +3780,9 @@ const ENG_SHEET="2026-07-11", ENG_SITE="2026-10-05";
 // the events marked on the chart and given a column each in the table (short label, and the longer hover text)
 const ENG_EV=[["2026-07-11","Stats sheet","The stats sheet started (Jul 11, 2026)"],["2026-09-06","Ignition","The championship was added to Ignition (around Sep 6, 2026)"],
   ["2026-10-05","Website","The website started (Oct 5, 2026)"],["2026-11-19","GTA VI","GTA VI was released (Nov 19, 2026)"]];
+let ENG_YOY=null, ENG_WIN=null;   // the period picked for "Compared with the same weeks a year earlier"; the window maker of the last engStats()
+const engWin=(E,a,z)=>ENG_WIN?ENG_WIN(a,z):null;
+document.addEventListener("change",e=>{if(e.target.id!=="engyoy")return; ENG_YOY=+e.target.value; try{acctDraw()}catch(x){}});
 function engWeekOf(d){let w=null; WEEKS.forEach(x=>{if(x[1]<=d)w=x[0]}); return w}
 function engStats(){const nm=i=>SB.names[i].replace(/[*~]+$/,"").toLowerCase(), first={}, set={}, sc={};
   PLAYERS.forEach(p=>{first[p[0].toLowerCase()]=p[1]});
@@ -3790,7 +3793,7 @@ function engStats(){const nm=i=>SB.names[i].replace(/[*~]+$/,"").toLowerCase(), 
     const pl=av(ws.map(w=>set[w].size)), scr=av(ws.map(w=>sc[w]));
     return {a,z,n:ws.length,players:pl,scores:scr,per:scr/pl,newp:av(ws.map(w=>[...set[w]].filter(k=>first[k]===w).length)),
       back:av(ws.filter(w=>set[w-1]).map(w=>[...set[w]].filter(k=>set[w-1].has(k)).length/set[w].size))}};
-  const sw=engWeekOf(ENG_SHEET), tw=engWeekOf(ENG_SITE), last=TW_MAX-1;
+  ENG_WIN=win; const sw=engWeekOf(ENG_SHEET), tw=engWeekOf(ENG_SITE), last=TW_MAX-1;
   // a column per event: from its week up to the next event's; "Before all": the 12 weeks before the first
   const ev=ENG_EV.map(([dt,lab,tip])=>({w:engWeekOf(dt),lab,tip})), cols=[{lab:"Before all",tip:"The 12 weeks before the stats sheet started",x:win(ev[0].w-12,ev[0].w-1)}];
   ev.forEach((e,i)=>{const z=Math.min(i+1<ev.length?ev[i+1].w-1:last,last); cols.push({lab:e.lab,tip:e.tip,w:e.w,x:z>=e.w?win(e.w,z):null})});
@@ -3804,6 +3807,9 @@ function engSection(){const E=engStats(); if(!E.sheet||!E.site)return "";
   const cell=(x,f,g,prev,pct)=>x?`<td class="num">${g(f(x))}${prev?ch(f(x),f(prev),pct):""}</td>`:`<td class="num">–</td>`;
   const tbl=(cols)=>`<table class="engt"><thead><tr><th></th>${cols.map(c=>`<th title="${esc(c.tip||"")}">${c.h}<small>${c.x?span(c.x):c.w?`from Week ${c.w}, none finished yet`:""}</small></th>`).join("")}</tr></thead><tbody>${
     R.map(([lab,f,g],ri)=>`<tr><th>${lab}</th>${cols.map((c,i)=>cell(c.x,f,g,i?cols[i-1].x:null,ri===4)).join("")}</tr>`).join("")}</tbody></table>`;
+  // compared with a year earlier: one period at a time, picked in the dropdown (the table's columns; by default the newest with 4+ finished weeks)
+  const yrOf=x=>{if(!x)return null; let n=0; for(let w=x.a-52;w<=x.z-52;w++)if(E.set[w])n++; return n?engWin(E,x.a-52,x.z-52):null};
+  const yoyCols=E.cols.filter(c=>c.x), yi=yoyCols[ENG_YOY]?ENG_YOY:Math.max(0,yoyCols.map(c=>c.x.n>=4).lastIndexOf(true)), yc=yoyCols[yi];
   const yoy=cols=>`<table class="engt"><thead><tr><th></th>${cols.map(c=>`<th>${c.h}<small>${c.a&&c.b?`Weeks ${c.a.a}–${c.a.z} → ${c.b.a}–${c.b.z}`:""}</small></th>`).join("")}</tr></thead><tbody>${
     R.map(([lab,f,g],ri)=>`<tr><th>${lab}</th>${cols.map(c=>c.a&&c.b?`<td class="num">${g(f(c.a))} → ${g(f(c.b))}${ch(f(c.b),f(c.a),ri===4)}</td>`:`<td class="num">–</td>`).join("")}</tr>`).join("")}</tbody></table>`;
   // players per week: 2026 so far, and the same weeks a year earlier on the same scale, with the event lines
@@ -3811,21 +3817,23 @@ function engSection(){const E=engStats(); if(!E.sheet||!E.site)return "";
   const ws=[]; for(let w=TW_MAX-60;w<=TW_MAX;w++)if(E.set[w]&&wdate(w).slice(0,4)===Y)ws.push(w);
   const wsY=ws.map(w=>w-52).filter(w=>E.set[w]);
   const mx=Math.max(...ws.concat(wsY).map(w=>E.set[w].size)), W=620, H=120;
-  const chart=(L,shift,last)=>{const bw=W/L.length, x=w=>L.indexOf(w)*bw;
+  const chart=(L,shift,last,over)=>{const bw=W/L.length, x=w=>L.indexOf(w)*bw;
     // a dashed line where something happened (hover for what); every other label is a row lower so close ones don't overlap; a label that would run off the end goes on the line's left
     const mark=(w,lab,row,tip)=>{if(!L.includes(w))return ""; const end=x(w)+3+lab.length*5.4>W;
       return `<g${shift?' opacity=".55"':""}><title>${esc(tip||lab)}${shift?`, a year later`:""} (Week ${w+shift})</title><line x1="${x(w)-1}" x2="${x(w)-1}" y1="4" y2="${H}" stroke="var(--accent)" stroke-dasharray="3 3"/><text x="${end?x(w)-4:x(w)+3}" y="${12*(row||1)}" fill="var(--accent)" font-size="10"${end?' text-anchor="end"':""}>${lab}</text></g>`};
     return `<svg class="engchart" viewBox="0 0 ${W} ${H+16}" role="img" aria-label="Players per week, Weeks ${L[0]} to ${L[L.length-1]}">${L.map(w=>{const h=E.set[w].size/mx*(H-30);
-      return `<rect x="${x(w)+1}" y="${H-h}" width="${bw-2}" height="${h}" rx="1.5" fill="${shift?"#3a4256":w===TW_MAX?"var(--muted)":w>=E.tw?"var(--s-green)":w>=E.sw?"var(--s-blue)":"#3a4256"}"><title>Week ${w}${w===TW_MAX?" (so far)":""}: ${E.set[w].size} players</title></rect>`}).join("")}
+      const o=over&&E.set[w+shift], ho=o?E.set[w+shift].size/mx*(H-30):0;
+      return `<rect x="${x(w)+1}" y="${H-h}" width="${bw-2}" height="${h}" rx="1.5" fill="${shift?"#5b6478":w===TW_MAX?"var(--muted)":w>=E.tw?"var(--s-green)":w>=E.sw?"var(--s-blue)":"#3a4256"}"><title>Week ${w}${w===TW_MAX?" (so far)":""}: ${E.set[w].size} players</title></rect>${o?`<rect x="${x(w)+1+bw*.2}" y="${H-ho}" width="${Math.max(1,bw*.6-2)}" height="${ho}" rx="1.5" fill="var(--accent)" fill-opacity=".8"><title>Week ${w+shift}${w+shift===TW_MAX?" (so far)":""}: ${E.set[w+shift].size} players · a year earlier, Week ${w}: ${E.set[w].size}</title></rect>`:""}`}).join("")}
       ${E.ev.map((e,i)=>mark(e.w-shift,e.lab,i%2?2:1,e.tip)).join("")}<text x="0" y="${H+13}" fill="var(--muted)" font-size="10">Week ${L[0]}</text><text x="${W}" y="${H+13}" fill="var(--muted)" font-size="10" text-anchor="end">Week ${L[L.length-1]}${last?" (so far)":""}</text></svg>`};
-  const svg=ws.length?chart(ws,0,true):"", svgY=wsY.length?chart(wsY,52,false):"";
+  const svg=ws.length?chart(ws,0,true):"", svgY=wsY.length?chart(wsY,52,false,true):"";
   return `<div class="adm acctsec engsec"><h3>Engagement</h3>
     <p class="dim">Each column runs from its event to the next one (“Before all” is the 12 weeks before them). ${E.ev.map((e,i)=>{const t=e.tip.replace(/ \(.*\)$/,""); return `${esc(i&&/^[A-Z][a-z]/.test(t)?t.charAt(0).toLowerCase()+t.slice(1):t)} in Week ${e.w}`}).join(", ")}. Hover a heading or a dashed line for more. Complete weeks only: Week ${TW_MAX} isn't finished yet. Each change compares with the column to its left.</p>
     ${tbl(E.cols.map(c=>({h:c.lab,tip:c.tip,x:c.x,w:c.w})))}
     <h4>Players per week so far ${Y}</h4>${svg}
     <h4>Compared with the same weeks a year earlier</h4><p class="dim">2025 → 2026 over the same stretch of weeks, so a seasonal rise isn't mistaken for the sheet's or website's doing.</p>
-    ${yoy([{h:"Stats sheet weeks",a:E.yrSheet,b:E.sheet},{h:"Website weeks",a:E.yrSite,b:E.site}])}
-    ${svgY?`<h4>Players per week over the same range ${+Y-1}</h4><p class="dim">The same weeks a year earlier, on the same scale; the dashed lines are where this year's events fall.</p>${svgY}`:""}
+    ${yc?`<div class="row fetchwk"><label class="dim" for="engyoy">Weeks</label><select id="engyoy">${yoyCols.map((c,i)=>`<option value="${i}"${i===yi?" selected":""}>${esc(c.lab)} (Weeks ${c.x.a}–${c.x.z})</option>`).join("")}</select></div>
+    ${yoy([{h:yc.lab,a:yrOf(yc.x),b:yc.x}])}`:""}
+    ${svgY?`<h4>Players per week, ${+Y-1} and ${Y}</h4><p class="dim"><span class="englg" style="background:#5b6478"></span> ${+Y-1} with <span class="englg" style="background:var(--accent)"></span> ${Y} on top, week for week on the same scale; the dashed lines are where this year's events fall.</p>${svgY}`:""}
     <p class="dim">These show what changed, not why: seasons, song picks and word of mouth play a part too.</p></div>`}
 // the Friday post and the recruitment post remind you on their day: a badge on the profile button, the tab and the
 // section, from Friday (Saturday) in your own time until you copy the post that day
