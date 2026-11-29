@@ -3823,7 +3823,11 @@ function engSection(){const E=engStats(); if(!E.sheet||!E.site)return "";
       return `<g${shift?' opacity=".55"':""}><title>${esc(tip||lab)}${shift?`, a year later`:""} (Week ${w+shift})</title><line x1="${x(w)-1}" x2="${x(w)-1}" y1="4" y2="${H}" stroke="var(--accent)" stroke-dasharray="3 3"/><text x="${end?x(w)-4:x(w)+3}" y="${12*(row||1)}" fill="var(--accent)" font-size="10"${end?' text-anchor="end"':""}>${lab}</text></g>`};
     return `<svg class="engchart" viewBox="0 0 ${W} ${H+16}" role="img" aria-label="Players per week, Weeks ${L[0]} to ${L[L.length-1]}">${L.map(w=>{const h=E.set[w].size/mx*(H-30);
       const o=over&&E.set[w+shift], ho=o?E.set[w+shift].size/mx*(H-30):0;
-      return `<rect x="${x(w)+1}" y="${H-h}" width="${bw-2}" height="${h}" rx="1.5" fill="${shift?"#5b6478":w===TW_MAX?"var(--muted)":w>=E.tw?"var(--s-green)":w>=E.sw?"var(--s-blue)":"#3a4256"}"><title>Week ${w}${w===TW_MAX?" (so far)":""}: ${E.set[w].size} players</title></rect>${o?`<rect x="${x(w)+1+bw*.2}" y="${H-ho}" width="${Math.max(1,bw*.6-2)}" height="${ho}" rx="1.5" fill="var(--accent)" fill-opacity=".8"><title>Week ${w+shift}${w+shift===TW_MAX?" (so far)":""}: ${E.set[w+shift].size} players · a year earlier, Week ${w}: ${E.set[w].size}</title></rect>`:""}`}).join("")}
+      const base=`<rect x="${x(w)+1}" y="${H-h}" width="${bw-2}" height="${h}" rx="1.5" fill="${shift?"#5b6478":w===TW_MAX?"var(--muted)":w>=E.tw?"var(--s-green)":w>=E.sw?"var(--s-blue)":"#3a4256"}"><title>Week ${w}${w===TW_MAX?" (so far)":""}: ${E.set[w].size} players</title></rect>`;
+      if(!o)return base;
+      // this year's bar in front when it's lower or the same, behind when it's higher, so the shorter one always shows
+      const top=`<rect x="${x(w)+1}" y="${H-ho}" width="${bw-2}" height="${ho}" rx="1.5" fill="var(--accent)"><title>Week ${w+shift}${w+shift===TW_MAX?" (so far)":""}: ${E.set[w+shift].size} players · a year earlier, Week ${w}: ${E.set[w].size}</title></rect>`;
+      return E.set[w+shift].size>E.set[w].size?top+base:base+top}).join("")}
       ${E.ev.map((e,i)=>mark(e.w-shift,e.lab,i%2?2:1,e.tip)).join("")}<text x="0" y="${H+13}" fill="var(--muted)" font-size="10">Week ${L[0]}</text><text x="${W}" y="${H+13}" fill="var(--muted)" font-size="10" text-anchor="end">Week ${L[L.length-1]}${last?" (so far)":""}</text></svg>`};
   const svg=ws.length?chart(ws,0,true):"", svgY=wsY.length?chart(wsY,52,false,true):"";
   return `<div class="adm acctsec engsec"><h3>Engagement</h3>
@@ -3833,7 +3837,7 @@ function engSection(){const E=engStats(); if(!E.sheet||!E.site)return "";
     <h4>Compared with the same weeks a year earlier</h4><p class="dim">2025 → 2026 over the same stretch of weeks, so a seasonal rise isn't mistaken for the sheet's or website's doing.</p>
     ${yc?`<div class="row fetchwk"><label class="dim" for="engyoy">Weeks</label><select id="engyoy">${yoyCols.map((c,i)=>`<option value="${i}"${i===yi?" selected":""}>${esc(c.lab)} (Weeks ${c.x.a}–${c.x.z})</option>`).join("")}</select></div>
     ${yoy([{h:yc.lab,a:yrOf(yc.x),b:yc.x}])}`:""}
-    ${svgY?`<h4>Players per week, ${+Y-1} and ${Y}</h4><p class="dim"><span class="englg" style="background:#5b6478"></span> ${+Y-1} with <span class="englg" style="background:var(--accent)"></span> ${Y} on top, week for week on the same scale; the dashed lines are where this year's events fall.</p>${svgY}`:""}
+    ${svgY?`<h4>Players per week, ${+Y-1} and ${Y}</h4><p class="dim"><span class="englg" style="background:#5b6478"></span> ${+Y-1} and <span class="englg" style="background:var(--accent)"></span> ${Y}, week for week on the same scale, the lower bar in front; the dashed lines are where this year's events fall.</p>${svgY}`:""}
     <p class="dim">These show what changed, not why: seasons, song picks and word of mouth play a part too.</p></div>`}
 // the Friday post and the recruitment post remind you on their day: a badge on the profile button, the tab and the
 // section, from Friday (Saturday) in your own time until you copy the post that day
