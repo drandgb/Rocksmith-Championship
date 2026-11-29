@@ -3718,7 +3718,7 @@ function hlParts0(w){eloBuild(); const I=sbIx(), L=[], G1=[], G2=[], G2b=[], G3=
   // new records: site records, then personal bests (one line per player, starting with the @name)
   try{const R=recWeek(w), it=r=>`${recWhat(r)} ${recNum(r.v)} on ${r.c[3]}`, by=f=>{const o={}; R.filter(f).forEach(r=>(o[r.n]=o[r.n]||[]).push(r)); return Object.entries(o).sort((a,b)=>b[1].length-a[1].length||a[0].localeCompare(b[0]))};
     const S=by(r=>r.site), P=by(r=>!r.site&&r.prev!=null);
-    if(S.length)G2c.push(`🏆 **New site records** this week:`,...S.map(([n,L])=>`@${n} · `+L.map(r=>`${it(r)}${r.sitePrev!=null?(r.siteBy&&r.siteBy.toLowerCase()===n.toLowerCase()?` (beating their own record of ${recNum(r.sitePrev)})`:` (previous record ${recNum(r.sitePrev)} by ${r.siteBy})`):""}`).join(" · ")));
+    if(S.length)G2c.push(`🏆 **New site records** this week:`,...S.map(([n,L])=>`@${n} · `+L.map(r=>`${it(r)}${r.sitePrev!=null?(r.siteBy&&r.siteBy.toLowerCase()===n.toLowerCase()?` (beating their own record of ${recNum(r.sitePrev)})`:` (previous record ${recNum(r.sitePrev)} by @${(typeof twCanon==="function"&&twCanon(r.siteBy))||r.siteBy})`):""}`).join(" · ")));
     if(P.length)G2c.push(`⭐ **New personal bests** this week:`,...P.map(([n,L])=>`@${n} · `+L.map(r=>`${it(r)} (up from ${recNum(r.prev)})`).join(" · ")))}catch(e){}
   [G1,G2,G2b,G2c,G3,G4].forEach(g=>{if(g.length)out.push(g)});
   if(!(G1.length||G2.length||G2b.length||G2c.length||G3.length||G4.length))out.push(["Nothing to highlight yet."]);
