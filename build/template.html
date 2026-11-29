@@ -1683,6 +1683,19 @@ footer{color:var(--dim);font-size:.78rem;border-top:1px solid var(--line);paddin
 .bn .bn-stripe{position:absolute;left:16px;right:16px;bottom:6px;height:2px;display:flex;gap:4px}.bn .bn-stripe i{flex:1;border-radius:3px}
 .bn .bn-top{display:flex;gap:14px;align-items:stretch;height:40px}
 .bn .bn-who{width:170px;flex:none;display:flex;flex-direction:column;justify-content:space-between}
+/* anniversary week: a slice of cake and the years beside the name (the name shortens to make room) */
+.bn-nmrow{display:flex;align-items:center;gap:5px;min-width:0}.bn-nmrow .bn-nm{min-width:0}
+.bn-cake{flex:none;display:inline-flex;align-items:center;gap:1px;padding:1px 6px 1px 3px;border-radius:999px;font:800 12px/1 var(--f-display);color:#3a1630;background:linear-gradient(180deg,#ffd6ea,#ff8fc4);border:1px solid #ffe3f0;box-shadow:0 0 8px rgba(255,140,200,.45)}.bn-cake b{font-weight:800}
+/* anniversary week: the whole banner as a birthday cake (white frosting with sprinkles), dark text on it */
+.bn.bn-bday{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='70'%3E%3Cg stroke-linecap='round' stroke-width='3'%3E%3Cline x1='8' y1='10' x2='15' y2='6' stroke='%23ff6fa8'/%3E%3Cline x1='38' y1='8' x2='40' y2='16' stroke='%234fc3ff'/%3E%3Cline x1='66' y1='14' x2='73' y2='18' stroke='%23ffc83d'/%3E%3Cline x1='20' y1='34' x2='27' y2='38' stroke='%237ee08a'/%3E%3Cline x1='52' y1='36' x2='55' y2='29' stroke='%23b48cff'/%3E%3Cline x1='80' y1='42' x2='84' y2='35' stroke='%23ff6fa8'/%3E%3Cline x1='6' y1='58' x2='12' y2='62' stroke='%23ffc83d'/%3E%3Cline x1='34' y1='60' x2='41' y2='57' stroke='%23ff8a4c'/%3E%3Cline x1='64' y1='62' x2='66' y2='55' stroke='%234fc3ff'/%3E%3C/g%3E%3C/svg%3E") 0 0/90px 70px,radial-gradient(120% 140% at 0% 0%,#ffffff 0%,#fff6fa 55%,#ffeaf3 100%);border-color:#f3c6da;color:#2a2230}
+.bn.bn-bday .bn-nm,.bn.bn-bday .bn-st b,.bn.bn-bday .bn-elo,.bn.bn-bday .bn-st.bn-lv small em{color:#2a2230}
+.bn.bn-bday .bn-st small,.bn.bn-bday .bn-tg,.bn.bn-bday .bn-st b i,.bn.bn-bday .bn-seas .bn-swk{color:#6f6478}
+.bn.bn-bday .bn-st,.bn.bn-bday .bn-tg,.bn.bn-bday .bn-elo{background:rgba(255,255,255,.9);border-color:#ecd2df}
+.bn.bn-bday .bn-st.bn-lv{background:linear-gradient(180deg,color-mix(in srgb,var(--pc) 22%,#fff),color-mix(in srgb,var(--pc) 8%,#fff));border-color:color-mix(in srgb,var(--pc) 70%,#fff)}
+.bn.bn-bday .bn-st.bn-lv small{color:color-mix(in srgb,var(--pc) 75%,#000)}
+.bn.bn-bday .bn-seas{color:#b07a10}
+.bn.bn-bday .bn-st.bn-r1 b,.bn.bn-bday .bn-elo.bn-e1 small{color:#b58600}
+.bn.bn-bday .bn-elo.bn-e2 small{color:#5d6675}
 .bn .bn-nm{font:800 20px/21px var(--f-display);height:21px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#e9edf5}
 .bn .bn-tags{display:flex;gap:6px;align-items:stretch}
 .bn .bn-tg{flex:1;display:flex;align-items:baseline;justify-content:center;padding-top:1.9px!important;padding-bottom:.1px!important;gap:4px;font:700 10.5px/1 var(--f-display);letter-spacing:.06em;color:#8b93a7;border:1px solid #2c4155;background:#142231;border-radius:6px;padding:1px 0}
@@ -9541,6 +9554,10 @@ function bnLevel(n,pi){if(typeof LEVEL==="undefined"||!LEVEL||!LEVEL.paths)retur
 function bnSeasonGain(n,pi){try{eloBuild(); const id=seasonOf(Math.min(TW_MAX,ELO_DONE)); if(!id)return null; const [a]=seasonRange(id), k=lvKey(n), l0=lvAt(pi,k,a-1), l1=lvAt(pi,k,ELO_DONE);
   return l0!=null&&l1!=null&&l1-l0>=.05?l1-l0:null}catch(e){return null}}
 const BN_MED_MAX=8;   // every banner holds up to 8 medals, spaced the same way, so they never get squeezed
+// how many years ago the player first played, when it's their anniversary week (the current week, as on the Anniversaries panel); else 0
+function bnAnniv(n){try{const w=TW_MAX, W=WEEKS[w-1], p=byName[n]; if(!W||!p||!(p[1]<w))return 0; const fw=WEEKS[p[1]-1]; if(!fw)return 0;
+  const s0=new Date(W[1]+"T00:00:00"), s1=new Date(s0.getTime()+7*864e5), fd=new Date(fw[1]+"T00:00:00");
+  for(const y of [s0.getFullYear(),s1.getFullYear()]){const a=new Date(y,fd.getMonth(),fd.getDate()), yrs=y-fd.getFullYear(); if(yrs>0&&a>=s0&&a<s1)return yrs} return 0}catch(e){return 0}}
 function bannerHtml(n){
   const p=byName[n]; if(!p)return ""; const T=String(p[8]||"").split(""), v=(WR.wins[n]||[]).reduce((a,x)=>[a[0]+x[0],a[1]+x[1],a[2]+x[2]],[0,0,0]);   // all-time wins (not the year picked on the Winners tab)
   const tier=t=>t&&t!=="?"?t:"–", tc=t=>TIER_C[t]||"#8b93a7";
@@ -9581,7 +9598,7 @@ function bannerHtml(n){
   const winsB=v[1]+(hk>=2?`<span class="bn-hot" title="Won a challenge in each of the last ${hk} weeks">${flame}${hk}</span>`:"");  // a badge beside the number
   const pk=+p[5]||0, weeksB=p[3]+(pk>=2?`<span class="bn-hot bn-ply" title="Played in each of the last ${pk} weeks">${flame}${pk}</span>`:"");   // play streak, same badge
   // best rank highlight: #1 gold, #2 silver, #3 bronze
-  return `<div class="bn"><div class="bn-top"><div class="bn-who"><div class="bn-nm">${esc(n)}</div><div class="bn-tags">${["L","R","B"].map((l,i)=>`<span class="bn-tg">${l}<b style="color:${tc(T[i])}">${tier(T[i])}</b></span>`).join("")}</div></div>
+  return `<div class="bn${bnAnniv(n)?" bn-bday":""}"><div class="bn-top"><div class="bn-who"><div class="bn-nmrow"><div class="bn-nm">${esc(n)}</div>${(()=>{const y=bnAnniv(n); return y?`<span class="bn-cake" title="${y} year${y===1?"":"s"} since their first week">🍰<b>${y}</b></span>`:""})()}</div><div class="bn-tags">${["L","R","B"].map((l,i)=>`<span class="bn-tg">${l}<b style="color:${tc(T[i])}">${tier(T[i])}</b></span>`).join("")}</div></div>
     <div class="bn-stats">${st("Weeks",weeksB,"bn-num")}${st("Wins",winsB,"bn-num"+(hk>=2?" bn-hotbox":""))}${["Lead","Rhythm","Bass"].map((pn,pi)=>{const L=bnLevel(n,pi), g=L?bnSeasonGain(n,pi):null; return st(`${pn==="Rhythm"?"Rhy":pn} <em>LVL</em>`,L?(g?`<span class="bn-gain" title="Player level gained this season">+${g.toFixed(1)}</span>`:"")+String(Math.floor(L.v)):"–","bn-lv bn-lv"+pi)}).join("")}</div></div>
     <div class="bn-meds"><div class="bn-medrow" style="--n:${meds.length}">${meds.join("")}</div>${(()=>{try{eloBuild(); const id=seasonOf(ELO_DONE); if(!id)return ""; const ps=[0,1,2].map(pi=>{   // this season's standing on each path (their best class)
       let best=null; Object.entries(seasonF1(pi,id)).forEach(([c,L])=>{const i=L.findIndex(x=>x.n.toLowerCase()===key); if(i>=0&&(!best||i<best.i))best={i,c,p:L[i].p}}); if(!best)return "";
