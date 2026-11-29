@@ -7226,9 +7226,11 @@ function nwElo(n,w){const k=skKey(n), kp=skKeep(k), T=tsBuildX();
     const mv=x[2]<SKG_MIN?`<small data-tip="Provisional: ${x[2]} of ${SKG_MIN} games">new</small>`:skMove(pi,k,w,kp," → ")||"";
     return `<li class="${t.trim()}" style="--pc:${PATH_C[pi]}"><span class="nwp">${PATHS[pi]}</span><b class="nwv" style="color:${eloBand(x[1],pi)[2]}">${Math.round(x[1])}</b><span class="nwd" data-tip="${esc(`From ${Math.round(was)} to ${Math.round(x[1])}`+(()=>{const t=skWhy(pi,k,w,w); return t?"\n\n"+t:""})())}">${d>0?eloD(d):"–"}</span><span class="nwr">${eloBandTag(x[1],pi)}${mv}</span></li>`}).join("");
   return rows?`<div class="nwelo"><div class="nwelo-h">Relative skill after Week ${w} <span class="elohelp" data-tip="${esc(SK_TIP)}">ⓘ</span></div><div class="nwelo-s">Your rating · ▲ gained in Week ${w} · your rank</div><ul>${rows}</ul></div>`:""}
-// the song's tunings on the paths it's played on: one line if they're all the same, else per path
+// the song's tunings on the paths it's played on: one line if they're all the same, else grouped by tuning (L, R: E Standard · B: Drop D),
+// each path letter in its path's colour
 function dlTune(s){const ps=[...new Set(s.ch.map(c=>c[0]))].sort(), t=ps.map(p=>[p,tuneShow(s.song,p)]).filter(x=>x[1]); if(!t.length)return "";
-  const same=t.every(x=>x[1]===t[0][1]); return `<small class="dltun"><span class="tunpill" data-tip="Tuning (Song Selection List)">${same?esc(t[0][1]):t.map(([p,v])=>`${"LRB"[p]}: ${esc(v)}`).join(" · ")}</span></small>`}
+  const same=t.every(x=>x[1]===t[0][1]), g=[...new Set(t.map(x=>x[1]))].map(v=>[t.filter(x=>x[1]===v).map(x=>x[0]),v]);
+  return `<small class="dltun"><span class="tunpill" data-tip="Tuning (Song Selection List)">${same?esc(t[0][1]):`<span>${g.map(([P,v])=>`${P.map(p=>`<b style="color:${PATH_C[p]}">${"LRB"[p]}</b>`).join(", ")}: ${esc(v)}`).join(" · ")}</span>`}</span></small>`}
 function renderDownloads(){
   const el=$("twdl"); if(!el)return; const w=twWeek;   // the week shown on This Week (any week with a scoreboard)
   const cards=(SB.weeks[w]||[]).filter(c=>c[3]&&!/^n\/a$/i.test(c[3]));
