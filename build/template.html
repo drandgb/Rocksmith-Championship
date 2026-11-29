@@ -7786,7 +7786,7 @@ function hmRedraw(){try{acctBtn()}catch(e){} try{const t=document.querySelector(
   try{const T=document.querySelector('.accttabs [data-accttab="host"]'); if(T){const L=hostTabLabel(); if(T.innerHTML!==L)T.innerHTML=L}}catch(e){}}
 function hmImpLoad(){if(!ACCT.sb||HM_IMP.st===null||(HM_IMP.st!==undefined&&Date.now()-HM_IMP.t<30000))return; HM_IMP.st=null;
   ACCT.sb.from("improve_posted").select("week,item,at,by_player").gte("week",TW_MAX-12).then(({data,error})=>{HM_IMP.t=Date.now();
-    if(error){HM_IMP.st=false}else{const P={}, G={}; (data||[]).forEach(r=>{(P[r.week]=P[r.week]||{})[r.item]=1; (G[r.week]=G[r.week]||[]).push(r)}); HM_IMP.st=P; HM_IMP.log=G} hmRedraw()})}
+    if(error){HM_IMP.st=false}else{const P={}, G={}; (data||[]).forEach(r=>{(P[r.week]=P[r.week]||{})[r.item]=1; (G[r.week]=G[r.week]||[]).push(r)}); HM_IMP.st=P; HM_IMP.log=G} hmRedraw()},()=>{HM_IMP.t=Date.now(); HM_IMP.st=false; hmRedraw()})}
 function hmImpMark(w,keys){
   if(HM_IMP.st&&typeof HM_IMP.st==="object"){const P=HM_IMP.st; P[w]=P[w]||{}; keys.forEach(k=>P[w][k]=1);
     const G=HM_IMP.log=HM_IMP.log||{}, at=new Date().toISOString(); G[w]=(G[w]||[]).concat(keys.map(item=>({week:w,item,at,by_player:ACCT.claim&&ACCT.claim.player||null})));
@@ -9427,12 +9427,15 @@ function acctProfile(n){
   return `<div class="acctsec acctlead"${leads?"":" hidden"}><div id="acct-lead" class="plead" data-n="${esc(n)}">${leads}</div></div><div class="acctsec"><h3>Player profile</h3><div id="acct-p"></div></div>${WR.wins[n]?`<div class="acctsec"><h3>Win profile</h3><div id="acct-w"></div></div>`:""}${hosts[n]?`<div class="acctsec"><h3>Host profile</h3><div id="acct-h"></div></div>`:""}`;
 }
 // header button and dialog
+let BTN_RETRY=0;   // a redraw once the time for keeping old badges is up
 function acctBtn(){const b=$("acctbtn"); b.hidden=!ACCT.on; try{renderSbEmpty()}catch(e){} try{twGoals()}catch(e){console.error(e)}
   // while the login is still loading, leave the button as it is (the copy from the last visit), so its badges don't flash off and on
   if(!ACCT.ready||ACCT.loading)return;
   // a badge whose data hasn't loaded yet keeps the one already on the button until it has
   const was={}; b.querySelectorAll(".nbadge[data-bk]").forEach(x=>was[x.dataset.bk]=x.outerHTML);
-  const held=(k,f)=>{try{const wait=k==="lk"?!WL_LOADED:k==="rp"?ACCT.rposts===undefined||!!ACCT.rpLoading:k==="hl"||k==="hm"||k==="fri"?HM_IMP.st===undefined||HM_IMP.st===null:k==="iss"||k==="ty"?TY_DIS===undefined||TY_DIS===null:k==="cd"?!WCLOSE_ON:false; if(wait){try{f()}catch(e){} return was[k]||""} return f()}catch(e){return was[k]||""}};   /* while waiting, f() still runs once so the data it needs starts loading (the button is redrawn when it arrives); otherwise a badge kept from the last visit stayed until the profile was opened */
+  // (a badge that can't be due without that data, like 📣 on any day but Friday, isn't kept; nor is one kept 20 s after the page opened)
+  const could={fri:()=>new Date().getDay()===5};
+  const held=(k,f)=>{try{if(could[k]&&!could[k]())return ""; const wait=performance.now()<20000&&(k==="lk"?!WL_LOADED:k==="rp"?ACCT.rposts===undefined||!!ACCT.rpLoading:k==="hl"||k==="hm"||k==="fri"?HM_IMP.st===undefined||HM_IMP.st===null:k==="iss"||k==="ty"?TY_DIS===undefined||TY_DIS===null:k==="cd"?!WCLOSE_ON:false); if(wait){try{f()}catch(e){} if(!BTN_RETRY)BTN_RETRY=setTimeout(()=>{BTN_RETRY=0; try{acctBtn()}catch(e){}},Math.max(1000,20500-performance.now())); return was[k]||""} return f()}catch(e){return was[k]||""}};   /* while waiting, f() still runs once so the data it needs starts loading (the button is redrawn when it arrives); otherwise a badge kept from the last visit stayed until the profile was opened */
   b.title=ACCT.claim&&ACCT.claim.status==="approved"?"Opens your profile: your own stats page, last week's medals, your song ratings and your forum signature banner"
     :ACCT.claim?"Opens your profile. Your player claim is waiting for an admin to approve it"
     :ACCT.user?"Opens your profile, where you can claim your player name so you can rate songs and sign up to host"
