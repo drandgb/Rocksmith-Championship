@@ -8493,7 +8493,7 @@ function tyDisLoad(){if(!acctOn()||!ACCT.sb||TY_DIS===null)return; TY_DIS=null;
   ACCT.sb.from("check_dismiss").select("key,kind,week,label,at,by_player").then(({data,error})=>{TY_DIS=error?false:Object.fromEntries((data||[]).map(r=>[r.key,r])); TYPO_CACHE=null; try{acctBtn(); if($("acct").open)acctDraw()}catch(e){}})}
 const tyDisOk=()=>{if(TY_DIS===undefined)tyDisLoad(); return !!TY_DIS};
 // the 🔍 count: new likely typos not dismissed; 0 until the dismissals have loaded, so the badge doesn't show and then vanish
-const tyNewN=()=>{if(TY_DIS===undefined||TY_DIS===null){tyDisOk(); return 0} try{return typoScan().nNew||0}catch(e){return 0}};
+const tyNewN=()=>{if(TY_DIS===undefined||TY_DIS===null){tyDisOk(); return 0} if(TY_DIS===false)return 0;   /* (the dismissed list couldn't be read: no count rather than every check counted as new) */ try{return typoScan().nNew||0}catch(e){return 0}};
 // the dismiss button's data: the issue's key, kind, week and a short label for the fix log
 const TY_DATA={};
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-tydis]"); if(!b||!TY_DIS)return; e.preventDefault(); const d=TY_DATA[b.dataset.tydis]; if(!d)return; b.disabled=true;
@@ -9491,7 +9491,8 @@ function acctBtn(){const b=$("acctbtn"); b.hidden=!ACCT.on; try{renderSbEmpty()}
   // (a badge that can't be due without that data isn't kept: 📣 the Friday post on any day but Friday, 📢 the recruitment post from Monday
   // to Friday; nor is one kept 20 s after the page opened)
   const could={fri:()=>new Date().getDay()===5, rp:()=>[6,0].includes(new Date().getDay())};
-  const held=(k,f)=>{try{if(could[k]&&!could[k]())return ""; const wait=performance.now()<20000&&(k==="lk"?!WL_LOADED:k==="rp"?ACCT.rposts===undefined||!!ACCT.rpLoading||!WL_LOADED||!WCLOSE_ON:k==="hl"||k==="hm"||k==="fri"?HM_IMP.st===undefined||HM_IMP.st===null:k==="iss"||k==="ty"?TY_DIS===undefined||TY_DIS===null:k==="cd"?!WCLOSE_ON:false); if(wait){try{f()}catch(e){} if(!BTN_RETRY)BTN_RETRY=setTimeout(()=>{BTN_RETRY=0; try{acctBtn()}catch(e){}},Math.max(1000,20500-performance.now())); return was[k]||""} return f()}catch(e){return was[k]||""}};   /* while waiting, f() still runs once so the data it needs starts loading (the button is redrawn when it arrives); otherwise a badge kept from the last visit stayed until the profile was opened */
+  const held=(k,f)=>{try{if(could[k]&&!could[k]())return ""; const wait=performance.now()<20000&&(k==="lk"?!WL_LOADED:k==="rp"?ACCT.rposts===undefined||!!ACCT.rpLoading||!WL_LOADED||!WCLOSE_ON:k==="hl"||k==="hm"||k==="fri"?HM_IMP.st===undefined||HM_IMP.st===null:k==="iss"||k==="ty"?TY_DIS===undefined||TY_DIS===null:k==="cd"?!WCLOSE_ON:false); if(wait){try{f()}catch(e){} if(k==="ty")return "";   /* 🔍 isn't kept from the last visit: it only shows once this visit's checks are in, so it can't flash */
+    if(!BTN_RETRY)BTN_RETRY=setTimeout(()=>{BTN_RETRY=0; try{acctBtn()}catch(e){}},Math.max(1000,20500-performance.now())); return was[k]||""} return f()}catch(e){return was[k]||""}};   /* while waiting, f() still runs once so the data it needs starts loading (the button is redrawn when it arrives); otherwise a badge kept from the last visit stayed until the profile was opened */
   b.title=ACCT.claim&&ACCT.claim.status==="approved"?"Opens your profile: your own stats page, last week's medals, your song ratings and your forum signature banner"
     :ACCT.claim?"Opens your profile. Your player claim is waiting for an admin to approve it"
     :ACCT.user?"Opens your profile, where you can claim your player name so you can rate songs and sign up to host"
