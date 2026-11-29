@@ -3833,10 +3833,14 @@ const todayKey=()=>{const d=new Date(); return d.getFullYear()+"-"+(d.getMonth()
 const friPosted=w=>{try{hmImpLoad(); return (hmImpPosted()[w]||{}).friposted?((HM_IMP.log||{})[w]||[]).find(r=>r.item==="friposted")||{}:null}catch(e){return null}};
 function friDue(){try{return (isCurHost()||!!ACCT.admin)&&hostTab()&&new Date().getDay()===5&&!friPosted(TW_MAX)&&!!friText()}catch(e){return false}}
 // the recruitment post counts as done once a link for the running week is saved (or one posted today)
-const rpDone=()=>{try{const L=ACCT.rposts||[], today=rpIso(new Date()); return L.some(r=>r.on===today||(()=>{try{return weekOfDate(r.on)[0]===TW_MAX}catch(e){return false}})())}catch(e){return false}};
-function rpDue(){try{if(!ACCT.admin||new Date().getDay()!==6)return false; if(ACCT.rposts===undefined){ACCT.rposts=[]; ACCT.rpLoading=true; rpLoad().finally(()=>{ACCT.rpLoading=false; try{acctBtn()}catch(e){}})} return !ACCT.rpLoading&&ACCT.rposts!=null&&!rpDone()}catch(e){return false}}
+const rpDone=()=>{try{const L=ACCT.rposts||[], n=rpWeek(); return L.some(r=>{try{return weekOfDate(r.on)[0]>=n}catch(e){return false}})}catch(e){return false}};
+// 📢 (admins): from when the new week has started until a recruitment post is added for it. A week has started once its forum post
+// link is added, the week close countdown of the week before has run out, or the winners list of the week before has been made
+function weekStarted(n){try{return !!(WPOSTS&&WPOSTS[n])||!!(closeFor(n-1)&&Date.now()>=new Date(closeFor(n-1).ends_at).getTime())||(WIN_WEEK>=n-1&&WIN_WEEK>0)}catch(e){return false}}
+const rpWeek=()=>[TW_NEXT,TW_MAX].find(n=>n&&weekStarted(n))||0;
+function rpDue(){try{if(!ACCT.admin||!rpWeek())return false; if(ACCT.rposts===undefined){ACCT.rposts=[]; ACCT.rpLoading=true; rpLoad().finally(()=>{ACCT.rpLoading=false; try{acctBtn()}catch(e){}})} return !ACCT.rpLoading&&ACCT.rposts!=null&&!rpDone()}catch(e){return false}}
 const friBadge=()=>!hmImpWait()&&friDue()?`<span class="nbadge nbemo" data-bk="fri" title="It's Friday: time for the Friday post">📣</span>`:"";
-const rpBadge=()=>rpDue()?`<span class="nbadge nbemo" data-bk="rp" title="It's Saturday: time for the recruitment post">📢</span>`:"";
+const rpBadge=()=>rpDue()?`<span class="nbadge nbemo" data-bk="rp" title="Week ${rpWeek()} has started: time for the recruitment post">📢</span>`:"";
 function friSection(){if(new Date().getDay()!==5)return "";   // only on Fridays (your own time), and not worked out on other days
   const t=friText(); if(!t)return "";
   return `<div class="adm acctsec hlbox fribox"><h3>Friday post${friBadge()}</h3><p class="dim">A reminder for the forum thread before the weekend: play streaks with no score yet this week, and this week's challenges nobody can win yet, each with the players in that class who've played other challenges this week but not that one.</p>
@@ -9438,10 +9442,9 @@ function acctBtn(){const b=$("acctbtn"); b.hidden=!ACCT.on; try{renderSbEmpty()}
   if(!ACCT.ready||ACCT.loading)return;
   // a badge whose data hasn't loaded yet keeps the one already on the button until it has
   const was={}; b.querySelectorAll(".nbadge[data-bk]").forEach(x=>was[x.dataset.bk]=x.outerHTML);
-  // (a badge that can't be due without that data isn't kept: 📣 the Friday post on any day but Friday, 📢 the Reddit recruitment post
-  // on any day but Saturday; nor is one kept 20 s after the page opened)
-  const could={fri:()=>new Date().getDay()===5, rp:()=>new Date().getDay()===6};
-  const held=(k,f)=>{try{if(could[k]&&!could[k]())return ""; const wait=performance.now()<20000&&(k==="lk"?!WL_LOADED:k==="rp"?ACCT.rposts===undefined||!!ACCT.rpLoading:k==="hl"||k==="hm"||k==="fri"?HM_IMP.st===undefined||HM_IMP.st===null:k==="iss"||k==="ty"?TY_DIS===undefined||TY_DIS===null:k==="cd"?!WCLOSE_ON:false); if(wait){try{f()}catch(e){} if(!BTN_RETRY)BTN_RETRY=setTimeout(()=>{BTN_RETRY=0; try{acctBtn()}catch(e){}},Math.max(1000,20500-performance.now())); return was[k]||""} return f()}catch(e){return was[k]||""}};   /* while waiting, f() still runs once so the data it needs starts loading (the button is redrawn when it arrives); otherwise a badge kept from the last visit stayed until the profile was opened */
+  // (a badge that can't be due without that data isn't kept: 📣 the Friday post on any day but Friday; nor is one kept 20 s after the page opened)
+  const could={fri:()=>new Date().getDay()===5};
+  const held=(k,f)=>{try{if(could[k]&&!could[k]())return ""; const wait=performance.now()<20000&&(k==="lk"?!WL_LOADED:k==="rp"?ACCT.rposts===undefined||!!ACCT.rpLoading||!WL_LOADED||!WCLOSE_ON:k==="hl"||k==="hm"||k==="fri"?HM_IMP.st===undefined||HM_IMP.st===null:k==="iss"||k==="ty"?TY_DIS===undefined||TY_DIS===null:k==="cd"?!WCLOSE_ON:false); if(wait){try{f()}catch(e){} if(!BTN_RETRY)BTN_RETRY=setTimeout(()=>{BTN_RETRY=0; try{acctBtn()}catch(e){}},Math.max(1000,20500-performance.now())); return was[k]||""} return f()}catch(e){return was[k]||""}};   /* while waiting, f() still runs once so the data it needs starts loading (the button is redrawn when it arrives); otherwise a badge kept from the last visit stayed until the profile was opened */
   b.title=ACCT.claim&&ACCT.claim.status==="approved"?"Opens your profile: your own stats page, last week's medals, your song ratings and your forum signature banner"
     :ACCT.claim?"Opens your profile. Your player claim is waiting for an admin to approve it"
     :ACCT.user?"Opens your profile, where you can claim your player name so you can rate songs and sign up to host"
