@@ -7155,9 +7155,10 @@ async function prefPull(){try{const {data}=await ACCT.sb.auth.getUser(); const u
     [()=>renderNewWeekNote(),()=>renderDownloads(),()=>renderTwPast(),()=>acctBtn()].forEach(f=>{try{f()}catch(e){}})}}catch(e){}}
 function myPlayer(){return typeof ACCT!=="undefined"&&ACCT&&ACCT.claim&&ACCT.claim.status==="approved"?ACCT.claim.player:null}
 function myTiers(){const n=myPlayer(), p=n&&byName[n]; return p?String(p[8]||"").split(""):null}
-// the newest week whose winners list has been made (the sheet's "Generate winners list"; 0 if unknown): a week is only called
-// final, with its winners in, once that has run for it
-const WIN_WEEK=+"__WINWEEK__"||0, weekFinal=w=>!WIN_WEEK||WIN_WEEK>=w;
+// when a week is called final, with its winners in: a week close countdown set for it decides (final once it has run out);
+// without one, once the sheet's "Generate winners list" has run for it (WIN_WEEK: the newest week it has run for; 0 if unknown)
+const WIN_WEEK=+"__WINWEEK__"||0;
+function weekFinal(w){const c=closeFor(w); if(c)return Date.now()>=new Date(c.ends_at).getTime(); return !WIN_WEEK||WIN_WEEK>=w}
 function renderNewWeekNote(){
   const el=$("twnote"); if(!el)return; const w=TW_MAX, W=WEEKS[w-1];
   const days=W?(Date.now()-new Date(W[1]+"T00:00:00").getTime())/864e5:99;
