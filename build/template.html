@@ -2841,10 +2841,10 @@ function yearPlayerStats(y){const ws=yearWeeks(y), last=ws[ws.length-1];
     const since=first==null?0:ws.filter(w=>w>=first).length;
     return {n:p[0],c,best,bestEnd,first,since,joined:ws.includes(p[1]),all:first!=null&&c===since&&b[last-PRES_START]==="1",tot:p[3]}}).filter(x=>x.c>0)}
 function renderRecordsYear(y){const ys=yearPlayerStats(y), ws=yearWeeks(y), M=["#f5c84a","#c9d0dc","#d8925a"], R=34, C=2*Math.PI*R;
-  // each one's current play streak (through the newest finished week; decoded here: this can run before twStreakTo and presOf exist); it breaks ties in the lists below
+  // each one's current play streak (through the newest finished week; decoded here: this can run before twStreakTo and presOf exist); the last tiebreak in the lists below
   const curK=n=>{let k=0; try{const pr=byName[n], b=pr?[...pr[7]].map(h=>parseInt(h,16).toString(2).padStart(4,"0")).join(""):""; let w=DATA_WEEK; while(w>=PRES_START&&b[w-PRES_START]==="1"){k++; w--}}catch(e){} return k};
   ys.forEach(x=>x.k=curK(x.n));
-  const played=ys.slice().sort((a,b)=>b.c-a.c||b.k-a.k||b.tot-a.tot).map(x=>[x.n,x.c]);
+  const played=ys.slice().sort((a,b)=>b.c-a.c||b.best-a.best||b.k-a.k||b.tot-a.tot).map(x=>[x.n,x.c]);
   // when the year's top three are all tied (several players played every week), the podium shows all time instead
   const tied=played.length&&played.filter(x=>x[1]===played[0][1]).length, allT=tied>=3;
   const top=allT?RECORDS["Most weeks played"].slice(0,3).map(([n,v])=>[n,numOf(v)]):played.slice(0,3), maxP=Math.max(1,top[0]?top[0][1]:1);
@@ -2853,8 +2853,8 @@ function renderRecordsYear(y){const ys=yearPlayerStats(y), ws=yearWeeks(y), M=["
   {const pn=$("podium").closest(".panel"), h2=pn&&pn.querySelector(".panel-head h2"), sb=pn&&pn.querySelector(".panel-head .sub");
     if(allT){if(h2)h2.textContent="Hall of fame · all time"; if(sb)sb.textContent=`Most weeks played, all time · ${tied} players tied for the most weeks in ${y} (${played[0][1]})`}}
   $("b-played").innerHTML=barRows(played.slice(0,20),(n,i)=>STR[i%6]);
-  $("b-alltime").innerHTML=barRows(ys.slice().sort((a,b)=>b.best-a.best||b.k-a.k||b.c-a.c).slice(0,20).map(x=>[x.n,x.best]),(n,i)=>STR[(i+4)%6]," wks");
-  const rates=ys.filter(x=>x.since>=Math.min(10,ws.length)).map(x=>[x.n,Math.round(x.c/x.since*1000)/10,x]).sort((a,b)=>b[1]-a[1]||b[2].k-a[2].k||b[2].c-a[2].c).slice(0,20);
+  $("b-alltime").innerHTML=barRows(ys.slice().sort((a,b)=>b.best-a.best||b.bestEnd-a.bestEnd||b.c-a.c||b.k-a.k).slice(0,20).map(x=>[x.n,x.best]),(n,i)=>STR[(i+4)%6]," wks");
+  const rates=ys.filter(x=>x.since>=Math.min(10,ws.length)).map(x=>[x.n,Math.round(x.c/x.since*1000)/10,x]).sort((a,b)=>b[1]-a[1]||b[2].c-a[2].c||b[2].best-a[2].best||b[2].k-a[2].k).slice(0,20);
   $("rings").innerHTML=rates.map(([n,p,x],i)=>{const col=rateColor(p);
     return `<div class="ring${p>=100?" full":""}" style="--gc:${col}" data-tip="${esc(`${x.c} of ${x.since} weeks in ${y} since their first week of the year`)}"><svg viewBox="0 0 84 84" role="img" aria-label="${esc(n)} ${p}%"><circle class="rt" cx="42" cy="42" r="${R}"/><circle class="rv" cx="42" cy="42" r="${R}" stroke="${col}" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-p/100)).toFixed(1)}"/><text x="42" y="42">${p%1===0?p:p.toFixed(1)}%</text></svg><span class="nmrow"><span class="nm" data-player="${esc(n)}">${esc(n)}</span>${RING_PILL_SPACE}</span></div>`}).join("");
   const perf=ys.filter(x=>x.all&&x.c>=Math.min(4,ws.length)).sort((a,b)=>b.k-a.k||b.c-a.c||a.n.localeCompare(b.n)), pmax=Math.max(1,...perf.map(x=>x.c));
