@@ -848,6 +848,12 @@ span.hrdn{color:var(--s-red)!important}small.eloin{color:var(--s-green)!importan
 .card tr.me{cursor:pointer}
 .card .empty{padding:14px;color:var(--dim);font-size:.85rem}
 .card .aka{display:block;font-size:.7rem;color:var(--dim)}
+.sbrec{color:#f5c84a;cursor:help;margin-right:3px}
+.sbrec.site{color:#ffd23f;font-size:1em;text-shadow:0 0 4px #ff9f1c,0 0 9px #ff6a00}
+#tw-rec .dt{order:3;flex-basis:100%}
+#tw-rec .recit{display:block;padding:1px 0}
+.twl .recit b{color:var(--pc)}
+.recsite{font-size:.72em;font-weight:700;letter-spacing:.06em;color:#1a1200;background:linear-gradient(90deg,#ffe066,#ff9f1c);border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:1px}
 .legendline{color:var(--muted);font-size:.8rem;margin:0}
 .seaspathbar{margin:12px 0 14px}.rkpathin{margin-top:14px}#view-skill .wpathbar.rkpathin,#view-level .wpathbar.rkpathin{justify-content:center}#seaspath .tier.mine b,#rkpath .tier.mine b{color:var(--s-yellow)}#seaspath .tier.mine[aria-pressed="false"],#rkpath .tier.mine[aria-pressed="false"]{opacity:.5}#seaspath .tier.mine[aria-pressed="false"]:hover,#rkpath .tier.mine[aria-pressed="false"]:hover{opacity:.85}#seaspath .tier.mine[aria-pressed="true"],#rkpath .tier.mine[aria-pressed="true"]{background:color-mix(in srgb,var(--s-yellow) 16%,var(--panel2));box-shadow:0 0 0 1px var(--s-yellow)}.wpathbar{display:flex;justify-content:center;align-items:center;gap:10px 16px;flex-wrap:wrap}
 @media (max-width:480px){.wpathbar .seg{display:flex;max-width:100%}.wpathbar .seg button{flex:1 1 auto;min-width:0;white-space:nowrap;padding:8px 9px;font-size:.7rem;letter-spacing:.03em}}
@@ -2060,6 +2066,10 @@ button.chcell:hover::after{content:"";width:60%;aspect-ratio:1;border-radius:50%
     <div class="twmlchg" id="tw-mlchg" hidden></div>
     <ul class="twl cols" id="tw-med"></ul>
   </section>
+  <section class="panel">
+    <div class="panel-head"><h2>⭐ New records</h2><span class="sub" id="tw-rec-sub"></span></div>
+    <ul class="twl cols" id="tw-rec"></ul>
+  </section>
   <section class="panel twseas" id="tw-seas" hidden></section>
   <section class="panel elosec" hidden>
     <div class="panel-head"><h2 id="tw-elo-h">🎯 Relative skill gains this week</h2><span class="sub" id="tw-elo-sub"></span></div>
@@ -2355,7 +2365,7 @@ button.chcell:hover::after{content:"";width:60%;aspect-ratio:1;border-radius:50%
       <div class="sbstats" id="sbstats"></div>
     </section>
     <div class="cards" id="sbcards"></div>
-    <p class="legendline"><span class="mk">*</span> outside own class (faded = playing down, not counted for wins) · <span class="mk">~</span> FreeBird · <span class="pct100">100%</span> full score or Master Mode · click a name to open their profile</p>
+    <p class="legendline"><span class="mk">*</span> outside own class (faded = playing down, not counted for wins) · <span class="mk">~</span> FreeBird · <span class="pct100">100%</span> full score or Master Mode · <span class="sbrec">★</span> personal best · <span class="sbrec site">★</span> site record (score or note streak) · click a name to open their profile</p>
   </div>
 
   <footer>Data: Rodman’s Rocksmith 2014 Championship Google Sheets (older attendance also from the Championship Metrics workbook). Player stats run through week __DATAWEEK__; scoreboards cover weeks __SBMIN__–__SBMAX__. Weeks 1–16 have no recorded host in the source.
@@ -3705,6 +3715,11 @@ function hlParts0(w){eloBuild(); const I=sbIx(), L=[], G1=[], G2=[], G2b=[], G3=
   try{const by={}; hmImprove(w).forEach(x=>(by[x.n]=by[x.n]||[]).push(x));
     const L=Object.entries(by).sort((a,b)=>Math.max(...b[1].map(x=>x.d))-Math.max(...a[1].map(x=>x.d))||a[0].localeCompare(b[0])).map(([n,xs])=>`@${n} · `+xs.map(x=>`${x.song}${x.path?` (${x.path})`:""} ${x.first!=null?`from ${x.first}% to ${x.pct}%`:`${x.pct}%, up from a best of ${x.b}% before`} (+${Math.floor(x.d)})`).join(" · "));
     if(L.length)G2c.push(`📈 **Big improvements** this week (+${HM_IMPROVE} points or more):`,...L)}catch(e){}
+  // new records: site records, then personal bests (one line per player, starting with the @name)
+  try{const R=recWeek(w), it=r=>`${recWhat(r)} ${recNum(r.v)} on ${r.c[3]}`, by=f=>{const o={}; R.filter(f).forEach(r=>(o[r.n]=o[r.n]||[]).push(r)); return Object.entries(o).sort((a,b)=>b[1].length-a[1].length||a[0].localeCompare(b[0]))};
+    const S=by(r=>r.site), P=by(r=>!r.site&&r.prev!=null);
+    if(S.length)G2c.push(`🏆 **New site records** this week:`,...S.map(([n,L])=>`@${n} · `+L.map(r=>`${it(r)}${r.sitePrev!=null?(r.siteBy&&r.siteBy.toLowerCase()===n.toLowerCase()?` (beating their own record of ${recNum(r.sitePrev)})`:` (previous record ${recNum(r.sitePrev)} by ${r.siteBy})`):""}`).join(" · ")));
+    if(P.length)G2c.push(`⭐ **New personal bests** this week:`,...P.map(([n,L])=>`@${n} · `+L.map(r=>`${it(r)} (up from ${recNum(r.prev)})`).join(" · ")))}catch(e){}
   [G1,G2,G2b,G2c,G3,G4].forEach(g=>{if(g.length)out.push(g)});
   if(!(G1.length||G2.length||G2b.length||G2c.length||G3.length||G4.length))out.push(["Nothing to highlight yet."]);
   if(sNow&&!(sNext&&sNow!==sNext)){const [a,b]=seasonRange(sNow);
@@ -4300,6 +4315,26 @@ const HIGH_SCORE=5e6, highScore=v=>+v>HIGH_SCORE&&!fakeScore(v);
 // a score that looks like a year (1950 to next year): a score app sometimes records the song's release year as the score
 const yearScore=v=>{const n=+v; return Number.isInteger(n)&&n>=1950&&n<=new Date().getFullYear()+1};
 const fakeScore=v=>{const t=String(v); if(!/^[1-9]{9}$/.test(t))return false; for(let i=1;i<9;i++)if(+t[i]!==+t[i-1]%9+1)return false; return true};
+// new records on the scoreboards: an entry whose score or note streak beats the player's own best on that path before it
+// (a personal best; a first score on a path doesn't count) or everyone's best on that path before it (a site record).
+// The same cards as the profile's Highest score / Highest note streak table, in week order and card order; scores the
+// Scoreboard flags (placeholders, years, over 5 million) are left out.
+// M: entry -> {sc, st}; W: week -> records set that week
+let REC_IX=null;
+function recIx(){if(REC_IX)return REC_IX; const M=new Map(), W={}, me={}, all={};
+  Object.keys(SB.weeks).map(Number).sort((a,b)=>a-b).forEach(w=>(SB.weeks[w]||[]).forEach(c=>{if(c[7])return; const pi=c[0];
+    c[6].forEach(e=>{const raw=SB.names[e[0]]||"", base=raw.replace(/[*~]+$/,"").trim(), k=base.toLowerCase(); if(!k||k==="#ref!"||k==="player name")return;
+      [["sc",3],["st",2]].forEach(([t,j])=>{const v=e[j]; if(v==null||v===""||isNaN(+v)||(t==="sc"&&(fakeScore(v)||yearScore(v)||highScore(v))))return; const x=+v; if(!(x>0))return;
+        const pk=k+"|"+pi+"|"+t, gk=pi+"|"+t, pb=me[pk], gb=all[gk], isPb=!!pb&&x>pb.v, site=!!gb&&x>gb.v;
+        if(isPb||site){const r={t,pi,w,c,e,n:(typeof twCanon==="function"&&twCanon(raw))||base,v:x,prev:pb?pb.v:null,prevW:pb?pb.w:null,site,sitePrev:gb?gb.v:null,siteBy:gb?gb.n:null};
+          const m=M.get(e)||{}; m[t]=r; M.set(e,m); (W[w]=W[w]||[]).push(r)}
+        if(!pb||x>pb.v)me[pk]={v:x,w}; if(!gb||x>gb.v)all[gk]={v:x,w,n:base}})})}));
+  return REC_IX={M,W}}
+// a week's records, one per player, path and kind (the best of the week, against the best before the week)
+function recWeek(w){const g={}; (recIx().W[w]||[]).forEach(r=>{const k=r.n.toLowerCase()+"|"+r.pi+"|"+r.t, x=g[k];
+    if(!x)g[k]={...r}; else{if(r.v>x.v)Object.assign(x,{v:r.v,c:r.c,e:r.e,w:r.w}); x.site=x.site||r.site}});
+  return Object.values(g)}
+const recWhat=r=>`${PATHS[r.pi]} ${r.t==="sc"?"score":"note streak"}`, recNum=v=>(+v).toLocaleString("en-US");
 const SONGS_OLD=__SONGS_OLD__; // weeks before the scoreboards: [week, path, tier, bonus, song, difficulty]
 // ---------- win rates & rank-ups (from scoreboards, weeks 440+) ----------
 const WR=__WINS__;
@@ -5632,6 +5667,9 @@ function sbRender(){
       const marks=(raw.includes("*")?`<span class="mk" data-tip="${MK[e[4]||0]}">*</span>`:"")+(raw.includes("~")?`<span class="mk" data-tip="FreeBird">~</span>`:"");
       const rk=elig&&place<=3?`<span class="rkb" style="--m:${["#f5c84a","#c9d0dc","#d8925a"][place-1]}" title="${["1st","2nd","3rd"][place-1]} among players who can claim the win (their own class)">${i+1}</span>`:(e[4]===1||e[4]===2||(e[4]>=0&&isFB(e)))&&openPlace<=3?`<span class="rkb rko" style="--m:${["#f5c84a","#c9d0dc","#d8925a"][openPlace-1]}" title="${["1st","2nd","3rd"][openPlace-1]} (uncrowned) ${isFB(e)?"as a FreeBird, who can't claim the place":"counting players playing up, who can't claim the place from a lower class"}">${i+1}</span>`:`<span class="rkn">${i+1}</span>`;
       const pct=e[1]==null?"":`<span class="${e[1]>=100?"pct100":""}">${e[1]}%</span>`;
+      // ★ on a score or note streak that set a new personal best (gold) or site record (glowing)
+      const rx=recIx().M.get(e)||{}, recStar=t=>{const r=rx[t]; if(!r)return ""; const what=recWhat(r);
+        return `<span class="sbrec${r.site?" site":""}" data-tip="${esc(r.site?`Site record: the highest ${what} anyone had posted${r.sitePrev!=null?`, beating ${recNum(r.sitePrev)} by ${r.siteBy}`:""}${r.prev!=null?`\nAlso a personal best, up from ${recNum(r.prev)} (Week ${r.prevW})`:""}`:`Personal best: ${r.n}'s highest ${what}, up from ${recNum(r.prev)} (Week ${r.prevW})`)}">★</span>`};
       const me=findLc&&base.toLowerCase()===findLc?" me":"";
       const lvLetter=/master/i.test(lvl)?"M":/^adv/i.test(lvl)?"A":/^int/i.test(lvl)?"I":/begin/i.test(lvl)?"B":"";
       const nw=sbNewMark(sbWeek,p,slot,base);
@@ -5642,7 +5680,7 @@ function sbRender(){
       const own=(()=>{if(isFB(e))return "F"; const li=lvLetter?"BIAM".indexOf(lvLetter):-1, f=+e[4]||0;   // (God cards have no letter) if(li>=0&&f>=0)return "BIAM"[Math.max(0,li-f)];
         try{const k=classAt(pvName(e),p,sbWeek,e,lvl); if(k&&"BIAM".includes(k))return k}catch(x){} return lsClassAt(p,lvKey(base),sbWeek)})();
       const ft=firstTag(base,p,sbWeek), up=(!raw.includes("*")&&lvLetter&&!/RETURN PLAYER/.test(ft)&&RU_KEY.has(`${sbWeek}|${base}|${p}|${lvLetter}`)?`<span class="rkup" data-tip="First week in ${TIER_NAME[lvLetter]} ${PATHS[p]} after ranking up">RANKED UP</span>`:"")+ft;   // (no RANKED UP with RETURN PLAYER: the class changed during the break)
-      return `<tr class="${me}${e[4]<0?" down":""}" data-tip="${me?`Click the row to clear the highlight`:`Click the row to highlight ${esc(base)} on every card · click the name to open their profile`}"><td>${rk}</td><td class="n"><div class="sbnm"><span data-player="${esc(base)}"${own&&TIER_C[own]?` style="color:${TIER_C[own]}"`:""}>${esc(base)}</span><span class="sbtags">${marks}${lvChip(base,p,1)}${nw}</span></div>${up}${SB.aka&&SB.aka[e[0]]?`<span class="aka">as ${esc(SB.aka[e[0]])}</span>`:""}</td><td${ftip?` data-tip="${esc(ftip)}"`:""}>${pct}</td><td>${fmtNum(e[2])}</td><td>${fakeScore(e[3])?`<span class="sbbad" data-tip="${esc(`This score looks like a placeholder in the scoreboard sheet: ${(+e[3]).toLocaleString("en-US")} is the digits 1 to 9 in a row, not a real score. It needs correcting in the sheet.`)}">⚠️ ${fmtNum(e[3])}</span>`:yearScore(e[3])?`<span class="sbbad" data-tip="${esc(`A score of ${e[3]} looks like a year, probably the song's release year recorded as the score by mistake. It needs correcting in the sheet.`)}">⚠️ ${e[3]}</span>`:highScore(e[3])?`<span class="sbchk" data-tip="${esc(`${(+e[3]).toLocaleString("en-US")} is over 5 million, higher than almost every score (the top ones are about 3.4 million). Worth checking it's right in the sheet.`)}">${fmtNum(e[3])} ⚠</span>`:fmtNum(e[3])}</td></tr>`;
+      return `<tr class="${me}${e[4]<0?" down":""}" data-tip="${me?`Click the row to clear the highlight`:`Click the row to highlight ${esc(base)} on every card · click the name to open their profile`}"><td>${rk}</td><td class="n"><div class="sbnm"><span data-player="${esc(base)}"${own&&TIER_C[own]?` style="color:${TIER_C[own]}"`:""}>${esc(base)}</span><span class="sbtags">${marks}${lvChip(base,p,1)}${nw}</span></div>${up}${SB.aka&&SB.aka[e[0]]?`<span class="aka">as ${esc(SB.aka[e[0]])}</span>`:""}</td><td${ftip?` data-tip="${esc(ftip)}"`:""}>${pct}</td><td>${recStar("st")}${fmtNum(e[2])}</td><td>${recStar("sc")}${fakeScore(e[3])?`<span class="sbbad" data-tip="${esc(`This score looks like a placeholder in the scoreboard sheet: ${(+e[3]).toLocaleString("en-US")} is the digits 1 to 9 in a row, not a real score. It needs correcting in the sheet.`)}">⚠️ ${fmtNum(e[3])}</span>`:yearScore(e[3])?`<span class="sbbad" data-tip="${esc(`A score of ${e[3]} looks like a year, probably the song's release year recorded as the score by mistake. It needs correcting in the sheet.`)}">⚠️ ${e[3]}</span>`:highScore(e[3])?`<span class="sbchk" data-tip="${esc(`${(+e[3]).toLocaleString("en-US")} is over 5 million, higher than almost every score (the top ones are about 3.4 million). Worth checking it's right in the sheet.`)}">${fmtNum(e[3])} ⚠</span>`:fmtNum(e[3])}</td></tr>`;
     }).join("");
     return `<article class="card" data-slot="${slot}" data-p="${p}" style="--tc:${tc}"><div class="ch"><div class="lv"><span${/^(intermediate|masterclass) bonus$/i.test(lvl)?` title="${esc(lvl)}"`:""}>${esc(String(lvl).replace(/^intermediate bonus$/i,"INT Bonus").replace(/^masterclass bonus$/i,"MC Bonus"))}</span><div class="lvr">${(()=>{const id=SB.links&&SB.links[sbWeek]&&SB.links[sbWeek][p*9+slot];return songPill(song,id)})()}${rateBadge(sbWeek,p,slot,diff,ents)}</div></div><div class="song">${(()=>{const t=tuneShow(song,p), fx=TUNE_FIX[tuneKey(song)+"|"+p], adm=typeof ACCT!=="undefined"&&canTune(sbWeek), isAdm=adm&&ACCT.admin; if(!t&&!adm)return songHtml;
       // admins: the tuning itself is clickable to fix it (a "+ tuning" pill when there's none)
@@ -7435,9 +7473,15 @@ function renderThisWeek(){
     const cls=[g?"celestial":"",hb?"hostbox":""].filter(Boolean).join(" "), tipL=[hb?`Host of Week ${w}`:"",g?"Gold God winner this week":""].filter(Boolean).join(" · ");
     return `<li${cls?` class="${cls}" data-tip="${tipL}"`:""}>${g?celCorners():""}${hb?`<span class="hosttag">YOUR HOST</span>`:""}${twName(x.n)}<span class="dt">${twPl(medalTotal(x.m),"new medal")}</span><div class="medals">${x.m.join("")}</div></li>`}).join(""):twEmpty("No new medals this week.");
   uniqBoxIds($("tw-med"));
+  // new records this week: site records and personal bests on score and note streak, one line per player
+  let recN=0; try{const by={}; recWeek(w).forEach(r=>(by[r.n]=by[r.n]||[]).push(r)); const P=Object.entries(by).map(([n,L])=>({n,L:L.sort((a,b)=>b.site-a.site||a.pi-b.pi||(a.t==="sc"?-1:1))}))
+      .sort((a,b)=>b.L.filter(r=>r.site).length-a.L.filter(r=>r.site).length||b.L.length-a.L.length||a.n.localeCompare(b.n)); recN=P.length;
+    $("tw-rec-sub").textContent=`Personal bests and site records on score and note streak${live?" so far this week":" this week"}`;
+    $("tw-rec").innerHTML=P.length?P.map(x=>`<li>${twName(x.n)}<span class="dt">${x.L.map(r=>`<span class="recit" style="--pc:${PATH_C[r.pi]}" data-tip="${esc(`${r.c[3]} · ${r.c[2]} · Week ${r.w}`+(r.site&&r.sitePrev!=null?`\nSite record: beat ${recNum(r.sitePrev)} by ${r.siteBy}`:"")+(r.prev!=null?`\nTheir best before: ${recNum(r.prev)} (Week ${r.prevW})`:""))}"><b>${PATHS[r.pi]} ${r.t==="sc"?"score":"streak"}</b> ${recNum(r.v)}${r.site?`<span class="recsite">SITE RECORD</span>`:r.prev!=null?` <small>up from ${recNum(r.prev)}</small>`:""}</span>`).join("")}</span><span class="rt">⭐ ${x.L.length}</span></li>`).join(""):twEmpty(`No new records ${live?"yet ":""}this week.`)}
+  catch(e){console.error(e); $("tw-rec").innerHTML=twEmpty("No new records this week.")}
   try{const h=twMlChanges(w,live,med0); $("tw-mlchg").innerHTML=h; $("tw-mlchg").hidden=!h}catch(e){console.error(e); $("tw-mlchg").hidden=true}
   const lit=(id,on)=>$(id).closest("section").classList.toggle("lit",!!on);
-  lit("tw-med",med.length); lit("tw-back",back.length);
+  lit("tw-med",med.length); lit("tw-rec",recN); lit("tw-back",back.length);
   {const s=$("tw-dng").closest("section"); s.classList.toggle("amber",live); s.classList.toggle("fangs",live&&dng.length>0); s.classList.toggle("gloom",!live&&dng.length>0)} lit("tw-new",fresh.length); lit("tw-ann",(twAnnAll?annAll:ann).length); lit("tw-riv",SB.weeks[w]&&[0,1,2].some(pi=>Object.keys(rivalsOfWeek(w,pi)).length));
   $("tw-riv-sub").textContent=ents.length?"Each player's closest match within their own rank: smallest average % gap on the ranked challenges they both played (no playing up or down, no God challenges)":"";
   const r2=v=>Math.round(v*100)/100;
