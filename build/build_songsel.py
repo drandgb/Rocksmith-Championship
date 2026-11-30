@@ -143,14 +143,17 @@ try:
     h = [(c or "").strip().lower() for c in rows[hdr]]
     ca = next((i for i, c in enumerate(h) if "author" in c), None)
     cd = next((i for i, c in enumerate(h) if "date added" in c), None)
-    songs = []
-    for r in rows[hdr + 1:]:
+    songs, test = [], []
+    for ri, r in enumerate(rows[hdr + 1:], start=hdr + 2):
         g = lambda i: (r[i].strip() if i is not None and i < len(r) else "")
         a, t = g(1), g(2)
         if not a or not t: continue
         rt = [_rating(g(4 + p), g(8 + p)) for p in range(3)]
         if not any(x is not None for x in rt): continue
-        if any(_untested(g(4 + p), g(8 + p)) for p in range(3)): continue   # an arrangement still untested ("?"): not suggested at all
+        q = [p for p in range(3) if _untested(g(4 + p), g(8 + p))]
+        if q:   # an arrangement still untested ("?"): not suggested, but kept for the Week Maker's Needs testing list,
+            # with which arrangements are "?" and the song's row in the sheet (for the link straight to it)
+            test.append([a, t, g(ca), rt, g(cd), g(0), g(3), g(11), q, ri]); continue
         songs.append([a, t, g(ca), rt, g(cd), g(0), g(3), g(11)])   # (the last item: the second tester, when there is one)   # ... the initial tester (for the rating confidence) and the download link as written in the sheet
     if len(songs) < 50: raise ValueError(f"only {len(songs)} songs found")
     # songs already played (the Songs Played tab), for the option to fill empty bonus spots with songs played over a year ago:
@@ -178,9 +181,9 @@ try:
         print(f"songsel: {len(old)} played songs for the Week Maker")
     except Exception as e:
         print("songsel: couldn't read Songs Played for the Week Maker:", e); old = []
-    wm = {"from": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="minutes"), "songs": songs, "old": old}
+    wm = {"from": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="minutes"), "songs": songs, "old": old, "test": test}
     json.dump(wm, open(wcache, "w"))
-    print(f"songsel: {len(songs)} songs for the Week Maker")
+    print(f"songsel: {len(songs)} songs for the Week Maker, {len(test)} waiting on a rating")
 except Exception as e:
     wm = json.load(open(wcache)) if os.path.exists(wcache) else None
     print("songsel: couldn't read the Song Selection List for the Week Maker, using the saved copy:", e)
