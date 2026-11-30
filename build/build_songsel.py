@@ -156,7 +156,7 @@ try:
             # with which arrangements are "?", the song's row in the sheet (for the link straight to it), each tester's boxes as
             # written (E, F, G and I, J, K: which ones a host can still fill) and the comments
             test.append([a, t, g(ca), rt, g(cd), g(0), g(3), g(11), q, ri, [g(4), g(5), g(6), g(8), g(9), g(10)], g(cc)]); continue
-        songs.append([a, t, g(ca), rt, g(cd), g(0), g(3), g(11)])   # (the last item: the second tester, when there is one)   # ... the initial tester (for the rating confidence) and the download link as written in the sheet
+        songs.append([a, t, g(ca), rt, g(cd), g(0), g(3), g(11), g(cc)])   # (the last item: the song's comments in the sheet)   # (the last item: the second tester, when there is one)   # ... the initial tester (for the rating confidence) and the download link as written in the sheet
     if len(songs) < 50: raise ValueError(f"only {len(songs)} songs found")
     # songs already played (the Songs Played tab), for the option to fill empty bonus spots with songs played over a year ago:
     # [song, [Lead, Rhythm, Bass ratings, each from the latest row that has it], download link id, last week played]. Songs marked as
