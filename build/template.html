@@ -2527,10 +2527,11 @@ function hostRankNote(){
   const h=cur[2]&&cur[2]!==LOST?cur[2]:null;
   if(!h)return lastHosted?`Last hosted: ${esc(lastHosted[2])}, wk ${lastHosted[0]}`:"&nbsp;";
   const r=ordinalRank(h), tie=hostList.filter(x=>x.n===hosts[h].n).length>1;
-  // and in the current week's year (weeks up to this one, like Host of the year)
-  const y=String(cur[1]||"").slice(0,4), c={}; WEEKS.forEach(([w,d,x],i)=>{if(i<=curIdx&&x&&x!==LOST&&String(d).startsWith(y))c[x]=(c[x]||0)+1});
-  const yr=c[h]?(()=>{const ry=1+Object.values(c).filter(v=>v>c[h]).length, ty=Object.values(c).filter(v=>v===c[h]).length>1; return `<br>#${ry}${ty?" (tied)":""} in weeks hosted in ${y} <span class="nw">· ${c[h]} week${c[h]===1?"":"s"}</span>`})():"";
-  return `#${r}${tie?" (tied)":""} in weeks hosted <span class="nw">· ${hosts[h].n} weeks</span>${yr}`;
+  // with the Year filter on: the rank in that year instead (weeks up to this one, like Host of the year)
+  if(!hostYearF)return `#${r}${tie?" (tied)":""} in weeks hosted <span class="nw">· ${hosts[h].n} weeks</span>`;
+  const y=String(hostYearF), c={}; WEEKS.forEach(([w,d,x],i)=>{if(i<=curIdx&&x&&x!==LOST&&String(d).startsWith(y))c[x]=(c[x]||0)+1});
+  const yr=c[h]?(()=>{const ry=1+Object.values(c).filter(v=>v>c[h]).length, ty=Object.values(c).filter(v=>v===c[h]).length>1; return `#${ry}${ty?" (tied)":""} in weeks hosted in ${y} <span class="nw">· ${c[h]} week${c[h]===1?"":"s"}</span>`})():"";
+  return yr||`not hosted in ${y}`;
 }
 function renderNow(){
   const established=WEEKS[0][1];
@@ -2636,7 +2637,7 @@ function hostYearHeads(y){const sub=(id,all,yr)=>{const el=$(id).closest("sectio
 // nobody to show: a past year whose hosts aren't active any more, with Active players only on
 const hostNone=()=>`<p class="dimtxt">${activeOnly?`None of ${hostYearF||"these"}'s hosts are active now. Turn off Active players only to see them.`:"No hosts yet."}</p>`;
 function setHostYear(y){hostYearF=y||null; hostYearHeads(hostYearF); $("yr").value=hostYearF||""; hYear=hostYearF;
-  renderHostPodium(); renderLB(); renderTL(); renderLog(); if(hName)showHost(hName); if(typeof updateBubble==="function")updateBubble()}
+  try{renderNow()}catch(e){} renderHostPodium(); renderLB(); renderTL(); renderLog(); if(hName)showHost(hName); if(typeof updateBubble==="function")updateBubble()}
 // Hosts: the average number of ranked players in each class (players scoring in their own class that week, on any of
 // its challenges) over time, a line per class on each path, as a 10-week rolling average
 let BRACKET_HTML=null;
