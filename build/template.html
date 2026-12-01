@@ -8077,8 +8077,8 @@ document.addEventListener("click",async e=>{const s=e.target.closest("[data-link
 // a time in Central European time, for the countdown box: "Sat 9:00 PM CET" (CEST in summer)
 function cetTxt(t){try{const z=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Berlin",timeZoneName:"short"}).formatToParts(t).find(x=>x.type==="timeZoneName").value;
   return t.toLocaleString(undefined,{timeZone:"Europe/Berlin",weekday:"short",hour:"numeric",minute:"2-digit"})+" "+(/^(CET|CEST)$/.test(z)?z:"CET")}catch(e){return ""}}
-// next week's host (who closes this week) and admins: a ⏰ badge until the week close countdown is set
-function cdDue(){try{if(!acctOn())return false; if(ACCT.admin)return WCLOSE_ON&&!closeFor(TW_MAX); if(!ACCT.claim||ACCT.claim.status!=="approved")return false; const w=TW_MAX, r=WEEKS.find(x=>x[0]===w+1), h=(r&&r[2])||(ACCT.hostSign&&ACCT.hostSign[w+1]&&ACCT.hostSign[w+1].player)||"";
+// next week's host (who closes this week) and admins: a ⏰ badge on Saturdays (the day a week closes) until the week close countdown is set
+function cdDue(){try{if(!acctOn()||new Date().getDay()!==6)return false; if(ACCT.admin)return WCLOSE_ON&&!closeFor(TW_MAX); if(!ACCT.claim||ACCT.claim.status!=="approved")return false; const w=TW_MAX, r=WEEKS.find(x=>x[0]===w+1), h=(r&&r[2])||(ACCT.hostSign&&ACCT.hostSign[w+1]&&ACCT.hostSign[w+1].player)||"";
   return WCLOSE_ON&&!!h&&String(h).toLowerCase()===ACCT.claim.player.toLowerCase()&&!closeFor(w)}catch(e){return false}}
 const cdBadge=()=>cdDue()?`<span class="nbadge nbemo" data-bk="cd" title="${ACCT.admin?"The countdown isn't set yet":"You host next week"}: set when Week ${TW_MAX} closes (Week close countdown, Host tab)">⏰</span>`:"";
 function closeSection(){const w=TW_MAX, r=closeFor(w), def=nyAt(weekAt(w)[1]), t=r?new Date(r.ends_at):new Date(def);
@@ -9541,7 +9541,7 @@ function acctBtn(){const b=$("acctbtn"); b.hidden=!ACCT.on; try{renderSbEmpty()}
   const was={}; b.querySelectorAll(".nbadge[data-bk]").forEach(x=>was[x.dataset.bk]=x.outerHTML);
   // (a badge that can't be due without that data isn't kept: 📣 the Friday post on any day but Friday, 📢 the recruitment post from Monday
   // to Friday; nor is one kept 20 s after the page opened)
-  const could={fri:()=>new Date().getDay()===5, rp:()=>[6,0].includes(new Date().getDay())};
+  const could={fri:()=>new Date().getDay()===5, rp:()=>[6,0].includes(new Date().getDay()), cd:()=>new Date().getDay()===6};
   const held=(k,f)=>{try{if(could[k]&&!could[k]())return ""; const wait=performance.now()<20000&&(k==="lk"?!WL_LOADED:k==="rp"?ACCT.rposts===undefined||!!ACCT.rpLoading||!WL_LOADED||!WCLOSE_ON:k==="hl"||k==="hm"||k==="fri"?HM_IMP.st===undefined||HM_IMP.st===null:k==="iss"||k==="ty"?TY_DIS===undefined||TY_DIS===null:k==="cd"?!WCLOSE_ON:false); if(wait){try{f()}catch(e){} if(k==="ty")return "";   /* 🔍 isn't kept from the last visit: it only shows once this visit's checks are in, so it can't flash */
     if(!BTN_RETRY)BTN_RETRY=setTimeout(()=>{BTN_RETRY=0; try{acctBtn()}catch(e){}},Math.max(1000,20500-performance.now())); return was[k]||""} return f()}catch(e){return was[k]||""}};   /* while waiting, f() still runs once so the data it needs starts loading (the button is redrawn when it arrives); otherwise a badge kept from the last visit stayed until the profile was opened */
   b.title=ACCT.claim&&ACCT.claim.status==="approved"?"Opens your profile: your own stats page, last week's medals, your song ratings and your forum signature banner"
