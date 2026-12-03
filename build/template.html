@@ -967,6 +967,7 @@ html.acctwait body{visibility:hidden}html.acctwait{background:var(--bg)}html.acc
 .fwbass{display:block;margin-top:4px;font-size:.8rem;color:var(--muted)}
 .hml li.hmdone .hmt{opacity:.55}
 @media (max-width:620px){.hml li{flex-wrap:wrap}.hml li .hmt{flex:1 1 100%}.hml .hmbtns{flex:1 1 100%;justify-content:flex-end}}
+.hmlog .plmiss,.hmlog summary .plmiss{color:var(--s-red,#e5484d);font-weight:700}
 .hmlog{margin:6px 0 4px;font-size:.84rem}.hmlog>summary{cursor:pointer;color:var(--accent);font-weight:600}.hmlog ul{margin:6px 0 0;padding-left:16px;max-height:320px;overflow:auto}.hmlog li{margin:3px 0}
 .hmall{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}.hmaddres{margin:8px 0 0;font-size:.84rem}
 .hml .hmbtns{display:flex;gap:6px;flex:none}.hml .hmsentb[disabled]{color:var(--s-green);border-color:color-mix(in srgb,var(--s-green) 45%,transparent);opacity:1;cursor:default}
@@ -2461,6 +2462,7 @@ var LEVEL=__LEVEL__;   // Rodman's PlayerLevel tab (build_level.py)
 var YEAREND=__YEAREND__;   // year-end Rodman's Rankings (build_yearend.py)
 const WEEKS = __WEEKS__; // [week, isoDate, host, holidays]
 const PLAYERS = __PLAYERS__; // [name, firstWeek, latestWeek, played, playRate, activeStreak, longestStreak, presenceHex (from week 2), tiers L/R/B]
+const PL_MISS = new Set(__PLMISS__.map(n=>n.toLowerCase()));   // on a scoreboard but not in PlayersList (red in the new player log)
 const PL_NEW = __PLNEW__;   // PlayersList classes for names not in PLAYERS yet ({name: "LRB"})
 const PARTS = __PARTS__; // players per week, starting week 2
 const PRES_START=2;
@@ -8018,7 +8020,7 @@ function hmSection(){const ws=hmWeeks(); if(!ws.length)return ""; const w=ACCT.h
 // every player's first week, newest first, folded under Welcome new players
 var HM_LOG=false;
 function hmNewLog(){const by={}; PLAYERS.forEach(p=>{const w=+p[1]; if(w>0)(by[w]=by[w]||[]).push(p[0])}); const ws=Object.keys(by).map(Number).sort((a,b)=>b-a); if(!ws.length)return "";
-  return `<details class="hmlog"${HM_LOG?" open":""}><summary>All new players (${PLAYERS.filter(p=>+p[1]>0).length})</summary><ul>${ws.map(w=>`<li><b>Week ${w}</b>${WEEKS[w-1]?` <span class="dim">${fmt(WEEKS[w-1][1])}</span>`:""} · ${by[w].sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:"base"})).map(n=>`<span class="nm" data-player="${esc(n)}">${esc(n)}</span>`).join(", ")}</li>`).join("")}</ul></details>`}
+  return `<details class="hmlog"${HM_LOG?" open":""}><summary>All new players (${PLAYERS.filter(p=>+p[1]>0).length})${(()=>{const m=PLAYERS.filter(p=>PL_MISS.has(p[0].toLowerCase())&&!HM_ADD.done.has(p[0].toLowerCase())).length; return m?` <span class="plmiss">· ${m} not in PlayersList</span>`:""})()}</summary><ul>${ws.map(w=>`<li><b>Week ${w}</b>${WEEKS[w-1]?` <span class="dim">${fmt(WEEKS[w-1][1])}</span>`:""} · ${by[w].sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:"base"})).map(n=>{const miss=PL_MISS.has(n.toLowerCase())&&!HM_ADD.done.has(n.toLowerCase()); return `<span class="nm${miss?" plmiss":""}" data-player="${esc(n)}"${miss?` title="Not in PlayersList"`:""}>${esc(n)}</span>`}).join(", ")}</li>`).join("")}</ul></details>`}
 document.addEventListener("toggle",e=>{if(e.target.classList&&e.target.classList.contains("hmlog"))HM_LOG=e.target.open},true);
 // Add / Add all: one request to the sheet's script at a time
 var HM_ADD={busy:false,res:null,done:new Set()};
