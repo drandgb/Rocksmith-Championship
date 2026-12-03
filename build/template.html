@@ -8063,13 +8063,13 @@ var HM_ADD={busy:false,res:null,done:new Set(),cls:{}};
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-hmalso]"); if(!b||b.disabled||HM_ADD.busy||!hostRunOk())return; let x=null; try{x=JSON.parse(b.dataset.hmwho)}catch(err){} if(!x||!x.p.length)return; const w=+b.dataset.hmalso;
   if(!confirm(`Set ${x.n}'s ${andList(x.p.map(([pi,L])=>`${PATHS[pi]} class to ${TIER_NAME[L]}`))} in PlayersList (only if it's still blank), then format the player names in Week ${w}?`))return;
   HM_ADD.busy=true; HM_ADD.res=null; hmRedraw(); const ok=[], bad=[];
-  for(const [pi,L] of x.p){const r=await hostRunCall("setclass",undefined,{week:w,player:x.n,path:pi,cls:L,blank:true}); if(r&&r.ok){ok.push(`${TIER_NAME[L]} ${PATHS[pi]}`); HM_ADD.cls[x.n.toLowerCase()+"|"+pi]=L} else {bad.push(r&&/Unknown request/.test(r.error||"")?"The sheet's script needs the updated drandTools.gs for this.":(r&&r.error)||`${PATHS[pi]} wasn't set.`); break}}
+  for(const [pi,L] of x.p){const r=await hostRunCall("setclass",undefined,{week:w,player:x.n,path:pi,cls:L,blank:true}); try{runLogSave("setclass",r)}catch(z){} if(r&&r.ok){ok.push(`${TIER_NAME[L]} ${PATHS[pi]}`); HM_ADD.cls[x.n.toLowerCase()+"|"+pi]=L} else {bad.push(r&&/Unknown request/.test(r.error||"")?"The sheet's script needs the updated drandTools.gs for this.":(r&&r.error)||`${PATHS[pi]} wasn't set.`); break}}
   HM_ADD.busy=false; HM_ADD.res=bad.length?{ok:false,msg:(ok.length?`${x.n} is now ${andList(ok)} in PlayersList. `:"")+bad.join(" ")}:{ok:true,msg:`${x.n} is now ${andList(ok)} in PlayersList. The website updates in a few minutes.`}; hmRedraw()});
 // Change (Change starting class?): that path's class in PlayersList, then the week's names formatted (drandSetClass_)
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-hmcls]"); if(!b||b.disabled||HM_ADD.busy||!hostRunOk())return; let x=null; try{x=JSON.parse(b.dataset.hmwho)}catch(err){} if(!x)return; const w=+b.dataset.hmcls;
   if(!confirm(`Change ${x.n}'s ${PATHS[x.pi]} class in PlayersList from ${TIER_NAME[x.cur]} to ${TIER_NAME[x.L]}, then format the player names in Week ${w}?`))return;
   HM_ADD.busy=true; HM_ADD.res=null; hmRedraw();
-  const r=await hostRunCall("setclass",undefined,{week:w,player:x.n,path:x.pi,cls:x.L,from:x.cur});
+  const r=await hostRunCall("setclass",undefined,{week:w,player:x.n,path:x.pi,cls:x.L,from:x.cur}); try{runLogSave("setclass",r)}catch(z){}
   HM_ADD.busy=false;
   if(r&&r.ok){HM_ADD.cls[x.n.toLowerCase()+"|"+x.pi]=x.L; try{hmImpMark(w,[`upcls|${x.n}|${x.pi}|${x.cur}|${x.L}`])}catch(err){}   // kept listed (Changed ✓) and in the Posted log
     HM_ADD.res={ok:true,msg:`${r.player}'s ${PATHS[x.pi]} class is now ${TIER_NAME[x.L]} in PlayersList${r.formatted?` and Week ${r.week} is formatted`:""}.${r.site?" The website updates in a few minutes.":""}`}}
@@ -8079,7 +8079,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-hmad
   const w=+b.dataset.hmadd, cl=c=>[0,1,2].filter(pi=>c[pi]).map(pi=>`${PATHS[pi]} ${TIER_NAME[c[pi]]}`).join(", ");
   if(!confirm(`Add to PlayersList, then format the player names in Week ${w}?\n\n${P.map(y=>`${y.n}: ${cl(y.c)}`).join("\n")}`))return;
   HM_ADD.busy=true; HM_ADD.res=null; hmRedraw();
-  const r=await hostRunCall("players",undefined,{week:w,players:P});
+  const r=await hostRunCall("players",undefined,{week:w,players:P}); try{runLogSave("players",r)}catch(x){}
   HM_ADD.busy=false;
   if(r&&r.ok){(r.added||[]).concat(r.already||[]).forEach(n=>HM_ADD.done.add(n.toLowerCase()));
     HM_ADD.res={ok:true,msg:`${r.added&&r.added.length?`Added ${andList(r.added)} to PlayersList`:"Nobody new to add"}${r.already&&r.already.length?` (${andList(r.already)} already there)`:""}${r.formatted?` and formatted Week ${r.week}`:""}.${r.site?" The website updates in a few minutes.":""}`}}
@@ -8758,10 +8758,14 @@ function voteLogSection(){
   return `<div class="adm acctsec" id="admvotelog"><h3>Difficulty ratings log</h3>${L==null?`<p class="dim">The log isn't set up yet (run vote_log.sql in Supabase).</p>`:rows?`<ul class="ratelog">${rows}</ul>`:`<p class="dim">No ratings since the log started.</p>`}</div>`;
 }
 // ---------- Admin: fetch & update log (every Fetch scores / Update website run from the Host tab, with the sheet script's steps; host_runs.sql) ----------
-const RUN_NAME={fetch:"fetched the latest scores",add:"added fetched scores (no fetch)",update:"updated the website",rescan:"ran a full website update",correct:"corrected a score"};
+const RUN_NAME={fetch:"fetched the latest scores",add:"added fetched scores (no fetch)",update:"updated the website",rescan:"ran a full website update",correct:"corrected a score",manual:"added a score by hand",players:"added new players to PlayersList",setclass:"changed a player's class",ssl:"rated or commented in the Song Selection List"};
 function runSummary(what,r){if(!r||!r.ok)return String(r&&r.error||"It didn't run.").slice(0,480);
   if(what==="fetch"||what==="add")return `Week ${r.week}: ${(r.added||[]).length} new, ${(r.updated||[]).length} updated, ${(r.skipped||[]).length} skipped${r.notMarked?`, ${r.notMarked} still to mark`:""}${(r.unmatched||[]).length?`, ${r.unmatched.length} not on the sheet (no table with that song and path)`:""}`;
   if(what==="correct")return `Week ${r.week} ${r.path} ${r.level}, ${r.player}: ${(r.from||[]).join(" / ")} → ${(r.to||[]).join(" / ")}`;
+  if(what==="manual")return `Week ${r.week}: ${(r.added||[]).length} new, ${(r.updated||[]).length} updated, ${(r.skipped||[]).length} skipped`;
+  if(what==="players")return `${(r.added||[]).length?`added ${(r.added||[]).join(", ")}`:"nobody new"}${(r.already||[]).length?` (already there: ${r.already.join(", ")})`:""}`;
+  if(what==="setclass")return `${r.player}${r.path!=null?` ${PATHS[r.path]}`:""}: ${r.from||"none"} → ${r.to||"?"}${r.already?" (already)":""}`;
+  if(what==="ssl")return `row ${r.row}: ${(r.rated||[]).length?`rated ${(r.rated||[]).join(", ")}`:"no ratings"}${r.comment?", comment added":""}`;
   return what==="rescan"?"full update started":"update started"}
 // (the sheet's script saves the entry itself when it finishes, so the page only adds one when it didn't: the request
 // never reached the script, or the script is an older version)
@@ -9930,7 +9934,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-chcg
   const ch=[0,1,2].filter(pi=>CHC.v[pi]!=null&&CHC.v[pi]!==now(pi)&&CHC.v[pi]); if(!ch.length)return;
   if(!confirm(`Are you sure you want to change ${CHC.n}'s class${ch.length>1?"es":""} in PlayersList?\n\n${ch.map(pi=>`${PATHS[pi]}: ${now(pi)?CHC_NAME[now(pi)]:"none"} → ${CHC_NAME[CHC.v[pi]]}`).join("\n")}\n\nThen the player names in Week ${TW_MAX} are formatted and the website updates.`))return;
   CHC.busy=true; CHC.res=null; chcDraw(); const ok=[], bad=[];
-  for(const pi of ch){const r=await hostRunCall("setclass",undefined,{week:TW_MAX,player:CHC.n,path:pi,cls:CHC.v[pi],from:now(pi),blank:!now(pi)});
+  for(const pi of ch){const r=await hostRunCall("setclass",undefined,{week:TW_MAX,player:CHC.n,path:pi,cls:CHC.v[pi],from:now(pi),blank:!now(pi)}); try{runLogSave("setclass",r)}catch(z){}
     if(r&&r.ok){ok.push(`${CHC_NAME[CHC.v[pi]]} ${PATHS[pi]}`); CHC_SET[CHC.n.toLowerCase()+"|"+pi]=CHC.v[pi]} else {bad.push(r&&/Unknown request/.test(r.error||"")?"The sheet's script needs the updated drandTools.gs for this.":(r&&r.error)||`${PATHS[pi]} wasn't changed.`); break}}
   CHC.busy=false; CHC.v=[null,null,null]; CHC.res=bad.length?{ok:false,msg:(ok.length?`Changed ${andList(ok)}. `:"")+bad.join(" ")}:{ok:true,msg:`${CHC.n} is now ${andList(ok)} in PlayersList. The website updates in a few minutes.`}; chcDraw()});
 function addScoreSection(){if(!hostRunOk())return ""; const S=ADD_ST, F=S.f, w=fetchWeek(), cards=(SB.weeks[w]||[]).filter(c=>c[0]===F.path&&c[3]&&!/^n\/a$/i.test(c[3]));
