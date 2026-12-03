@@ -383,7 +383,7 @@ button.clear:hover{border-color:var(--accent)}
   .view:not([hidden]) .pod .block{animation:rise .8s cubic-bezier(.2,.8,.2,1) both}
   .view:not([hidden]) .ring .rv{transition:stroke-dashoffset 1s}
 }
-@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}.view.noanim .fill{animation:none!important}
 @keyframes rise{from{transform:scaleY(.2)}to{transform:scaleY(1)}}
 .chartbox{position:relative;width:100%}
 .chartbox svg{display:block;width:100%;height:auto}
@@ -6186,7 +6186,8 @@ function bandDiff(avg){
   const fs=names(F), ps=names(P);
   // totals: tag the bands that are only in one list; per challenge: tag the bands that are in both
   const mark=(el,other,cls,label,tip)=>el.querySelectorAll(".brow").forEach(r=>{const nm=r.querySelector(".nm"); const k=nm.textContent.toLowerCase(); r.dataset.band=k;
-    const on=avg?other.has(k):!other.has(k); r.classList.toggle("uniq",on); r.classList.toggle(cls,on);
+    const on=avg?other.has(k):!other.has(k); r.classList.remove("uniq","hostfav","crowdfav","bothfav"); r.classList.toggle("uniq",on); r.classList.toggle(cls,on); r.querySelectorAll(".btag").forEach(x=>x.remove());   // (a list left as it was keeps its rows, so the old tag goes first)
+   
     nm.insertAdjacentHTML("afterend",on?`<span class="btag" data-tip="${tip}">${label}</span>`:`<span class="btag"></span>`)});
   F.classList.add("bdiff"); P.classList.add("bdiff");
   if(avg){
@@ -6200,7 +6201,12 @@ function bandDiff(avg){
 {const hl=(e,on)=>{const r=e.target.closest(".bdiff .brow"); if(!r)return; const other=r.closest("#b-featured")?$("b-playedbands"):$("b-featured");
   other.querySelectorAll(".brow").forEach(x=>x.classList.toggle("xhl",on&&x.dataset.band===r.dataset.band)); r.classList.toggle("xhl",on&&!!other.querySelector(`.brow[data-band="${CSS.escape(r.dataset.band)}"]`))};
  document.addEventListener("mouseover",e=>hl(e,true)); document.addEventListener("mouseout",e=>hl(e,false));}
-function renderSongs(){
+// player ratings arriving while the Songs page is open redraw it quietly: the bars take their new lengths without growing
+// in again, so they don't flicker while the ratings load. Opening the page or changing a filter still grows them in
+let SONGS_QUIET=false;
+// a list is only redrawn when its content changed (so its bars and Host / Crowd favorite tags stay put); true when redrawn
+function songsSet(el,h){if(el.__h===h)return false; el.innerHTML=h; el.__h=h; return true}
+function renderSongs(){$("view-songs").classList.toggle("noanim",SONGS_QUIET); SONGS_QUIET=false;
   TIER_LABEL.G=sPath<0?"God tier":["God of Guitar","God of Rhythm","God of Bass"][sPath];
   document.querySelectorAll("#spath button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.sp===sPath));
   const cards=[];
@@ -6243,14 +6249,14 @@ function renderSongs(){
     <div><div class="k">Different bands</div><div class="v num">${Object.keys(bands).length.toLocaleString()}</div><div class="n">${Object.values(bands).filter(v=>v.length===1).length} featured only once</div></div>
     <div><div class="k">Scores posted</div><div class="v num">${entries.toLocaleString()}</div><div class="n">Since week ${Math.min(...scored.map(c=>c.w))} · ${(entries/scored.length).toFixed(1)} per challenge</div></div>`;
   const featured=Object.entries(bands).map(([a,v])=>[a,v.length]).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,20);
-  $("b-featured").innerHTML=barRows(featured,(n,i)=>STR[i%6],"",false);
+  songsSet($("b-featured"),barRows(featured,(n,i)=>STR[i%6],"",false));
   // Most popular bands: total scores, or (toggle) the average scores per challenge for bands with at least BP_MIN challenges
   const BP_MIN=sHost?1:4;
   const played=bandAvg
     ? Object.entries(bands).map(([a,v])=>{const sc=v.filter(c=>c.n!=null); return [a,sc.length>=BP_MIN?sc.reduce((s,c)=>s+c.n,0)/sc.length:0]}).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,20).map(([a,x])=>[a,x.toFixed(1)])
     : Object.entries(bands).map(([a,v])=>[a,new Set(v.flatMap(c=>c.who||[])).size,v.reduce((s,c)=>s+(c.n||0),0)]).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]||b[2]-a[2]||a[0].localeCompare(b[0])).slice(0,20);   // total: different players, as for songs
-  $("b-playedbands").innerHTML=barRows(played.map(x=>[x[0],x[1]]),(n,i)=>STR[(i+2)%6],"",false);
-  if(!bandAvg)[...$("b-playedbands").querySelectorAll(".brow")].forEach((r,i)=>{const x=played[i]; if(x)r.dataset.tip=`${x[0]} · ${x[1]} different player${x[1]===1?"":"s"} · ${x[2].toLocaleString()} score${x[2]===1?"":"s"} posted on their songs`});
+  const bpCh=songsSet($("b-playedbands"),barRows(played.map(x=>[x[0],x[1]]),(n,i)=>STR[(i+2)%6],"",false));
+  if(bpCh&&!bandAvg)[...$("b-playedbands").querySelectorAll(".brow")].forEach((r,i)=>{const x=played[i]; if(x)r.dataset.tip=`${x[0]} · ${x[1]} different player${x[1]===1?"":"s"} · ${x[2].toLocaleString()} score${x[2]===1?"":"s"} posted on their songs`});
   $("bpsub").textContent=bandAvg?`Top 20 · average players per challenge ${sYear?"in "+sYear:"since week __SBMIN__"} · bands with ${BP_MIN}+ challenge${BP_MIN===1?"":"s"} · overall average ${(entries/scored.length).toFixed(1)}`:`Top 20 · different players who posted a score on their songs ${sYear?"in "+sYear:"since week __SBMIN__"}`;
   document.querySelectorAll("#bpmode button").forEach(b=>b.setAttribute("aria-pressed",(+b.dataset.bp===1)===bandAvg));
   bandDiff(bandAvg);
@@ -7807,7 +7813,7 @@ async function acctLoadWeek(){
   {const t=document.querySelector(".acctdlg #hltext"), h=t&&t.closest(".hlbox"); if(h)h.outerHTML=hlSection()}   // the highlights thank the voters (only the Weekly highlights box: other boxes share its look, like the Friday post)
   if($("acct").open&&(ACCT.tab==="host"||ACCT.tab==="admin"))admRateRedraw();
   if($("acct").open&&ACCT.tab==="week"&&!ACCT.rateDrawn){ACCT.rateDrawn=true; try{acctDraw()}catch(e){console.error(e)}}
-  {const tw=document.getElementById("acct-tw"); if(tw&&$("acct").open&&ACCT.claim)tw.innerHTML=acctThisWeek(ACCT.claim.player);} if(typeof renderSongs==="function"){if(!$("view-songs").hidden)renderSongs(); else window.__songsStale=true}
+  {const tw=document.getElementById("acct-tw"); if(tw&&$("acct").open&&ACCT.claim)tw.innerHTML=acctThisWeek(ACCT.claim.player);} if(typeof renderSongs==="function"){if(!$("view-songs").hidden){SONGS_QUIET=true; renderSongs()} else window.__songsStale=true}
 }
 // a song's rating boxes on the Songs page, one per path in the path's color: the players' average for the song on
 // that path (★), or the host ratings' average. Hover lists every week it was used; logged-in players click to rate.
