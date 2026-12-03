@@ -209,8 +209,12 @@ try:
             ur = [(_rating(g(8 + p)) or (oldr.get(k) or [None, None, None])[p]) if used[p] else None for p in range(3)]
             if not any(used) or not any(x is not None for x in rt + ur): continue
             seen.add(k)
+            q = [p for p in range(3) if not used[p] and _untested(g(4 + p), g(8 + p))]
+            if q:   # a free arrangement still untested ("?"): held back like on the main list, into Needs testing (no tester
+                # boxes: Rate / comment only writes to the main list), with the tab's used weeks so the page knows it's a spare song
+                test.append([a, t, g(sau), rt, g(13), g(0), g(3), g(11), q, ri, None, g(7), used, ur]); continue
             spare.append([a, t, g(sau), rt, g(13), g(0), g(3), g(11), g(7), ri, used, ur])
-        print(f"songsel: {len(spare)} songs with spare arrangements for the Week Maker")
+        print(f"songsel: {len(spare)} songs with spare arrangements for the Week Maker, {sum(1 for x in test if len(x) > 12)} waiting on a rating")
     except Exception as e:
         print("songsel: couldn't read the spare arrangements for the Week Maker:", e)
         try: spare = (json.load(open(wcache)) or {}).get("spare", [])
