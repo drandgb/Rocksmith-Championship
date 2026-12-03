@@ -969,6 +969,7 @@ html.acctwait body{visibility:hidden}html.acctwait{background:var(--bg)}html.acc
 @media (max-width:620px){.hml li{flex-wrap:wrap}.hml li .hmt{flex:1 1 100%}.hml .hmbtns{flex:1 1 100%;justify-content:flex-end}}
 .hmlog .plmiss,.hmlog summary .plmiss{color:var(--s-red,#e5484d);font-weight:700}
 .hmlog{margin:6px 0 4px;font-size:.84rem}.hmlog>summary{cursor:pointer;color:var(--accent);font-weight:600}.hmlog ul{margin:6px 0 0;padding-left:16px;max-height:320px;overflow:auto}.hmlog li{margin:3px 0}
+.chcls .chclsp{gap:12px;flex-wrap:wrap}.chcls .chclsp label{display:flex;gap:6px;align-items:center}.chcls .chclsp label b{color:var(--pc)}
 .hmall{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}.hmaddres{margin:8px 0 0;font-size:.84rem}
 .hml .hmbtns{display:flex;gap:6px;flex:none}.hml .hmsentb[disabled]{color:var(--s-green);border-color:color-mix(in srgb,var(--s-green) 45%,transparent);opacity:1;cursor:default}
 /* Players: head-to-head */
@@ -9907,6 +9908,31 @@ document.addEventListener("change",e=>{if(e.target.matches&&e.target.matches("[d
 // Add a score by hand: one player's mastery %, streak and score on one scoreboard of the picked week (the sheet's script adds it like
 // a fetched score: formatted for the player's class, a 100% in red, the table sorted, a lower or equal score skipped; then the website updates)
 let ADD_ST={busy:false,res:null,at:0,f:{path:0,col:null,player:"",pct:"",streak:"",score:""}};
+// Host tab: Change a player's class. Pick a player (this week's new ones first, then by the last week they played, like the
+// other player lists), set Lead, Rhythm and Bass, and Change writes only the paths that changed to PlayersList (after an
+// "Are you sure?"), formats the newest Week sheet and starts the website update (the sheet's script, drandSetClass_).
+var CHC={n:"",v:[null,null,null],busy:false,res:null}, CHC_SET={};   // CHC_SET: classes changed here, until the website catches up
+const CHC_OPT=["B","I","A","M","F"], CHC_NAME={...TIER_NAME,F:"FreeBird"};
+function chClsSection(){if(!hostRunOk())return ""; const cur=CHC.n?(hmPlCls(CHC.n)||""):"", now=pi=>CHC_SET[CHC.n.toLowerCase()+"|"+pi]||(/[BIAMF]/.test(cur[pi]||"")?cur[pi]:""), val=pi=>CHC.v[pi]!=null?CHC.v[pi]:now(pi);
+  const fresh=Object.keys(PL_NEW).filter(n=>!PLAYERS.some(p=>p[0].toLowerCase()===n.toLowerCase())).sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:"base"}));
+  const rest=PLAYERS.slice().sort((a,b)=>b[2]-a[2]||a[0].localeCompare(b[0],undefined,{sensitivity:"base"}));
+  const changed=CHC.n?[0,1,2].filter(pi=>val(pi)!==now(pi)):[];
+  return `<div class="acctsec fetchsec chcls"><h3>Change a player's class</h3><p class="dim">Changes their classes in PlayersList, then formats the player names in Week ${TW_MAX} and updates the website.</p>
+    <div class="row"><select data-chcn aria-label="Player"${CHC.busy?" disabled":""}><option value="">Pick a player</option>${fresh.length?`<optgroup label="New this week">${fresh.map(n=>`<option value="${esc(n)}"${n===CHC.n?" selected":""}>${esc(n)}</option>`).join("")}</optgroup>`:""}<optgroup label="Most recently active first">${rest.map(p=>`<option value="${esc(p[0])}"${p[0]===CHC.n?" selected":""}>${esc(p[0])} · last played wk ${p[2]}</option>`).join("")}</optgroup></select></div>
+    ${CHC.n?`<div class="row chclsp">${[0,1,2].map(pi=>`<label style="--pc:${PATH_C[pi]}"><b>${PATHS[pi]}</b><select data-chcp="${pi}"${CHC.busy?" disabled":""}>${now(pi)?"":`<option value=""${val(pi)===""?" selected":""}>none</option>`}${CHC_OPT.map(L=>`<option value="${L}"${val(pi)===L?" selected":""}>${CHC_NAME[L]}</option>`).join("")}</select></label>`).join("")}</div>
+    ${cur?"":`<p class="dim">${esc(CHC.n)} isn't in PlayersList yet: add them first (Messages for players, or in the sheet).</p>`}
+    <div class="row"><button type="button" class="btn" data-chcgo${!cur||!changed.length||CHC.busy?" disabled":""}>${CHC.busy?"Changing…":"Change"}</button>${changed.length?`<span class="dim">${esc(changed.map(pi=>`${PATHS[pi]}: ${now(pi)?CHC_NAME[now(pi)]:"none"} → ${CHC_NAME[val(pi)]}`).join(" · "))}</span>`:""}</div>`:""}
+    ${CHC.res?`<p class="${CHC.res.ok?"fetchok":"fetcherr"}">${esc(CHC.res.msg)}</p>`:""}</div>`}
+const chcDraw=()=>{const el=document.querySelector(".acctdlg .chcls"); if(el)el.outerHTML=chClsSection()};
+document.addEventListener("change",e=>{const a=e.target.closest("[data-chcn]"); if(a){CHC={n:a.value,v:[null,null,null],busy:false,res:null}; chcDraw(); return}
+  const b=e.target.closest("[data-chcp]"); if(b){CHC.v[+b.dataset.chcp]=b.value; CHC.res=null; chcDraw()}});
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-chcgo]"); if(!b||b.disabled||CHC.busy||!hostRunOk()||!CHC.n)return; const cur=hmPlCls(CHC.n)||"", now=pi=>CHC_SET[CHC.n.toLowerCase()+"|"+pi]||(/[BIAMF]/.test(cur[pi]||"")?cur[pi]:"");
+  const ch=[0,1,2].filter(pi=>CHC.v[pi]!=null&&CHC.v[pi]!==now(pi)&&CHC.v[pi]); if(!ch.length)return;
+  if(!confirm(`Are you sure you want to change ${CHC.n}'s class${ch.length>1?"es":""} in PlayersList?\n\n${ch.map(pi=>`${PATHS[pi]}: ${now(pi)?CHC_NAME[now(pi)]:"none"} → ${CHC_NAME[CHC.v[pi]]}`).join("\n")}\n\nThen the player names in Week ${TW_MAX} are formatted and the website updates.`))return;
+  CHC.busy=true; CHC.res=null; chcDraw(); const ok=[], bad=[];
+  for(const pi of ch){const r=await hostRunCall("setclass",undefined,{week:TW_MAX,player:CHC.n,path:pi,cls:CHC.v[pi],from:now(pi),blank:!now(pi)});
+    if(r&&r.ok){ok.push(`${CHC_NAME[CHC.v[pi]]} ${PATHS[pi]}`); CHC_SET[CHC.n.toLowerCase()+"|"+pi]=CHC.v[pi]} else {bad.push(r&&/Unknown request/.test(r.error||"")?"The sheet's script needs the updated drandTools.gs for this.":(r&&r.error)||`${PATHS[pi]} wasn't changed.`); break}}
+  CHC.busy=false; CHC.v=[null,null,null]; CHC.res=bad.length?{ok:false,msg:(ok.length?`Changed ${andList(ok)}. `:"")+bad.join(" ")}:{ok:true,msg:`${CHC.n} is now ${andList(ok)} in PlayersList. The website updates in a few minutes.`}; chcDraw()});
 function addScoreSection(){if(!hostRunOk())return ""; const S=ADD_ST, F=S.f, w=fetchWeek(), cards=(SB.weeks[w]||[]).filter(c=>c[0]===F.path&&c[3]&&!/^n\/a$/i.test(c[3]));
   const col=cards.some(c=>(c[0]*9+c[1])*5===F.col)?F.col:cards.length?(cards[0][0]*9+cards[0][1])*5:null, r=S.res, dec=/[.,]\d/.test(F.pct);
   const out=!r?"":r.ok?`<p class="fetchok">✓ Week ${esc(String(r.week))} at ${esc(hostRunAt(S.at))}: ${(r.added||[]).length?"added":(r.updated||[]).length?"updated":"not changed (the sheet already has a higher or equal score for them)"}${r.site?" · website update started (live in about 3 minutes)":""}</p>`:`<p class="fetcherr">${esc(r.error||"It wasn't added.")}</p>`;
@@ -10000,7 +10026,7 @@ function acctDraw(msg,err){
   const tabs=`<div class="accttabs" role="tablist">${tb("me","Your profile")}${appr?tb("week",`Your week${ywN?`<span class="nbadge nbyel" title="Passed ${ywN} time${ywN===1?"":"s"} · the ✕ on the alert dismisses it">⬇️</span>`:""}${sdN?`<span class="nbadge nbyel" title="Your season ranking is in danger on ${sdN} path${sdN===1?"":"s"} · the ✕ on the alert dismisses it">🏁</span>`:""}`):""}${appr?tb("learn","Learning goals"):""}${hostTab()?tb("host",hostTabLabel()):""}${wmTab()?tb("wm","Week Maker"):""}${ACCT.admin?tb("admin",`Admin${rpBadge()}${(()=>{const t=tyNewN(); return t?`<span class="nbadge nbemo" title="${t} likely typo${t===1?"":"s"} in this week's scoreboard">🔍</span>`:""})()}${pendN?`<span class="nbadge nbemo" title="${pendN} claim${pendN===1?"":"s"} waiting for approval">👤</span>`:""}`):""}${appr&&wrapTabOn(ACCT.claim.player)?tb("wrapped","Restringed"):""}${ACCT.claim&&ACCT.claim.status==="approved"?tb("banner","Forum banner"):""}${tb("manage","Manage account")}</div>`;
   let h=tabs;
   if(ACCT.tab==="admin"){}
-  else if(ACCT.tab==="host")h+=`${(()=>{try{return hostIssueList().map(H=>typoSection(H)).join("")}catch(e){console.error(e); return ""}})()}${(()=>{const rb=reactBtn(), run=(()=>{try{return fetchSection()+addScoreSection()+chkSection()+siteUpSection()}catch(e){console.error(e); return ""}})(), hs=hostSection(!!ACCT.admin);
+  else if(ACCT.tab==="host")h+=`${(()=>{try{return hostIssueList().map(H=>typoSection(H)).join("")}catch(e){console.error(e); return ""}})()}${(()=>{const rb=reactBtn(), run=(()=>{try{return fetchSection()+addScoreSection()+chClsSection()+chkSection()+siteUpSection()}catch(e){console.error(e); return ""}})(), hs=hostSection(!!ACCT.admin);
       if(!rb||!run)return hs.replace('class="acctsec hostsec"','class="acctsec hostsec hosttop"');
       return `<div class="acctsec hosttop fetchsec"><h3>React app</h3><p class="dim">Opens Week ${fetchWeek()} in the Score Assistant, where the week's scores are checked and approved.</p>${fetchWkRow("reactw")}<div class="row"><a class="btn" href="${reactUrl(fetchWeek())}" target="_blank" rel="noopener">Open React App ↗</a></div></div>${run}${hs.replace(rb,"")}`})()}${isCurHost()||ACCT.admin?(()=>{try{return friSection().replace('class="adm acctsec','class="acctsec')}catch(e){console.error(e); return ""}})():""}${hostTools()}`;
   else if(ACCT.tab==="banner")h+=bnTab(ACCT.claim.player);
