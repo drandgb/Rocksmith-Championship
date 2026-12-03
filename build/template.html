@@ -8598,11 +8598,11 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-wmss
   WM_SSL.busy=false; WM_SSL.res=res&&!res.ok&&/Unknown request/.test(res.error||"")?{ok:false,error:"The sheet's script needs the updated drandTools.gs for this."}:res; acctDraw()});
 // a band's songs played in the championship: the average difficulty rating on each path (each song and path once, its latest
 // rating), to help guess a "?" (Needs testing). band (lowercased) -> {n: songs, p: [[sum, count] × 3]}
-// this year's crowd favorites: like the Songs tab's pink bands with the year picked, the top 20 most popular bands (different
-// players) that aren't in the top 20 most featured, counting only this year's challenges
+// the past year's crowd favorites: like the Songs tab's pink bands, the top 20 most popular bands (different players) that aren't
+// in the top 20 most featured, counting only the challenges of the last 52 weeks (this week included)
 let WM_CFY=null;
-function wmCrowdYear(){if(WM_CFY)return WM_CFY; const Y=String(new Date().getFullYear()), feat={}, play={}, low=a=>String(a).toLowerCase().replace(/\s+/g," ").trim();
-  Object.entries(SB.weeks).forEach(([w,ch])=>{if(+w>cur[0]||yearOfWeek(+w)!==Y)return; ch.forEach(c=>{if(!c[3]||/^n\/a$/i.test(c[3])||!tierOf(c[2]))return; const a=low(splitSong(c[3])[0]); feat[a]=(feat[a]||0)+1;
+function wmCrowdYear(){if(WM_CFY)return WM_CFY; const Y=cur[0]-51, feat={}, play={}, low=a=>String(a).toLowerCase().replace(/\s+/g," ").trim();
+  Object.entries(SB.weeks).forEach(([w,ch])=>{if(+w>cur[0]||+w<Y)return; ch.forEach(c=>{if(!c[3]||/^n\/a$/i.test(c[3])||!tierOf(c[2]))return; const a=low(splitSong(c[3])[0]); feat[a]=(feat[a]||0)+1;
     const st=play[a]=play[a]||new Set(); st.sc=(st.sc||0)+c[6].length; c[6].forEach(e=>st.add(SB.names[e[0]].replace(/[*~]+$/,"").toLowerCase()))})});
   const top=(o,sc={})=>new Set(Object.entries(o).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]||(sc[b[0]]||0)-(sc[a[0]]||0)||a[0].localeCompare(b[0])).slice(0,20).map(x=>x[0]));
   const F=top(feat), Pp=top(Object.fromEntries(Object.entries(play).map(([a,st])=>[a,st.size])),Object.fromEntries(Object.entries(play).map(([a,st])=>[a,st.sc]))); return WM_CFY={Y,set:new Set([...Pp].filter(a=>!F.has(a)))}}
@@ -8645,7 +8645,7 @@ function wmTestSection(P){const L=wmTest(P), n=((WM_DATA&&WM_DATA.test)||[]).len
       <span class="wmqn">Needs a rating: ${esc(x.q.map(pi=>PATHS[pi]).join(", "))}${x.fill.length?` · could fill the empty ${esc(x.fill.map(pi=>`${PATHS[pi]} ${WM_CLS[wmCls(x.r[pi])]}`).join(", "))} spot${x.fill.length>1?"s":""}`:""}</span>${x.cm?`<span class="wmcm">${esc(x.cm).replace(/\n/g,"<br>")}</span>`:""}</span>${WM_SSL.k===x.k?wmSslForm(x):""}</li>`};
   return `<details class="wmfold wmtest" data-wmdet="test"${WM_DET.test?" open":""}><summary>🧪 Needs testing to fill (${L.length})${CF.length?` <span class="cfav">and crowd favorites (${CF.length})</span>`:""}</summary>
     <p class="dim wmnote">Songs held back from the Week Maker because an arrangement isn't rated yet (“?”), ${n} in all. ${L.length?`These ${L.length} could fill a spot left empty this week with the ratings they have, so they're worth testing first.`:wmEmpty(P,"main").length||wmEmpty(P,"bonus").length?"None could fill a spot left empty this week with the ratings they have.":"No spot is empty this week."} Once the “?” has a rating in the Song Selection List, the song is suggested again from the next site update.</p>
-    ${L.length?`<ul class="wml">${show.map(row).join("")}</ul>${L.length>20?`<button type="button" class="btn ghost small" data-wmtestall>${WM_DET.testAll?"Show the first 20":`Show all ${L.length}`}</button>`:""}`:""}${CF.length?`<p class="wmnote"><b class="cfav">${CF.length} by ${CY.Y}'s crowd favorite bands</b> <span class="dim">(the most popular bands that aren't among the most featured ones), worth testing too:</span></p><ul class="wml">${CF.map(row).join("")}</ul>`:""}</details>`}
+    ${L.length?`<ul class="wml">${show.map(row).join("")}</ul>${L.length>20?`<button type="button" class="btn ghost small" data-wmtestall>${WM_DET.testAll?"Show the first 20":`Show all ${L.length}`}</button>`:""}`:""}${CF.length?`<p class="wmnote"><b class="cfav">${CF.length} by the past year's crowd favorite bands</b> <span class="dim">(the most popular bands that aren't among the most featured ones), worth testing too:</span></p><ul class="wml">${CF.map(row).join("")}</ul>`:""}</details>`}
 // 🎯 Fill pool: for every spot this week (empty or not), the top 5 songs the Week Maker could pick from for it (never played, or
 // played over a year ago; not taken out, blocked or already in this week), in the order Fill ranks them: nothing left unused first,
 // then (God of…) the most played paths, never played before played over a year ago, the prioritized tunings, fewer unused, more
