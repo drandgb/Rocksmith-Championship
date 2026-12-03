@@ -8377,14 +8377,16 @@ function wmBonusSkip(pi,cls){const B=[]; Object.keys(SB.weeks).map(Number).filte
 // songs already played (from the Songs Played tab), only for filling empty bonus spots: those last played over a year ago that aren't
 // on the Song Selection List any more
 // spare arrangements (the Song Selection List's spare arrangements tab): a song already played on some paths, offered for the
-// paths it hasn't been used on, even when it was played within the last year (it counts as played over a year ago). The paths it
-// was used on aren't needed again, so they're never counted as unused. A song still on the main list is taken from there instead
+// paths it hasn't been used on, even when it was played within the last year (it counts as played over a year ago), and for the
+// paths last used over a year ago (with their rating). Paths used within the last year aren't needed again, so they're never
+// counted as unused. A song still on the main list is taken from there instead
 function wmSpare(rnd,last,conf,fav,useConf){const S=(WM_DATA&&WM_DATA.songs)||[], main=new Set(S.map(s=>tuneKey(`${s[0]} - ${s[1]}`)));
-  return ((WM_DATA&&WM_DATA.spare)||[]).map(s=>{const k=tuneKey(`${s[0]} - ${s[1]}`), lp=Math.max(last[k]||0,...(s[10]||[0]))||null;
-    return {a:s[0],t:s[1],au:s[2]||"",r:s[3],te:s[5]||"",te2:s[7]||"",ln:((/\/cdlc\/(\d+)/.exec(s[6]||"")||[])[1])||"",k,lp,tier:1,sp:s[10]||[0,0,0],
-      fav:fav.has((s[2]||"").toLowerCase()),cf:useConf?(conf[(s[5]||"").toLowerCase()]||{lv:0}).lv+(s[7]?1+(conf[s[7].toLowerCase()]||{lv:0}).lv:0):0,rn:rnd()}}).filter(x=>!main.has(x.k)||(last[x.k]||0)>TW_MAX-52)}
-// a spare song's used paths, for its info line: "spare: Lead used Wk 386, Rhythm used Wk 386"
-const wmSpareTxt=x=>x&&x.sp&&x.sp.some(Boolean)?` · spare: ${x.sp.map((w,pi)=>w?`${PATHS[pi]} used Wk ${w}`:"").filter(Boolean).join(", ")}`:"";
+  return ((WM_DATA&&WM_DATA.spare)||[]).map(s=>{const k=tuneKey(`${s[0]} - ${s[1]}`), lp=Math.max(last[k]||0,...(s[10]||[0]))||null, U=s[10]||[0,0,0],
+      r=[0,1,2].map(pi=>U[pi]?(U[pi]<=TW_MAX-52?((s[11]||[])[pi]??null):null):s[3][pi]);
+    return {a:s[0],t:s[1],au:s[2]||"",r,te:s[5]||"",te2:s[7]||"",ln:((/\/cdlc\/(\d+)/.exec(s[6]||"")||[])[1])||"",k,lp,tier:1,sp:s[10]||[0,0,0],
+      fav:fav.has((s[2]||"").toLowerCase()),cf:useConf?(conf[(s[5]||"").toLowerCase()]||{lv:0}).lv+(s[7]?1+(conf[s[7].toLowerCase()]||{lv:0}).lv:0):0,rn:rnd()}}).filter(x=>x.r.some(v=>v!=null)&&(!main.has(x.k)||(last[x.k]||0)>TW_MAX-52))}
+// a spare song's used paths, for its info line: "spare: Lead used Wk 683, Bass last used Wk 386" ("last": free again)
+const wmSpareTxt=x=>x&&x.sp&&x.sp.some(Boolean)?` · spare: ${x.sp.map((w,pi)=>w?`${PATHS[pi]} ${w<=TW_MAX-52?"last ":""}used Wk ${w}`:"").filter(Boolean).join(", ")}`:"";
 function wmOld(rnd,last){const on=new Set([...((WM_DATA&&WM_DATA.songs)||[]),...((WM_DATA&&WM_DATA.spare)||[])].map(s=>tuneKey(`${s[0]} - ${s[1]}`)));
   return ((WM_DATA&&WM_DATA.old)||[]).map(o=>{const i=o[0].indexOf(" - "), k=tuneKey(o[0]), lp=Math.max(last[k]||0,o[3]||0)||null;
     return {a:i>0?o[0].slice(0,i):o[0],t:i>0?o[0].slice(i+3):"",au:"",r:o[1],te:"",k,lp,tier:lp&&lp<=TW_MAX-52?1:2,fav:false,cf:0,rn:rnd(),id:o[2]}}).filter(x=>!on.has(x.k))}
