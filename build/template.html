@@ -8929,7 +8929,7 @@ function wrapSection(n,only){const ys=only?[only]:wrapYears(n), soon=!only&&wrap
   const T=(cls,lab,big,sub)=>`<div class="wr-t ${cls}"><div class="wr-l">${lab}</div><div class="wr-v">${big}</div>${sub?`<div class="wr-s">${sub}</div>`:""}</div>`;
   const tiles=[
     T("wr-a","Weeks played",D.weeks,`${D.n} challenge${D.n===1?"":"s"}${D.run>1?` · longest streak ${D.run} weeks in a row`:""}`),
-    T("wr-b","Wins",D.wins,`${D.pods} podium${D.pods===1?"":"s"} · ${D.perf} perfect 100%${D.perf===1?"":"s"}`),
+    T("wr-b","Wins",D.wins,`${D.pods} podium${D.pods===1?"":"s"} · ${D.perf} perfect 100${D.perf===1?"":"s"}`),
     D.best?T("wr-c wr-wide","Best performance",`${D.best.e[1]}%`,song(D.best)):"",
     D.bestWeek?T("wr-d","Best week",`Week ${D.bestWeek.w}`,D.bestWeek.wins?`${D.bestWeek.wins} win${D.bestWeek.wins===1?"":"s"}${D.bestWeek.pods>D.bestWeek.wins?` · ${D.bestWeek.pods} podiums`:""}`:`${(D.bestWeek.sum/D.bestWeek.n).toFixed(1)}% average`):"",
     D.score?T("wr-e","Highest score",(+D.score.e[3]).toLocaleString(),song(D.score)):"",
