@@ -7879,16 +7879,16 @@ function hmWelcome(w){const byName=Object.fromEntries(PLAYERS.map(p=>[p[0].toLow
       :`Welcome to the championship @${n}! You're playing as a FreeBird for now. Let us know which difficulty bracket you'd like to be placed in.`}})}
 // Change starting class? A player in their first week, already in PlayersList (in the player list, or in PL_NEW while their
 // first week runs) and whose welcome was sent, who played a main challenge above their class on a path (* on the sheet,
-// playing up) and finished above every ranked player on it. One message per player and path, for the highest such class.
+// playing up) and finished above at least one ranked player on it. One message per player and path, for the highest such class.
 function hmUpClass(w,isSent){const O="BIAM", byN=Object.fromEntries(PLAYERS.map(p=>[p[0].toLowerCase(),p])), plNew=Object.fromEntries(Object.entries(PL_NEW).map(([k,v])=>[k.toLowerCase(),[k,v]]));
   const W=Object.fromEntries(hmWelcome(w).map(x=>[x.n.toLowerCase(),x])), best={};
-  (SB.weeks[w]||[]).forEach(c=>{if(c[7])return; const L=cardLv(c[2]); if(!O.includes(L||"-"))return; const R=c[6].filter(canWin); if(!R.length)return; const top=c[6].indexOf(R[0]);
-    c[6].forEach((e,i)=>{const raw=SB.names[e[0]]||""; if(i>top||!raw.includes("*")||!(e[4]>=1)||e[1]==null)return; const n=raw.replace(/[*~]+$/,"").trim(), k=n.toLowerCase(), p=byN[k];
+  (SB.weeks[w]||[]).forEach(c=>{if(c[7])return; const L=cardLv(c[2]); if(!O.includes(L||"-"))return; const R=c[6].filter(canWin); if(!R.length)return; const low=c[6].indexOf(R[R.length-1]);
+    c[6].forEach((e,i)=>{const raw=SB.names[e[0]]||""; if(i>low||!raw.includes("*")||!(e[4]>=1)||e[1]==null)return; const n=raw.replace(/[*~]+$/,"").trim(), k=n.toLowerCase(), p=byN[k];
       if(p?p[1]!==w:!(w>DATA_WEEK&&plNew[k]))return;   // their first week
       const cls=String((p?p[8]:plNew[k][1])||""), cur=cls[c[0]]; if(!O.includes(cur||"-")||O.indexOf(L)<=O.indexOf(cur))return;
       const wl=W[k]; if(!wl||!isSent(wl.t))return;   // after their welcome was sent
       const nm=p?p[0]:plNew[k][0], bk=k+"|"+c[0]; if(!best[bk]||O.indexOf(L)>O.indexOf(best[bk].L))best[bk]={n:nm,pi:c[0],L,cur,cls}})});
-  return Object.values(best).sort((a,b)=>a.n.localeCompare(b.n)||a.pi-b.pi).map(x=>({...x,t:`@${x.n}, you placed above everyone in **${TIER_NAME[x.L]} ${PATHS[x.pi]}** in your first week! Would you like to change your starting ${PATHS[x.pi]} class to **${TIER_NAME[x.L]}**?`}))}
+  return Object.values(best).sort((a,b)=>a.n.localeCompare(b.n)||a.pi-b.pi).map(x=>({...x,t:`@${x.n}, you placed above ranked players in **${TIER_NAME[x.L]} ${PATHS[x.pi]}** in your first week! Would you like to change your starting ${PATHS[x.pi]} class to **${TIER_NAME[x.L]}**?`}))}
 // players back in week w after missing at least the week before, counted the same way as This Week's "Back from a break"
 // (main challenges only: a week with only a God or bonus challenge doesn't count as played)
 function hmBack(w){const names=[...new Set(twEntries(w).map(x=>x.n))].filter(n=>twPlayed(n,w));
