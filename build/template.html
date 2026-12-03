@@ -8894,10 +8894,11 @@ function wrapData(n,y){const k=String(n).toLowerCase(), all=(sbIx().ent[k]||[]).
   // Elo over the year on each path
   try{eloBuild(); const ek=eloKey(n), ws=WEEKS.filter(w=>wrapWk(w[0],y)).map(w=>w[0]), a=ws[0], b=Math.min(ws[ws.length-1],ELO_DONE);
     D.elo=[0,1,2].map(pi=>{const x1=eloAt(pi,ek,b), x0=eloAt(pi,ek,a-1); return x1&&x1[0]>=a?{pi,v:x1[1],d:x0?x1[1]-x0[1]:null}:null}).filter(Boolean)}catch(e){D.elo=[]}
-  // most frequent rival, all paths together: the player who was your closest match on Lead, Rhythm or Bass in the most
-  // different weeks (a week counts once even if they were your match on two paths)
-  try{const ws=[...new Set(all.map(x=>x.w))], m={}; [0,1,2].forEach(pi=>rivalCounts(twCanon(n),ws,pi).forEach(([r,W])=>{const S=m[r]=m[r]||new Set(); W.forEach(w=>S.add(w))}));
-    const top=Object.entries(m).sort((a,b)=>b[1].size-a[1].size||Math.max(...b[1])-Math.max(...a[1]))[0]; D.rival=top?{n:top[0],c:top[1].size}:null}catch(e){}
+  // biggest rival, from the Rivalry win medals (beating your closest match in a week, on any path): the player named on
+  // the most of them, then the more recent one
+  try{const ws=[...new Set(all.map(x=>x.w))].filter(w=>w<=DATA_WEEK), me=twCanon(n), m={};
+    ws.forEach(w=>[0,1,2].forEach(pi=>{const r=rivalsOfWeek(w,pi)[me]; if(r&&r.w>r.l){const x=m[r.them]=m[r.them]||{c:0,w:0}; x.c++; x.w=Math.max(x.w,w)}}));
+    const top=Object.entries(m).sort((a,b)=>b[1].c-a[1].c||b[1].w-a[1].w)[0]; D.rival=top?{n:top[0],c:top[1].c}:null}catch(e){}
   return D}
 // Restringed tiles always fill a full rectangle: 4 columns on wider screens, 2 on phones. Each layout packs the tiles row by
 // row (a wide tile takes 2 columns); a row that can't be filled exactly has its last tile stretched to the edge.
@@ -8928,7 +8929,7 @@ function wrapSection(n,only){const ys=only?[only]:wrapYears(n), soon=!only&&wrap
     D.close?T("wr-g wr-wide","Closest victory",D.close.m>0?`by ${D.close.m}%`:D.close.ms>0?`on streak (+${D.close.ms})`:D.close.x.e[3]!=null&&D.close.by[3]!=null&&+D.close.x.e[3]!==+D.close.by[3]?`on score`:`a dead heat`,`${song(D.close.x)}<small>${D.close.x.e[1]}% vs ${nm(pvName(D.close.by))} ${D.close.by[1]}%</small>`):"",
     D.band?T("wr-h","Most played band",esc(D.band[0]),`${D.band[1]} challenge${D.band[1]===1?"":"s"}`):"",
     T("wr-i","Favorite path",PATHS[D.path],`${D.paths[D.path]} of ${D.n} challenges`),
-    D.rival?T("wr-j","Biggest rival",nm(D.rival.n),`your rival for ${D.rival.c} week${D.rival.c===1?"":"s"}`):"",
+    D.rival?T("wr-j","Biggest rival",nm(D.rival.n),`${D.rival.c} rivalry win${D.rival.c===1?"":"s"} against them`):"",
   ].filter(Boolean), tilesHtml=wrapPack(tiles);
   // the card is one rectangle: the championship logo and name, the player and year, the tiles and the site address;
   // 📋 copies and 💾 saves (or shares, on phones) the same card drawn onto a canvas (see wrapImage)
