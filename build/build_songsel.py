@@ -182,7 +182,37 @@ try:
         print(f"songsel: {len(old)} played songs for the Week Maker")
     except Exception as e:
         print("songsel: couldn't read Songs Played for the Week Maker:", e); old = []
-    wm = {"from": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="minutes"), "songs": songs, "old": old, "test": test}
+    # spare arrangements (the "SSL - spare arrangements" tab): songs already played on some paths, whose other arrangements are
+    # still free. A path marked "w386" was used in week 386 and isn't needed again; a rated path is free to use, even when the song
+    # was played within the last year. [artist, title, tab author, ratings (None for used paths), date added, selected by, link,
+    # tester, comment, row, the week each path was used (0 = not used)]
+    spare = []
+    try:
+        surl = f"https://docs.google.com/spreadsheets/d/{SSL_ID}/gviz/tq?tqx=out:csv&headers=0&sheet={urllib.parse.quote('SSL - spare arrangements')}"
+        stext = urllib.request.urlopen(surl, timeout=60).read().decode("utf-8")
+        if stext.lstrip().startswith("<"): raise ValueError("not shared (got a sign-in page)")
+        srows = list(csv.reader(io.StringIO(stext)))
+        sh = next(i for i, r in enumerate(srows[:6]) if len(r) > 2 and r[1].strip().lower() == "artist" and r[2].strip().lower() == "title")
+        hh = [(c or "").strip().lower() for c in srows[sh]]
+        sau = next((i for i, c in enumerate(hh) if "author" in c), 18)   # (the tab author column has no header: column S)
+        seen = set()
+        for ri, r in enumerate(srows[sh + 1:], start=sh + 2):
+            g = lambda i: (r[i].strip() if i is not None and i < len(r) else "")
+            a, t = g(1), g(2)
+            if not a or not t: continue
+            k = re.sub(r"[^a-z0-9]+", " ", f"{a} - {t}".lower()).strip()
+            if k in seen: continue
+            used = [int(m.group(1)) if (m := re.fullmatch(r"[wW]\s*(\d+)", g(4 + p))) else 0 for p in range(3)]
+            rt = [None if used[p] else _rating(g(4 + p), g(8 + p)) for p in range(3)]
+            if not any(x is not None for x in rt) or not any(used): continue
+            seen.add(k)
+            spare.append([a, t, g(sau), rt, g(13), g(0), g(3), g(11), g(7), ri, used])
+        print(f"songsel: {len(spare)} songs with spare arrangements for the Week Maker")
+    except Exception as e:
+        print("songsel: couldn't read the spare arrangements for the Week Maker:", e)
+        try: spare = (json.load(open(wcache)) or {}).get("spare", [])
+        except Exception: spare = []
+    wm = {"from": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="minutes"), "songs": songs, "old": old, "test": test, "spare": spare}
     json.dump(wm, open(wcache, "w"))
     print(f"songsel: {len(songs)} songs for the Week Maker, {len(test)} waiting on a rating")
 except Exception as e:
