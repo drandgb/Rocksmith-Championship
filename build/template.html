@@ -8882,8 +8882,8 @@ function wrapData(n,y){const k=String(n).toLowerCase(), all=(sbIx().ent[k]||[]).
     if(pl===1){D.wins++; bw.wins++; const r2=ranked[1]; if(r2&&r2[1]!=null){const m=+(e[1]-r2[1]).toFixed(2), ms=(e[2]||0)-(r2[2]||0), cand={x,by:r2,m,ms};
       if(!D.close||m<D.close.m||(m===D.close.m&&ms<D.close.ms))D.close=cand}}
     if(pl>=1&&pl<=3){D.pods++; bw.pods++}
-    // best performance: the hardest song rating, then the highest %
-    const d=+c[4]||0; if(!D.best||d>+D.best.c[4]||(d===+D.best.c[4]&&+e[1]>+D.best.e[1]))D.best=x;
+    // best performance: like the Performance graphs, the highest-rated song scored 95% or better (then the higher %)
+    const d=+c[4]; if(+e[1]>=95&&c[4]!=null&&c[4]!==""&&!isNaN(d)&&(!D.best||d>+D.best.c[4]||(d===+D.best.c[4]&&+e[1]>+D.best.e[1])))D.best=x;
     if(e[3]!=null&&(!D.score||+e[3]>+D.score.e[3]))D.score=x;
     if(e[2]!=null&&(!D.streak||+e[2]>+D.streak.e[2]))D.streak=x});
   D.bestWeek=Object.values(D.byWeek).sort((a,b)=>b.wins-a.wins||b.pods-a.pods||b.sum/b.n-a.sum/a.n)[0];
