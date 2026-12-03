@@ -7921,7 +7921,7 @@ function hmBack(w){const names=[...new Set(twEntries(w).map(x=>x.n))].filter(n=>
 // in the week after their 4th week away. A message to ask how they've been and invite them back (one for several players)
 const HM_LAPSED=4;
 function hmLapsed(w){const w0=w-HM_LAPSED-1; return Object.keys(twBits).filter(n=>twPlayed(n,w0)&&![...Array(HM_LAPSED+1)].some((_,i)=>twPlayed(n,w0+1+i)))
-  .sort((a,b)=>a.localeCompare(b)).map(n=>({n,last:w0,t:`Hey @${n}, we haven't seen you in the championship for a while. How have you been? We'd love to have you back whenever you're ready, there's a new set of challenges every week 🎸`}))}
+  .sort((a,b)=>a.localeCompare(b)).map(n=>({n,last:w0,t:`Hey @${n}, we haven't seen you in the championship for a while. How have you been? We'd love to have you back whenever you're ready, there's a new set of challenges waiting 🎸`}))}
 // big improvements in week w, at least HM_IMPROVE points: on a song played before on the same path, above the player's
 // best on it before; or within the week, from their first score on a card to their best (WEEKLOG). The bigger jump
 // per song and path is the one shown.
