@@ -8518,7 +8518,7 @@ function wmCurrent(){if(wmFresh(WM.prop))wmSave(); const P=WM.prop, last=wmLast(
   const gWaste=P&&P.slots&&P.opts&&P.opts.god&&P.slots.some(x=>x.paths.some(pi=>wmCls(x.r[pi])==="G")&&[0,1,2].some(pi=>x.r[pi]!=null&&wmCls(x.r[pi])==="G"&&!P.slots.some(y=>tuneKey(`${y.a} - ${y.t}`)===tuneKey(`${x.a} - ${x.t}`)&&y.paths.includes(pi))));   /* a saved week from before God of… songs had to use all their God of… arrangements */
   const stale=gWaste||!P||!P.slots||P.opts.bonus!==!!o.bonus||P.opts.god!==!!o.god||!!P.opts.oldFill!==!!o.oldFill||(P.opts.conf!==false)!==(o.conf!==false)||JSON.stringify(P.favs||[])!==JSON.stringify(favs)||JSON.stringify(P.block||[])!==JSON.stringify(((o.block)||[]).map(x=>x.toLowerCase()).sort())||JSON.stringify(P.blockX||[[],P.opts&&P.opts.estd?["e standard"]:[]])!==JSON.stringify([wmLow(o.blockArt).sort(),[...wmTunes()].sort()]);
   if(P&&P.slots&&!stale)wmMerge(P);
-  if(stale){WM.prop=wmMake(P&&P.seed&&P.slots?P.seed:Math.floor(Math.random()*2**31),P&&P.week===TW_MAX?P.rej:[],P&&P.week===TW_MAX?P.rejSpot:[],wmLocked(P)); wmSave()} return WM.prop}
+  if(stale){WM.prop=wmMake(P&&P.seed&&P.slots?P.seed:Math.floor(Math.random()*2**31),P&&P.rej||[],P&&P.rejSpot||[],wmLocked(P)); wmSave()} return WM.prop}
 // the song's download link as written on the Song Selection List (shown as the Ignition pill, like the Scoreboard's)
 // a picked song's comments in the Song Selection List (shown under it)
 const wmComment=s=>{const k=tuneKey(`${s.a} - ${s.t}`), S=(WM_DATA&&WM_DATA.songs)||[], x=(s.ln&&S.find(y=>((/\/cdlc\/(\d+)/.exec(y[6]||"")||[])[1])===s.ln))||S.find(y=>tuneKey(`${y[0]} - ${y[1]}`)===k);
@@ -8608,13 +8608,16 @@ function wmBandAvg(){if(WM_BAND)return WM_BAND; const last={};
     last[t.toLowerCase()+"|"+c[0]]={b:t.slice(0,i).trim().toLowerCase(),song:t.toLowerCase(),pi:c[0],r}}));
   const B={}; Object.values(last).forEach(x=>{const o=B[x.b]=B[x.b]||{songs:new Set(),p:[[0,0],[0,0],[0,0]]}; o.songs.add(x.song); o.p[x.pi][0]+=x.r; o.p[x.pi][1]++});
   return WM_BAND=B}
-// Removed this week: songs taken out with ✕ (the whole song, or one arrangement) stay out for the week, 🔀 and Fill included;
-// "Allow again" lets them be picked again (an arrangement taken off a song still in the week is put back on it instead)
+// Temporarily removed: songs taken out with ✕ (the whole song, or one arrangement) stay out, 🔀 and Fill and new weeks included,
+// until restored ("Restore", or "Restore all"; an arrangement taken off a song still in the week is put back on it instead)
 function wmRemovedSection(P){const nm=k=>{const x=(WM_DATA.songs||[]).find(s=>tuneKey(`${s[0]} - ${s[1]}`)===k)||((WM_DATA.test||[]).find(s=>tuneKey(`${s[0]} - ${s[1]}`)===k)); return x?`${x[0]} - ${x[1]}`:k};
   const R=(P.rej||[]).map(k=>({k,t:nm(k),what:"the whole song"})), S=(P.rejSpot||[]).map(v=>{const [k,pi,cls]=v.split("|"); return {k,v,t:nm(k),what:cls==="G"?`God of ${PATHS[+pi]}`:`${PATHS[+pi]} ${WM_CLS[cls]||cls}`}});
   const all=[...R,...S]; if(!all.length)return "";
-  return `<details class="wmfold wmremoved" data-wmdet="removed"${WM_DET.removed?" open":""}><summary>Removed this week (${all.length})</summary><p class="dim wmnote">Taken out with ✕, so 🔀 and the Fill buttons skip them until next week.</p>
-    <ul class="wmrml">${all.map(x=>`<li><span>${esc(x.t)} <span class="dim">· ${esc(x.what)}</span></span><button type="button" class="btn ghost small" ${x.v?`data-wmunspot="${esc(x.v)}"`:`data-wmunrej="${esc(x.k)}"`}>↩ Allow again</button></li>`).join("")}</ul></details>`}
+  return `<details class="wmfold wmremoved" data-wmdet="removed"${WM_DET.removed?" open":""}><summary>Temporarily removed (${all.length})</summary><p class="dim wmnote">Taken out with ✕, so 🔀 and the Fill buttons skip them until you restore them. <button type="button" class="btn ghost small" data-wmunall>↩ Restore all</button></p>
+    <ul class="wmrml">${all.map(x=>`<li><span>${esc(x.t)} <span class="dim">· ${esc(x.what)}</span></span><button type="button" class="btn ghost small" ${x.v?`data-wmunspot="${esc(x.v)}"`:`data-wmunrej="${esc(x.k)}"`}>↩ Restore</button></li>`).join("")}</ul></details>`}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-wmunall]"); if(!b||!WM||!WM.prop||WM.busy)return; const P=WM.prop;
+  (P.rejSpot||[]).slice().forEach(v=>{const [k,pi,cls]=v.split("|"), i=P.slots.findIndex(x=>tuneKey(`${x.a} - ${x.t}`)===k&&x.cls===cls&&!x.paths.includes(+pi)); if(i>=0)wmPutBack(i,+pi)});
+  P.rej=[]; P.rejSpot=[]; WM_RJ=null; wmSave(); acctDraw()});
 document.addEventListener("click",e=>{const a=e.target.closest("[data-wmunrej],[data-wmunspot]"); if(!a||!WM||!WM.prop||WM.busy)return; const P=WM.prop;
   if(a.dataset.wmunrej!=null)P.rej=(P.rej||[]).filter(k=>k!==a.dataset.wmunrej);
   else{const v=a.dataset.wmunspot, [k,pi,cls]=v.split("|"), i=P.slots.findIndex(x=>tuneKey(`${x.a} - ${x.t}`)===k&&x.cls===cls&&!x.paths.includes(+pi));
@@ -8631,9 +8634,9 @@ function wmTestSection(P){const L=wmTest(P), n=((WM_DATA&&WM_DATA.test)||[]).len
       <span class="wms"><b>${esc(x.a)} - ${esc(x.t)}</b><small>${x.au?esc(x.au)+" · ":""}${tu.length?esc(tu.join(" / "))+" · ":""}${x.lp?`last played Wk ${x.lp}`:"never played"}${x.te?` · rated by ${esc(x.te)}${x.te2?` and ${esc(x.te2)}`:""}`:""}</small>
       ${(()=>{const o=wmBandAvg()[String(x.a).trim().toLowerCase()]; if(!o)return `<span class="wmband">No ${esc(x.a)} songs played in the championship yet</span>`;
         return `<span class="wmband">${esc(x.a)} songs played: ${[0,1,2].map(pi=>`<b style="color:${PATH_C[pi]}">${"LRB"[pi]}</b> ${o.p[pi][1]?`${(o.p[pi][0]/o.p[pi][1]).toFixed(1)} (avg from ${o.p[pi][1]} song${o.p[pi][1]===1?"":"s"})`:"–"}`).join(" · ")}</span>`})()}
-      <span class="wmqn">Needs a rating: ${esc(x.q.map(pi=>PATHS[pi]).join(", "))}${x.fill.length?` · would fill the empty ${esc(x.fill.map(pi=>`${PATHS[pi]} ${WM_CLS[wmCls(x.r[pi])]}`).join(", "))} spot${x.fill.length>1?"s":""}`:""}</span>${x.cm?`<span class="wmcm">${esc(x.cm).replace(/\n/g,"<br>")}</span>`:""}</span>${WM_SSL.k===x.k?wmSslForm(x):""}</li>`};
+      <span class="wmqn">Needs a rating: ${esc(x.q.map(pi=>PATHS[pi]).join(", "))}${x.fill.length?` · could fill the empty ${esc(x.fill.map(pi=>`${PATHS[pi]} ${WM_CLS[wmCls(x.r[pi])]}`).join(", "))} spot${x.fill.length>1?"s":""}`:""}</span>${x.cm?`<span class="wmcm">${esc(x.cm).replace(/\n/g,"<br>")}</span>`:""}</span>${WM_SSL.k===x.k?wmSslForm(x):""}</li>`};
   return `<details class="wmfold wmtest" data-wmdet="test"${WM_DET.test?" open":""}><summary>🧪 Needs testing to fill (${L.length})${CF.length?` <span class="cfav">and crowd favorites (${CF.length})</span>`:""}</summary>
-    <p class="dim wmnote">Songs held back from the Week Maker because an arrangement isn't rated yet (“?”), ${n} in all. ${L.length?`These ${L.length} would fill a spot left empty this week with the ratings they have, so they're worth testing first.`:wmEmpty(P,"main").length||wmEmpty(P,"bonus").length?"None would fill a spot left empty this week with the ratings they have.":"No spot is empty this week."} Once the “?” has a rating in the Song Selection List, the song is suggested again from the next site update.</p>
+    <p class="dim wmnote">Songs held back from the Week Maker because an arrangement isn't rated yet (“?”), ${n} in all. ${L.length?`These ${L.length} could fill a spot left empty this week with the ratings they have, so they're worth testing first.`:wmEmpty(P,"main").length||wmEmpty(P,"bonus").length?"None could fill a spot left empty this week with the ratings they have.":"No spot is empty this week."} Once the “?” has a rating in the Song Selection List, the song is suggested again from the next site update.</p>
     ${L.length?`<ul class="wml">${show.map(row).join("")}</ul>${L.length>20?`<button type="button" class="btn ghost small" data-wmtestall>${WM_DET.testAll?"Show the first 20":`Show all ${L.length}`}</button>`:""}`:""}${CF.length?`<p class="wmnote"><b class="cfav">${CF.length} by ${CY.Y}'s crowd favorite bands</b> <span class="dim">(the most popular bands that aren't among the most featured ones), worth testing too:</span></p><ul class="wml">${CF.map(row).join("")}</ul>`:""}</details>`}
 function wmSection(){if(!WM_DATA||!(WM_DATA.songs||[]).length)return `<div class="acctsec"><h3>Week Maker</h3><p class="dim">The Song Selection List hasn't been read yet. It's read on the next site update.</p></div>`;
   wmLoad(); if(!WM||WM.busy)return `<div class="acctsec"><h3>Week Maker</h3><p class="dim">Loading…</p></div>`;
@@ -8698,7 +8701,7 @@ document.addEventListener("click",e=>{if(!WM||WM.busy)return; const t=e.target;
     const bad=[], ok=[]; ids.forEach(id=>{const r=wmAddLink(id,lg.dataset.wmlinkgo); if(r.err)bad.push(r.err); else ok.push(r.song)});
     WM_LN={open:true,v:"",msg:[ok.length?`Added ${ok.join(", ")}.`:"",...bad].filter(Boolean).join(" ")}; acctDraw(); const i=$("wmlinkin"); if(i)i.focus(); return}
   const fe=t.closest("[data-wmfill]"); if(fe&&WM.prop){wmFillEmpty(fe.dataset.wmfill); acctDraw(); return}
-  if(t.closest("[data-wmshuf]")){WM_FILLMSG={};const P=WM.prop, same=P&&P.week===TW_MAX; WM_RJ=null; WM.prop=wmMake(Math.floor(Math.random()*2**31),same?P.rej:[],same?P.rejSpot:[],wmLocked(P)); wmSave(); acctDraw(); return}
+  if(t.closest("[data-wmshuf]")){WM_FILLMSG={};const P=WM.prop; WM_RJ=null; WM.prop=wmMake(Math.floor(Math.random()*2**31),P&&P.rej||[],P&&P.rejSpot||[],wmLocked(P)); /* removed songs stay out until restored */ wmSave(); acctDraw(); return}
   const lk=t.closest("[data-wmlock]"); if(lk&&WM.prop){const P=WM.prop, s=P.slots[+lk.dataset.wmlock]; if(!s)return; const k=tuneKey(`${s.a} - ${s.t}`), L=P.locked||[];
     P.locked=L.includes(k)?L.filter(x=>x!==k):L.concat([k]); wmSave(); acctDraw(); return}
   /* ✕ opens a choice: take the song out of one spot, or everywhere it appears */
