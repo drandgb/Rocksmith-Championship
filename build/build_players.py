@@ -93,6 +93,9 @@ json.dump(players, open("players.json", "w"), separators=(",", ":"))
 # PlayersList classes for names not in the player list yet (new this week: they first appear once their week is finished)
 listed = {p[0].lower() for p in players}
 json.dump({n: t for n, t in tiers.items() if n.lower() not in listed}, open("plist_new.json", "w"), separators=(",", ":"))
+# names on a scoreboard (after the history, so the PlayersList era) that aren't in PlayersList: missed when adding new players
+in_list = {n.lower() for n in tiers}
+json.dump(sorted(p[0] for p in players if p[2] > HIST_END and p[0].lower() not in in_list), open("plist_miss.json", "w"), separators=(",", ":"))
 json.dump(parts, open("parts.json", "w"))
 print(f"players {len(players)}, weeks 2-{data_week}")
 if unknown:   # worth a glance in the build log, in case one of these is a typo of an existing name

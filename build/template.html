@@ -463,6 +463,7 @@ button.clear:hover{border-color:var(--accent)}
 .sbme{background:var(--panel2);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:7px 12px;font:inherit;font-size:.88rem;cursor:pointer;white-space:nowrap}
 .sbme:hover{border-color:var(--accent)}.sbme[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,var(--panel2))}
 .sbtwrow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.nw{white-space:nowrap}
 .sbabout{margin:8px auto 0;max-width:620px;text-align:left;font-size:.85rem;color:var(--muted)}
 .sbabout summary{cursor:pointer;text-align:center;color:var(--accent);font-weight:600}
 .sbabout[open]{background:var(--panel2,rgba(255,255,255,.03));border:1px solid var(--line);border-radius:10px;padding:8px 14px 4px}
@@ -546,6 +547,7 @@ button.clear:hover{border-color:var(--accent)}
 .dlsec .dls{flex:1;min-width:0;font-weight:700}
 .dlsec .yours{margin-left:8px;font:800 .6rem var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
 .dlsec .dlbxs{display:flex;gap:6px;flex:none}
+.dlbx>i.pl{font-style:normal}
 .dlbx{display:inline-flex;align-items:baseline;justify-content:center;gap:4px;width:52px;box-sizing:border-box;font:700 10.5px/1 var(--f-display);letter-spacing:.06em;color:#8b93a7;border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 80%,#000);border-radius:6px;padding:4px 3px;white-space:nowrap}
 .dlbx b{font:800 15px/1 var(--f-display)}.recpg{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin-top:12px;font-size:.85rem;color:var(--muted)}.recpg span{padding:0 6px;text-align:center}.recpg button{font:600 .8rem var(--f-body,inherit);padding:5px 11px;border-radius:7px;border:1px solid var(--line);background:var(--panel2);color:var(--fg);cursor:pointer}.recpg button:disabled{opacity:.35;cursor:default}.recsegs{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px}
 .recsegs .recsel:empty{display:none}.recsegs>.recsel{margin:2px 0 10px}
@@ -704,12 +706,16 @@ a.dl svg,.offpill svg{width:11px;height:11px}
 .ywalert{position:relative}.ywriv{border-color:color-mix(in srgb,var(--s-orange) 55%,transparent);background:color-mix(in srgb,var(--s-orange) 8%,transparent)}.ywriv h4{color:var(--s-orange)}.ywriv li.rlost{color:#ffb4b4}.ywriv li.rwon{color:#b8f0c8}.ywriv .nm{cursor:pointer;text-decoration:underline dotted}.ywalert .dn small{color:var(--muted)}.ywx{position:absolute;top:6px;right:8px;background:none;border:0;color:var(--muted);font-size:1rem;line-height:1;padding:4px 6px;border-radius:6px;cursor:pointer}.ywx:hover{color:var(--text,#e9edf5);background:color-mix(in srgb,var(--s-red) 18%,transparent)}.ywalert h4{padding-right:26px}
 .ywalert{position:relative}/* Restringed: a year in review */.wrap .wr-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px}.wr-eye{font:700 .68rem var(--f-display);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}.wr-title{font:800 1.45rem/1.15 var(--f-display);margin:3px 0 0;background:linear-gradient(90deg,#ff5fa2,#ffb03a,#45d17a,#3fa0ff,#b277ff);-webkit-background-clip:text;background-clip:text;color:transparent;text-transform:none;letter-spacing:.01em}.wr-note{font-size:.78rem;color:var(--muted);margin-top:3px}.wr-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .wr-tools{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-bottom:10px}.wr-tools select{width:auto;margin:0}.wr-tools .btn{white-space:nowrap}
+.twwrapd{margin:0 0 14px;border:1px solid var(--line);border-radius:14px;padding:10px 14px;background:var(--panel)}.twwrapd>summary{cursor:pointer;font-weight:700;color:var(--accent);list-style-position:inside}.twwrapd>summary .dim{font-weight:400}.twwrapd[open]>summary{margin-bottom:10px}.twwrapd .acctsec{margin:0}
+.wr-tools .wr-ic{font-size:1.15rem;line-height:1;padding:6px 10px;min-width:42px;background:var(--panel2,#1d2230);border:1px solid var(--line);border-radius:10px;color:var(--fg);cursor:pointer}.wr-tools .wr-ic:hover{border-color:var(--accent)}.wr-tools .wr-ic:disabled{opacity:.7;cursor:default}
+.wr-soon{margin:0;text-align:center;font:800 1.05rem var(--f-display);letter-spacing:.02em}.wr-soon span{background:linear-gradient(90deg,#ff5fa2,#ffb03a,#45d17a,#3fa0ff,#b277ff);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
 .rscard{border-radius:18px;padding:18px;background:linear-gradient(160deg,#171b26,#0e1118);border:1px solid rgba(255,255,255,.08);box-shadow:0 8px 30px rgba(0,0,0,.35)}
 .rs-top{display:flex;align-items:center;gap:14px;margin-bottom:16px}.rs-logo{width:64px;height:64px;border-radius:14px;flex:none}
 .rs-brand{min-width:0}.rs-eye{font:600 .62rem var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}.rs-site{font:800 1.25rem/1.1 var(--f-display);color:var(--fg);margin:2px 0 6px}
 .rs-str{display:flex;gap:5px}.rs-str i{width:22px;height:4px;border-radius:2px}
 .rs-who{margin-left:auto;text-align:right}.rs-who .wr-title{margin:0}.rs-name{font:700 1.05rem var(--f-display);color:var(--fg);margin-top:2px}
-.rs-foot{margin-top:14px;font:600 .72rem var(--f-mono);color:var(--muted)}
+.rs-foot{margin-top:14px;font:600 .72rem var(--f-mono);color:var(--muted);display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px}.rs-foot>span{white-space:nowrap}.rs-foot a{color:inherit;text-decoration:none;margin-left:auto;text-align:right;min-width:0}@media (max-width:620px){.rs-foot{font-size:.6rem}}.rs-foot a:hover{color:var(--accent)}
+.wrap .wr-tools.wr-under{margin:10px 0 0;justify-content:flex-end}
 @media (max-width:620px){.rs-top{flex-wrap:wrap}.rs-logo{width:48px;height:48px}.rs-who{margin-left:0;text-align:left;flex:1 1 100%}}.wr-grid>.wr-t{order:var(--o4);grid-column:span var(--s4)}@media (max-width:620px){.wr-grid .wr-t .wr-v{font-size:1.2rem;word-break:normal;overflow-wrap:normal}.wr-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.wr-grid>.wr-t{order:var(--o2);grid-column:span var(--s2)}}.wrap .wr-head select{flex:none;width:auto;margin:0}.wr-t{border-radius:14px;padding:12px 14px;color:#fff;position:relative;overflow:hidden;min-height:96px;display:flex;flex-direction:column;gap:2px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}.wr-t::after{content:"";position:absolute;width:120px;height:120px;border-radius:50%;right:-40px;top:-50px;background:rgba(255,255,255,.12)}.wr-l{font:700 .68rem var(--f-display);letter-spacing:.12em;text-transform:uppercase;opacity:.85}.wr-v{font:800 1.8rem/1.1 var(--f-display);letter-spacing:.01em;word-break:break-word}.wr-s{font-size:.8rem;opacity:.92;line-height:1.35}.wr-s small{display:block;opacity:.8;font-size:.72rem}.wr-t .ywgo,.wr-t .nm{color:inherit;cursor:pointer;text-decoration:underline dotted}.wr-a{background:linear-gradient(135deg,#1db954,#0f6b34)}.wr-t.wr-b{background:linear-gradient(135deg,#f5b52e,#c4521c)}.wr-c{background:linear-gradient(135deg,#8a4cf0,#d64fb8)}.wr-d{background:linear-gradient(135deg,#2f7fef,#1a3f9c)}.wr-e{background:linear-gradient(135deg,#ff6a4a,#a3243a)}.wr-f{background:linear-gradient(135deg,#17b5c4,#156b8a)}.wr-g{background:linear-gradient(135deg,#e9406b,#7a1f6b)}.wr-h{background:linear-gradient(135deg,#6b5cf0,#2b2a7a)}.wr-i{background:linear-gradient(135deg,#45d17a,#1c7a7a)}.wr-j{background:linear-gradient(135deg,#ff9a2e,#9c3d12)}.wr-k{background:linear-gradient(135deg,#3a4256,#1d2433)}.wr-k .wr-v{font-size:1.15rem;display:flex;gap:10px;flex-wrap:wrap}.ywx{position:absolute;top:6px;right:8px;background:none;border:0;color:var(--muted);font-size:1rem;line-height:1;padding:4px 6px;border-radius:6px;cursor:pointer}.ywx:hover{color:var(--text,#e9edf5);background:color-mix(in srgb,var(--s-red) 18%,transparent)}.ywalert h4{padding-right:26px}
 .ywseas{border-color:color-mix(in srgb,var(--s-yellow) 60%,transparent);background:color-mix(in srgb,var(--s-yellow) 8%,transparent)}.ywseas h4{color:var(--s-yellow)}.ywseas p{margin:0 0 4px;font-size:.84rem;color:var(--muted)}.ywalert ul{margin:0;padding:0}.ywalert li{list-style:none;padding:4px 0;font-size:.86rem}.ywalert .dn{color:var(--s-red);font-weight:800}.ywalert small{color:var(--muted)}
 .pvbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:8px 10px 10px;padding:7px 10px;border-radius:8px;background:color-mix(in srgb,var(--tc) 8%,transparent);border:1px dashed color-mix(in srgb,var(--tc) 40%,transparent);font-size:.8rem;color:var(--muted)}
@@ -960,6 +966,11 @@ html.acctwait body{visibility:hidden}html.acctwait{background:var(--bg)}html.acc
 .fwhost .alist li{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;padding:6px 10px;border-left:3px solid var(--s-green);background:var(--panel2);border-radius:6px;font-size:.86rem}.fwhn{font-weight:800;cursor:pointer;text-decoration:underline dotted}.fwhs{flex-basis:100%;font-size:.82rem}
 .fwbass{display:block;margin-top:4px;font-size:.8rem;color:var(--muted)}
 .hml li.hmdone .hmt{opacity:.55}
+@media (max-width:620px){.hml li{flex-wrap:wrap}.hml li .hmt{flex:1 1 100%}.hml .hmbtns{flex:1 1 100%;justify-content:flex-end}}
+.hmlog .plmiss,.hmlog summary .plmiss{color:var(--s-red,#e5484d);font-weight:700}
+.hmlog{margin:6px 0 4px;font-size:.84rem}.hmlog>summary{cursor:pointer;color:var(--accent);font-weight:600}.hmlog ul{margin:6px 0 0;padding-left:16px;max-height:320px;overflow:auto}.hmlog li{margin:3px 0}
+.chcls .chclsp{gap:12px;flex-wrap:wrap}.chcls .chclsp label{display:flex;gap:6px;align-items:center}.chcls .chclsp label b{color:var(--pc)}
+.hmall{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}.hmaddres{margin:8px 0 0;font-size:.84rem}
 .hml .hmbtns{display:flex;gap:6px;flex:none}.hml .hmsentb[disabled]{color:var(--s-green);border-color:color-mix(in srgb,var(--s-green) 45%,transparent);opacity:1;cursor:default}
 /* Players: head-to-head */
 .h2hctl{align-items:center}.h2hctl input,.h2hctl select{flex:1 1 140px;min-width:0}.h2hvs{color:var(--muted);font-weight:700;font-size:13px}
@@ -982,10 +993,10 @@ html.acctwait body{visibility:hidden}html.acctwait{background:var(--bg)}html.acc
 .twgoals li .fwt{flex:0 1 auto;min-width:0}
 .twgoalh{margin:12px 0 4px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}.twgoalh:first-of-type{margin-top:4px}
 .twgoals .fwt{font-weight:700}.twgoals .nwr{color:var(--muted);font-size:13px}
-.wmsec h3{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.wmsec h3 .btn{margin:0;flex:none;text-transform:none;letter-spacing:normal}.wmopts,.wmfavs{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:8px 0}.wmopts label{display:inline-flex!important;gap:6px;align-items:center;width:auto!important;white-space:nowrap;margin:0}.wmopts input{width:auto!important;margin:0}.wmchip{display:inline-flex;align-items:center;gap:4px;padding:2px 4px 2px 10px;border:1px solid var(--line);border-radius:999px;font-size:.85rem}.wmchip button{border:0;background:none;color:var(--muted);cursor:pointer;padding:0 4px}.wmadd{display:inline-flex;gap:6px}.wmadd input{min-width:180px}.wmadd .btn{margin:0}.wmcls{margin-top:14px}.wmcls h4{margin:0 0 4px}.wmcls h5{margin:8px 0 2px;font-size:.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}.wml{list-style:none;margin:0;padding:0}.wml li{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-top:1px solid var(--line)}.wmp{display:flex;gap:3px;flex:none;font:700 .72rem var(--f-mono)}.wmp>span{display:flex;flex-direction:column;align-items:center;width:24px;opacity:.35}.wmp>span.on{opacity:1}.wmp b{width:18px;text-align:center;border-radius:4px;color:var(--muted)}.wmp>span.on b{color:var(--fg);background:var(--panel2)}.wmp i{font-style:normal;font-weight:600;font-size:.68rem;color:var(--muted);margin-top:2px;min-height:1em}.wms{display:flex;flex-direction:column;gap:2px;min-width:0}.wms small{color:var(--muted)}.wmblk{border-color:color-mix(in srgb,var(--t-mas) 50%,var(--line))}.wmnever{margin-top:16px;font-size:.85rem;color:var(--muted)}.wmnever summary{cursor:pointer}.wmfold{margin:8px 0}.wmfold>summary{cursor:pointer;font-weight:700}.wmfold .wmfavs{margin-top:6px}.wmnever .wmchip{margin:6px 6px 0 0}.wmunold{display:block;margin-top:3px;font-size:.8rem;color:var(--muted)}.wmcm{display:block;margin-top:3px;font-size:.78rem;color:var(--muted);white-space:normal}.wmtest .wml li{flex-wrap:wrap}.wmtest .wms{flex:1 1 0;min-width:0}.wmtest .wmbtns{order:4;flex-basis:100%;margin-left:0;padding-left:84px;flex-wrap:wrap}.wmtest .wmssl{order:5;flex-basis:100%}
+.wmsec h3{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.wmsec h3 .btn{margin:0;flex:none;text-transform:none;letter-spacing:normal}.wmopts,.wmfavs{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:8px 0}.wmopts label{display:inline-flex!important;gap:6px;align-items:center;width:auto!important;white-space:nowrap;margin:0}.wmopts input{width:auto!important;margin:0}.wmchip{display:inline-flex;align-items:center;gap:4px;padding:2px 4px 2px 10px;border:1px solid var(--line);border-radius:999px;font-size:.85rem}.wmchip button{border:0;background:none;color:var(--muted);cursor:pointer;padding:0 4px}.wmadd{display:inline-flex;gap:6px}.wmadd input{min-width:180px}.wmadd .btn{margin:0}.wmcls{margin-top:14px}.wmcls h4{margin:0 0 4px}.wmcls h5{margin:8px 0 2px;font-size:.8rem;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}.wml{list-style:none;margin:0;padding:0}.wml li{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-top:1px solid var(--line)}.wmp{display:flex;gap:3px;flex:none;font:700 .72rem var(--f-mono)}.wmp>span{display:flex;flex-direction:column;align-items:center;width:24px;opacity:.35}.wmp>span.on{opacity:1}.wmp b{width:18px;text-align:center;border-radius:4px;color:var(--muted)}.wmp>span.on b{color:var(--fg);background:var(--panel2)}.wmp>span:nth-child(1) b{color:var(--s-orange)}.wmp>span:nth-child(2) b{color:var(--s-green)}.wmp>span:nth-child(3) b{color:var(--s-blue)}.wmp i{font-style:normal;font-weight:600;font-size:.68rem;color:var(--muted);margin-top:2px;min-height:1em}.wms{display:flex;flex-direction:column;gap:2px;min-width:0}.wms small{color:var(--muted)}.wmblk{border-color:color-mix(in srgb,var(--t-mas) 50%,var(--line))}.wmnever{margin-top:16px;font-size:.85rem;color:var(--muted)}.wmnever summary{cursor:pointer}.wmfold{margin:8px 0}.wmfold>summary{cursor:pointer;font-weight:700}.wmfold .wmfavs{margin-top:6px}.wmnever .wmchip{margin:6px 6px 0 0}.wmunold{display:block;margin-top:3px;font-size:.8rem;color:var(--muted)}.wmun{display:block;margin-top:3px;font-size:.8rem;color:var(--t-beg)}.wmrjm{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px;font-size:.82rem;color:var(--muted)}.wmrjm .btn{margin:0;flex:none}.wmlink{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}.wmlink input{flex:1 1 260px;min-width:0}.wmfill{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}.wmtunes{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin-top:6px}.wmtunes label{display:inline-flex!important;gap:6px;align-items:center;width:auto!important;white-space:nowrap;margin:0}.wmtunes input{width:auto!important;margin:0;flex:none}.wmbtns{order:3;margin-left:auto;flex:none;display:flex;gap:6px}.wmlock{flex:none;border:1px solid var(--line);background:none;color:var(--muted);border-radius:6px;padding:2px 6px;cursor:pointer;opacity:.6}.wmlock.on{opacity:1;border-color:var(--accent);background:var(--panel2)}.wml li.wmplayed .wms>b,.wml li.wmplayed .wms>small,.wml li.wmplayed .wmp b,.wml li.wmplayed .wmp i{color:var(--s-red)}.wml li.wmplayed{box-shadow:inset 3px 0 0 var(--s-red);padding-left:6px}.wmplay{display:block;margin-top:3px;font-size:.8rem;color:var(--s-red);font-weight:600}.wmrej{flex:none;border:1px solid var(--line);background:none;color:var(--muted);border-radius:6px;padding:2px 8px;cursor:pointer}.wmrej:hover{color:var(--t-mas);border-color:var(--t-mas)}.wmfav{border:0;background:none;padding:0;color:var(--muted);cursor:pointer;font:inherit}.wmfav.on{color:var(--t-beg)}.wmnote{margin:4px 0}.twgoals .greach{margin-top:8px}.twgoals .gtabbtn{margin:0;flex:none}.gtabdlg{max-width:min(96vw,900px);width:max-content;padding:14px 16px;background:var(--panel,#15181f);color:var(--fg);border:1px solid var(--line);border-radius:12px}.gtabdlg::backdrop{background:rgba(0,0,0,.6)}.gtabdlg .gtabhd{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}.gtabdlg .gtabhd button{margin:0;flex:none}.gtabdlg .lgbtab{margin:0;padding:8px 10px;font:600 .8rem/1.35 var(--f-mono);background:var(--bg);border:1px solid var(--line);border-radius:6px;overflow-x:auto;white-space:pre;max-width:100%}@media (max-width:760px){.gtabdlg{padding:12px}.gtabdlg .lgbtab{font-size:.68rem;padding:8px}}.twgoals .greach .lgpics{display:flex!important;flex-wrap:wrap;gap:10px}.twgoals .greach .lgfig{flex:0 1 340px;min-width:0;max-width:100%}.twgoals .gself{border:0;padding:0;cursor:pointer}.twgoals .gself.goff{background:transparent;box-shadow:inset 0 0 0 1.5px var(--muted)}.twgoals .gself:hover{filter:brightness(1.15)}.twgoals li.gdone{border-color:color-mix(in srgb,var(--s-green) 45%,var(--line))}.twgoals .gck{display:inline-grid;place-items:center;width:16px;height:16px;margin-right:7px;border-radius:4px;background:var(--s-green);color:#10131a;font:900 11px/1 var(--f-display);vertical-align:1px}.twgoals .gnext{color:var(--s-green);font-size:13px}
+.wmcm{display:block;margin-top:3px;font-size:.78rem;color:var(--muted);white-space:normal}.wmtest .wml li{flex-wrap:wrap}.wmtest .wms{flex:1 1 0;min-width:0}.wmtest .wmbtns{order:4;flex-basis:100%;margin-left:0;padding-left:84px;flex-wrap:wrap}.wmtest .wmssl{order:5;flex-basis:100%}
 .wmssl{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:8px;padding:8px;border:1px solid var(--line);border-radius:8px}.wmssl label{display:flex;gap:6px;align-items:center}.wmssl label b{color:var(--pc)}.wmssl input{width:4.5em}.wmssl textarea{flex:1 1 100%;min-width:0}.wmsslb{display:flex;gap:8px}.wmssl>.dim,.wmssl>.fetchok,.wmssl>.fetcherr{flex-basis:100%;font-size:.8rem}
 .wmp>span[data-wmrx]{cursor:pointer}.wmp>span.rx{opacity:.35}.wmp>span.rx b,.wmp>span.rx i{text-decoration:line-through}.wmrxn{display:block;margin-top:3px;font-size:.8rem;color:var(--muted);font-style:italic}.wmp>span.wmq{opacity:1}.wmp>span.wmq b{color:#1a1200;background:var(--t-beg)}.wmp>span.wmq i{color:var(--t-beg);font-weight:800}.wmqn{display:block;margin-top:3px;font-size:.8rem;color:var(--t-beg)}.wmtest>summary{color:var(--t-beg)}
-.wmun{display:block;margin-top:3px;font-size:.8rem;color:var(--t-beg)}.wmrjm{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:6px;font-size:.82rem;color:var(--muted)}.wmrjm .btn{margin:0;flex:none}.wmlink{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}.wmlink input{flex:1 1 260px;min-width:0}.wmfill{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}.wmtunes{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin-top:6px}.wmtunes label{display:inline-flex!important;gap:6px;align-items:center;width:auto!important;white-space:nowrap;margin:0}.wmtunes input{width:auto!important;margin:0;flex:none}.wmbtns{order:3;margin-left:auto;flex:none;display:flex;gap:6px}.wmlock{flex:none;border:1px solid var(--line);background:none;color:var(--muted);border-radius:6px;padding:2px 6px;cursor:pointer;opacity:.6}.wmlock.on{opacity:1;border-color:var(--accent);background:var(--panel2)}.wml li.wmplayed .wms>b,.wml li.wmplayed .wms>small,.wml li.wmplayed .wmp b,.wml li.wmplayed .wmp i{color:var(--s-red)}.wml li.wmplayed{box-shadow:inset 3px 0 0 var(--s-red);padding-left:6px}.wmplay{display:block;margin-top:3px;font-size:.8rem;color:var(--s-red);font-weight:600}.wmrej{flex:none;border:1px solid var(--line);background:none;color:var(--muted);border-radius:6px;padding:2px 8px;cursor:pointer}.wmrej:hover{color:var(--t-mas);border-color:var(--t-mas)}.wmfav{border:0;background:none;padding:0;color:var(--muted);cursor:pointer;font:inherit}.wmfav.on{color:var(--t-beg)}.wmnote{margin:4px 0}.twgoals .greach{margin-top:8px}.twgoals .gtabbtn{margin:0;flex:none}.gtabdlg{max-width:min(96vw,900px);width:max-content;padding:14px 16px;background:var(--panel,#15181f);color:var(--fg);border:1px solid var(--line);border-radius:12px}.gtabdlg::backdrop{background:rgba(0,0,0,.6)}.gtabdlg .gtabhd{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}.gtabdlg .gtabhd button{margin:0;flex:none}.gtabdlg .lgbtab{margin:0;padding:8px 10px;font:600 .8rem/1.35 var(--f-mono);background:var(--bg);border:1px solid var(--line);border-radius:6px;overflow-x:auto;white-space:pre;max-width:100%}@media (max-width:760px){.gtabdlg{padding:12px}.gtabdlg .lgbtab{font-size:.68rem;padding:8px}}.twgoals .greach .lgpics{display:flex!important;flex-wrap:wrap;gap:10px}.twgoals .greach .lgfig{flex:0 1 340px;min-width:0;max-width:100%}.twgoals .gself{border:0;padding:0;cursor:pointer}.twgoals .gself.goff{background:transparent;box-shadow:inset 0 0 0 1.5px var(--muted)}.twgoals .gself:hover{filter:brightness(1.15)}.twgoals li.gdone{border-color:color-mix(in srgb,var(--s-green) 45%,var(--line))}.twgoals .gck{display:inline-grid;place-items:center;width:16px;height:16px;margin-right:7px;border-radius:4px;background:var(--s-green);color:#10131a;font:900 11px/1 var(--f-display);vertical-align:1px}.twgoals .gnext{color:var(--s-green);font-size:13px}
 /* Admin: engagement before and since the stat sheet and the website */
 .engt{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0 4px}.engt th,.engt td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 .engt thead th{font-size:12px;color:var(--muted);font-weight:600}.engt thead th small{display:block;font-weight:400;font-size:11px;opacity:.8}
@@ -1479,7 +1490,8 @@ footer .updated{display:block;margin-top:4px}
 .rktiers .tier small{color:var(--pc)}
 .rktiers .tier i{font-style:normal;font-size:.62rem;color:var(--muted);margin-top:1px}
 /* Scoreboard: pick a path, click it again to cycle its level */
-.sbtiers .tier{min-width:78px;padding:5px 8px}
+.sbtiers .tier{min-width:78px;padding:5px 8px;position:relative}
+.sbhint{margin:10px auto 6px;max-width:640px;text-align:center;font-size:.8rem;color:var(--muted);line-height:1.45}
 @media (max-width:640px){.sbtiers{width:100%;justify-content:center}#sbfind{flex:1 1 100%}
   .sbtiers,#seaspath,#rkpath{gap:5px}.sbtiers .tier,#seaspath .tier,#rkpath .tier{flex:1 1 0;min-width:0;padding:5px 2px}.sbtiers .tier small,#seaspath .tier small,#rkpath .tier small{font-size:.56rem;letter-spacing:.04em;text-align:center;line-height:1.2}.sbtiers .tier i,#seaspath .tier i,#rkpath .tier i{font-size:.56rem;white-space:nowrap}#seaspath,#rkpath{width:100%}}
 @media (max-width:640px){.sbtools:has(#sbme:not([hidden])) #sbfind{flex:1 1 0;min-width:0}}
@@ -1745,6 +1757,7 @@ footer{color:var(--dim);font-size:.78rem;border-top:1px solid var(--line);paddin
 .lgsec .lgsongc{display:flex;flex-wrap:wrap;gap:4px}.lgsec .lgsongc span{font:700 .78rem var(--f-mono);padding:1px 7px;border-radius:999px;border:1px solid var(--line)}.lgsec .lgsongc .k{color:var(--s-green);border-color:color-mix(in srgb,var(--s-green) 50%,transparent)}.lgsec .lgsongc .n{color:var(--accent);border-color:var(--accent)}
 .lgsec .lgsong small{color:var(--muted)}.lgsec .lgbtab{flex-basis:100%;margin:4px 0 0;padding:8px 10px;font:600 .8rem/1.35 var(--f-mono);background:var(--bg);border:1px solid var(--line);border-radius:6px;overflow-x:auto;white-space:pre}.lgsec .lgbtabed{flex-basis:100%;display:grid;gap:6px}.lgsec .lgbtgrid{overflow-x:auto;padding:6px 8px;background:var(--bg);border:1px solid var(--line);border-radius:6px;outline:none}.lgsec .lgbtgrid:focus{border-color:var(--accent)}.lgsec .lgbtrow{display:flex;align-items:center;white-space:nowrap;font:600 .8rem/1 var(--f-mono)}.lgsec .lgbtrow b{width:16px;flex:none;color:var(--muted)}.lgsec .lgbtrow span{flex:none;width:22px;height:22px;display:grid;place-items:center;border-left:1px solid color-mix(in srgb,var(--line) 50%,transparent);color:var(--fg);cursor:pointer}.lgsec .lgbtrow span:nth-of-type(4n+1){border-left-color:var(--line)}.lgsec .lgbtrow i{flex:none;width:2px;align-self:stretch;background:var(--muted);margin:0 2px}.lgsec .lgbtrow span.cur{background:var(--accent);color:#14110a;border-radius:3px}.lgsec .lgbtpad{display:flex;flex-wrap:wrap;gap:4px}.lgsec .lgbtpad button{min-width:34px;padding:4px 6px}.lgsec .lgbtabed div:not(.lgbtgrid){justify-content:flex-start}.lgsec .lgbtabed div:not(.lgbtgrid) button{flex:none;margin:0}.lgsec .lgbtabed div{display:flex;gap:6px;flex-wrap:wrap}.lgsec .lgbtabbtn{padding:3px 10px;font-size:.78rem}.lgsec .lgnewc{font:700 .82rem var(--f-mono);color:var(--accent);background:none;border:1px solid var(--accent);border-radius:999px;padding:1px 8px;cursor:pointer}.lgsec .lgsongn{flex-basis:100%;margin:0;font-size:.82rem;color:var(--muted)}.lgsec .lgsong button{margin-left:auto}
 .lgsec .lgjump{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:8px 0 2px;font-size:.82rem;color:var(--muted)}.lgsec .lgset{scroll-margin-top:10px}
+.lgviews{margin:6px auto 12px}.lgviews p{margin:4px 0 6px}.lgviews ul{margin:0;padding-left:18px}.lgviews li{margin:3px 0}.lgviews li.on{color:var(--fg)}.lgviews li b{color:var(--fg)}
 .lgsec .lgview{margin:8px 0 4px;width:max-content;max-width:100%}.lgsec .lgview .s-all[aria-pressed="true"]{background:var(--accent)}@media (max-width:620px){.lgsec .lgview{width:100%}.lgsec .lgview button{flex:1 1 auto;padding:7px 4px;font-size:.62rem;letter-spacing:.04em;line-height:1.2;white-space:nowrap}}.lgsec .lgfig .lgbox{width:104px}.lgsec .lgfig .lgrs{width:190px}
 .lgsec .lgpics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible}.lgsec .lgpair{min-width:0}.lgsec .lgfig .lgrs,.lgsec .lgfig .lgtab{width:100%;max-width:440px}.lgsec .lgfig{min-width:0}.lgsec .lgfig .lgbox{max-width:230px;width:70%}.lgsec .lgexp{margin:6px 2px 0;font:400 .78rem/1.35 var(--f-body);color:var(--muted);text-align:center}.lgsec .lgpair.lgstack{flex-direction:column;gap:8px}.lgsec .lgfig .lgfret{width:100%;max-width:560px;height:auto;display:block;background:linear-gradient(180deg,#0f3346,#070f16);border-radius:6px;padding:4px 0}.lgsec .lgpair>svg{flex:0 1 auto;min-width:0}   /* up to 4 cards a row, then wrap */
 @media (max-width:900px){.lgsec .lgpics{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:600px){.lgsec .lgpics{grid-template-columns:minmax(0,1fr)}}   /* phones: one card a row */.lgsec .lgpair{justify-content:center;min-width:190px}
@@ -2039,6 +2052,7 @@ button.chcell:hover::after{content:"";width:60%;aspect-ratio:1;border-radius:50%
   <div class="twwarn" id="twwarn" role="alert" hidden></div>
   <div class="twwarn" id="twsbempty" role="status" hidden></div>
   <div class="cdbanner" id="cdbanner" hidden></div>
+  <details class="twwrapd" id="twwrap" hidden><summary></summary><div id="twwrapb"></div></details>
   <section class="panel nwnote" id="twnote" hidden></section>
   <section class="panel goalsec" id="tw-goals" hidden></section>
   <section class="panel twhead">
@@ -2360,6 +2374,7 @@ button.chcell:hover::after{content:"";width:60%;aspect-ratio:1;border-radius:50%
               <li>Changed your mind? Click it again to pick another number, or choose <b>Remove my rating</b>.</li></ol>
             <p>You give one rating per song on each path (Lead, Rhythm, Bass), and it counts every week the song is played. The challenges you posted a score on also show up under <b>Rate your arrangements</b> in <b>Your week</b> in your profile. A host's rating counts as their own vote until they rate the song themselves.</p>
           </details>
+      <p class="sbhint">Tap <b style="color:var(--s-orange)">Lead</b>, <b style="color:var(--s-green)">Rhythm</b> or <b style="color:var(--s-blue)">Bass</b> to show that path, then tap the same box again to change the class: All → Beginner → Intermediate → Advanced → Masterclass → God of… → All. <b>Your cards</b> shows the cards in your own class on each path; <b>All cards</b> shows every card.</p>
       <div class="sbtools">
         <div class="tiers rktiers sbtiers" id="sbseg" aria-label="Path and level"></div>
         <button type="button" class="sbme" id="sbme" hidden aria-pressed="false" title="Highlight your own scores on every card">Highlight</button>
@@ -2450,6 +2465,7 @@ var LEVEL=__LEVEL__;   // Rodman's PlayerLevel tab (build_level.py)
 var YEAREND=__YEAREND__;   // year-end Rodman's Rankings (build_yearend.py)
 const WEEKS = __WEEKS__; // [week, isoDate, host, holidays]
 const PLAYERS = __PLAYERS__; // [name, firstWeek, latestWeek, played, playRate, activeStreak, longestStreak, presenceHex (from week 2), tiers L/R/B]
+const PL_MISS = new Set(__PLMISS__.map(n=>n.toLowerCase()));   // on a scoreboard but not in PlayersList (red in the new player log)
 const PL_NEW = __PLNEW__;   // PlayersList classes for names not in PLAYERS yet ({name: "LRB"})
 const PARTS = __PARTS__; // players per week, starting week 2
 const PRES_START=2;
@@ -2527,7 +2543,11 @@ function hostRankNote(){
   const h=cur[2]&&cur[2]!==LOST?cur[2]:null;
   if(!h)return lastHosted?`Last hosted: ${esc(lastHosted[2])}, wk ${lastHosted[0]}`:"&nbsp;";
   const r=ordinalRank(h), tie=hostList.filter(x=>x.n===hosts[h].n).length>1;
-  return `#${r}${tie?" (tied)":""} in weeks hosted · ${hosts[h].n} weeks`;
+  // with the Year filter on: the rank in that year instead (weeks up to this one, like Host of the year)
+  if(!hostYearF)return `#${r}${tie?" (tied)":""} in weeks hosted <span class="nw">· ${hosts[h].n} weeks</span>`;
+  const y=String(hostYearF), c={}; WEEKS.forEach(([w,d,x],i)=>{if(i<=curIdx&&x&&x!==LOST&&String(d).startsWith(y))c[x]=(c[x]||0)+1});
+  const yr=c[h]?(()=>{const ry=1+Object.values(c).filter(v=>v>c[h]).length, ty=Object.values(c).filter(v=>v===c[h]).length>1; return `#${ry}${ty?" (tied)":""} in weeks hosted in ${y} <span class="nw">· ${c[h]} week${c[h]===1?"":"s"}</span>`})():"";
+  return yr||`not hosted in ${y}`;
 }
 function renderNow(){
   const established=WEEKS[0][1];
@@ -2633,7 +2653,7 @@ function hostYearHeads(y){const sub=(id,all,yr)=>{const el=$(id).closest("sectio
 // nobody to show: a past year whose hosts aren't active any more, with Active players only on
 const hostNone=()=>`<p class="dimtxt">${activeOnly?`None of ${hostYearF||"these"}'s hosts are active now. Turn off Active players only to see them.`:"No hosts yet."}</p>`;
 function setHostYear(y){hostYearF=y||null; hostYearHeads(hostYearF); $("yr").value=hostYearF||""; hYear=hostYearF;
-  renderHostPodium(); renderLB(); renderTL(); renderLog(); if(hName)showHost(hName); if(typeof updateBubble==="function")updateBubble()}
+  try{renderNow()}catch(e){} renderHostPodium(); renderLB(); renderTL(); renderLog(); if(hName)showHost(hName); if(typeof updateBubble==="function")updateBubble()}
 // Hosts: the average number of ranked players in each class (players scoring in their own class that week, on any of
 // its challenges) over time, a line per class on each path, as a 10-week rolling average
 let BRACKET_HTML=null;
@@ -3256,7 +3276,7 @@ function goalsPlay(n,G,wk,pl){const p=byName[n]; if(!p)return; const tw=TW_MAX, 
   try{eloBuild(); const id=seasonOf(ELO_DONE), [a,b]=seasonRange(id), left=b-Math.min(b,ELO_DONE), kk=String(n).toLowerCase(), th=k=>k+(["st","nd","rd"][((k+90)%100-10)%10-1]||"th");
     if(left>0)[0,1,2].forEach(pi=>{let best=null;
       Object.entries(seasonF1(pi,id)).forEach(([c,L])=>{const i=L.findIndex(x=>x.n.toLowerCase()===kk); if(i<0||(i===0&&L.length<2))return; const gap=i?L[i-1].p-L[i].p:L[0].p-L[1].p;
-        const o={gap,c,i,other:L[i?i-1:1].n}; if(!best||((i===0)!==(best.i===0)?i===0:gap<best.gap))best=o});
+        const o={gap,c,i,other:L[i?i-1:1].n,dn:i&&L[i+1]?{gap:L[i].p-L[i+1].p,n:L[i+1].n}:null}; /* dn: the player just behind, when they aren't leading */ if(!best||((i===0)!==(best.i===0)?i===0:gap<best.gap))best=o});
       if(!best)return;
       const mine=(SB.weeks[tw]||[]).filter(cd=>cd[0]===pi&&!cd[7]&&cardLv(cd[2])===best.c&&!/bonus/i.test(cd[2])).map(cd=>{const el=cd[6].filter(e=>e[1]!=null&&canWin(e)), k=el.findIndex(e=>pvName(e).toLowerCase()===kk); return k<0?null:{k,song:cd[3]}}).filter(Boolean);
       const songs=(SB.weeks[tw]||[]).filter(cd=>cd[0]===pi&&!cd[7]&&cardLv(cd[2])===best.c&&!/bonus/i.test(cd[2])).map(cd=>cd[3]).filter(Boolean);   /* this week's arrangement(s) in that class */
@@ -3267,7 +3287,7 @@ function goalsPlay(n,G,wk,pl){const p=byName[n]; if(!p)return; const tw=TW_MAX, 
         const past=LL.slice(0,Math.max(0,r-1)).filter(x=>{const j=L0.findIndex(y=>y.n===x.n); return j<0||j>best.i}).map(x=>x.n);
         if(r>best.i+1&&past.length)wk+=` · this week so far: you haven't played ${PATHS[pi]} ${TIER_NAME[best.c]} yet · ${(q=>q.length>1?q.slice(0,-1).join(", ")+" and "+q[q.length-1]:q[0])(past.length>3?[...past.slice(0,3),`${past.length-3} more`]:past)} ${past.length===1?"has":"have"} moved past you · you'd drop to ${pl(r)}`}
       const t=best.i===0?`🏁 Season ${seasonNum(id)}: maintain first place in ${PATHS[pi]} ${TIER_NAME[best.c]}`:`🏁 Season ${seasonNum(id)}: ${pl(best.i)} in ${PATHS[pi]} ${TIER_NAME[best.c]}`;
-      const r0=best.i===0?`${best.gap===0?"level on points with":`${best.gap} point${best.gap===1?"":"s"} ahead of`} ${best.other}`:`${best.gap===0?"level on points with":`${best.gap} point${best.gap===1?"":"s"} behind`} ${best.other} · you're ${pl(best.i+1)}`;
+      const r0=best.i===0?`${best.gap===0?"level on points with":`${best.gap} point${best.gap===1?"":"s"} ahead of`} ${best.other}`:`${best.gap===0?"level on points with":`${best.gap} point${best.gap===1?"":"s"} behind`} ${best.other}${best.dn?` · ${best.dn.gap===0?"level on points with":`${best.dn.gap} point${best.dn.gap===1?"":"s"} ahead of`} ${best.dn.n}`:""} · you're ${pl(best.i+1)}`;
       G.push([t,`${r0} · ${left} week${left===1?"":"s"} left${wk}`,mine.length>0])})}catch(e){}}   // (done this week: a score in that class)
 // learning (from Learning goals, for the signed-in player): the next chord, scale position and technique to check off (done this week:
 // checking a new one off), or a chord or scale to review once they're all checked off, and this week's song to practice on guitar and bass.
@@ -3339,10 +3359,11 @@ function goalsHost(n,G0,wk,pl){const hw=WEEKS.filter((x,i)=>i<=curIdx&&x[2]===n)
   // placed like a podium (hosts level on weeks share a place): gold, silver or bronze, or the gap to third place
   const place=h=>1+L.filter(x=>c[x]>c[h]).length, r=place(n), level=L.filter(x=>x!==n&&c[x]===c[n]), wks=k=>`${k} week${k===1?"":"s"}`;
   if(r===1){G.push([`👑 Host of the year ${y}`,L[1]&&c[L[1]]===c[n]?`level with ${L[1]} on ${c[n]} weeks`:`you're leading: ${c[n]} weeks hosted · ${L[1]?`${c[n]-c[L[1]]} ahead of ${L[1]}`:"nobody else yet"}`]); return}
+  const dn=L.find(x=>c[x]<c[n]), ahead=dn?` · ${wks(c[n]-c[dn])} ahead of ${dn}`:"";   // the host just behind
   if(r<=3){const up=L.filter(x=>c[x]>c[n]).pop();   // the host just ahead
-    G.push([`👑 ${r===2?"Silver":"Bronze"} host of the year ${y}`,`you're ${pl(r)}${level.length?`, level with ${level[0]}`:""}: ${c[n]} weeks hosted · ${wks(c[up]-c[n])} behind ${up}`]); return}
+    G.push([`👑 ${r===2?"Silver":"Bronze"} host of the year ${y}`,`you're ${pl(r)}${level.length?`, level with ${level[0]}`:""}: ${c[n]} weeks hosted · ${wks(c[up]-c[n])} behind ${up}${ahead}`]); return}
   const third=L.filter(x=>place(x)<=3).pop(), gap=c[third]-c[n]; if(gap>4)return;   // (only when third place is within reach: 4 weeks or less behind)
-  G.push([`👑 Bronze host of the year ${y}`,`${wks(gap)} behind ${third} for ${pl(place(third))} place · you're ${pl(r)}`])}
+  G.push([`👑 Bronze host of the year ${y}`,`${wks(gap)} behind ${third} for ${pl(place(third))} place${ahead} · you're ${pl(r)}`])}
 // Within reach sits at the top of This Week for the signed-in player (their own goals, the first thing they see)
 // the last full list is kept (for this week) and shown straight away on the next visit, while the sign-in and Learning goals load,
 // so the list doesn't pop in after the rest of the page
@@ -3738,9 +3759,10 @@ function hlLater(w){setTimeout(()=>{try{hlParts(w)}catch(e){console.error(e)} co
 function hlPostLog(){const G=HM_IMP.log||{}, L=[];
   Object.keys(G).forEach(w=>(G[w]||[]).forEach(r=>{if(r.item==="hlposted"||r.item==="friposted")L.push({at:r.at,by:r.by_player,w:+w,what:r.item==="friposted"?"Friday post":"Weekly highlights"})}));
   try{const P0=hmImpPosted(); hmWeeks().forEach(w=>{const P=P0[w]||{}, sent=t=>!!P[hmSentKey(t)];
-    hmSentRows(w,[...hmJoin(hmWelcome(w),sent),...hmJoin(hmBack(w),sent),...hmImproveMsgs(w)]).forEach(x=>L.push({at:x.at,by:x.by,w,what:"Message",t:x.t}))})}catch(e){console.error(e)}
+    hmSentRows(w,[...hmJoin(hmWelcome(w),sent),...hmAlso(w,P),...hmUpClass(w,sent),...hmJoin(hmBack(w),sent),...hmImproveMsgs(w)]).forEach(x=>L.push({at:x.at,by:x.by,w,what:"Message",t:x.t.replace(/\*\*/g,"")}));
+    ((HM_IMP.log||{})[w]||[]).filter(r=>/^upcls\|/.test(r.item)).forEach(r=>{const [,nm,pi,cur,to]=r.item.split("|"); L.push({at:r.at,by:r.by_player,w,what:"class change",t:`${nm} ${PATHS[+pi]}: ${TIER_NAME[cur]||cur} → ${TIER_NAME[to]||to}`,verb:"made a"})})})}catch(e){console.error(e)}
   L.sort((a,b)=>String(b.at).localeCompare(String(a.at)));
-  return L.length?`<ul class="ratelog">${L.map(x=>`<li><small>${esc(new Date(x.at).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}))}</small> · <b>${esc(x.by||"someone")}</b> posted Week ${x.w} ${x.what}${x.t?`: ${esc(x.t)}`:""}</li>`).join("")}</ul>`:`<p class="dim">Nothing marked as posted yet.</p>`}
+  return L.length?`<ul class="ratelog">${L.map(x=>`<li><small>${esc(new Date(x.at).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}))}</small> · <b>${esc(x.by||"someone")}</b> ${x.verb?`${x.verb} Week ${x.w}`:`posted Week ${x.w}`} ${x.what}${x.t?`: ${esc(x.t)}`:""}</li>`).join("")}</ul>`:`<p class="dim">Nothing marked as posted yet.</p>`}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-hlposted]"); if(!b||b.disabled)return;
   if(!confirm(`Mark the Week ${ELO_DONE} highlights as posted? Everyone sees who marked it, and the 📰 reminder goes.`))return;
   hmImpMark(ELO_DONE,["hlposted"]); try{acctBtn(); if($("acct").open)acctDraw()}catch(err){}});
@@ -3859,39 +3881,42 @@ function engSection(){const E=engStats(); if(!E.sheet||!E.site)return "";
   const sep=E.cols.filter(c=>c.x), yoyCols=sep.concat(E.since||[]), yi=yoyCols[ENG_YOY]?ENG_YOY:Math.max(0,sep.map(c=>c.x.n>=4).lastIndexOf(true)), yc=yoyCols[yi];
   const yoy=cols=>`<table class="engt"><thead><tr><th></th>${cols.map(c=>`<th>${c.h}<small>${c.a&&c.b?`Weeks ${c.a.a}–${c.a.z} → ${c.b.a}–${c.b.z}`:""}</small></th>`).join("")}</tr></thead><tbody>${
     R.map(([lab,f,g],ri)=>`<tr><th>${lab}</th>${cols.map(c=>c.a&&c.b?`<td class="num">${g(f(c.a))} → ${g(f(c.b))}${ch(f(c.b),f(c.a),ri===4)}</td>`:`<td class="num">–</td>`).join("")}</tr>`).join("")}</tbody></table>`;
-  // players per week: 2026 so far, and the same weeks a year earlier on the same scale, with the event lines
+  // players per week: the same weeks a year earlier with this year's on top, on one scale, with the event lines
   const wdate=w=>(WEEKS.find(x=>x[0]===w)||[])[1]||"", Y=String(new Date().getFullYear());
   const ws=[]; for(let w=TW_MAX-60;w<=TW_MAX;w++)if(E.set[w]&&wdate(w).slice(0,4)===Y)ws.push(w);
-  const wsY=ws.map(w=>w-52).filter(w=>E.set[w]);
+  const wsY=ws.map(w=>w-52).filter(w=>E.set[w]); if(wsY.length){const Yp=String(+Y-1); for(let w=wsY[wsY.length-1]+1;E.set[w]&&wdate(w).slice(0,4)===Yp;w++)wsY.push(w)}   // and the rest of last year
   const mx=Math.max(...ws.concat(wsY).map(w=>E.set[w].size)), W=620, H=120;
   // a recruitment post's dot sits at the top of its own week's bar (this year's, also on last year's chart)
-  const rpY=w=>E.set[w]?H-E.set[w].size/mx*(H-30):30, rpNew=w=>E.set[w]?[...E.set[w]].filter(k=>E.first[k]===w).length:0;   // (+N above the dot: new players that week)
+  const rpY=w=>E.set[w]?H-E.set[w].size/mx*(H-44):44, rpNew=w=>E.set[w]?[...E.set[w]].filter(k=>E.first[k]===w).length:0;   // (+N above the dot: new players that week)
   const chart=(L,shift,last,over)=>{const bw=W/L.length, x=w=>L.indexOf(w)*bw;
+    // +N labels sit above the taller of the week's two bars; last year's grey one first, this year's green or purple one above it
+    const top=w=>Math.min(rpY(w),over&&E.set[w+shift]?rpY(w+shift):1e9), grey=w=>over&&rpNew(w)>0, upY=(w,y0)=>grey(w)?top(w)-15:y0;
     // a dashed line where something happened (hover for what); every other label is a row lower so close ones don't overlap; a label that would run off the end goes on the line's left
-    const mark=(w,lab,row,tip)=>{if(!L.includes(w))return ""; const end=x(w)+3+lab.length*5.4>W;
-      return `<g${shift?' opacity=".55"':""}><title>${esc(tip||lab)}${shift?`, a year later`:""} (Week ${w+shift})</title><line x1="${x(w)-1}" x2="${x(w)-1}" y1="4" y2="${H}" stroke="var(--accent)" stroke-dasharray="3 3"/><text x="${end?x(w)-4:x(w)+3}" y="${12*(row||1)}" fill="var(--accent)" font-size="10"${end?' text-anchor="end"':""}>${lab}</text></g>`};
-    return `<svg class="engchart" viewBox="0 0 ${W} ${H+16}" role="img" aria-label="Players per week, Weeks ${L[0]} to ${L[L.length-1]}">${L.map(w=>{const h=E.set[w].size/mx*(H-30);
-      const o=over&&E.set[w+shift], ho=o?E.set[w+shift].size/mx*(H-30):0;
+    const mark=(w,lab,row,tip)=>{if(!L.includes(w))return ""; const m=x(w)+bw/2, end=m+3+lab.length*5.4>W;   // (in the middle of its week, like the recruitment posts)
+      return `<g${shift?' opacity=".55"':""}><title>${esc(tip||lab)}${shift?`, a year later`:""} (Week ${w+shift})</title><line x1="${m}" x2="${m}" y1="4" y2="${H}" stroke="var(--accent)" stroke-dasharray="3 3"/><text x="${end?m-3:m+3}" y="${12*(row||1)}" fill="var(--accent)" font-size="10"${end?' text-anchor="end"':""}>${lab}</text></g>`};
+    return `<svg class="engchart" viewBox="0 0 ${W} ${H+16}" role="img" aria-label="Players per week, Weeks ${L[0]} to ${L[L.length-1]}">${L.map(w=>{const h=E.set[w].size/mx*(H-44);
+      const o=over&&E.set[w+shift], ho=o?E.set[w+shift].size/mx*(H-44):0;
       const base=`<rect x="${x(w)+1}" y="${H-h}" width="${bw-2}" height="${h}" rx="1.5" fill="${shift?"#5b6478":w===TW_MAX?"var(--muted)":w>=E.tw?"var(--s-green)":w>=E.sw?"var(--s-blue)":"#3a4256"}"><title>Week ${w}${w===TW_MAX?" (so far)":""}: ${E.set[w].size} players</title></rect>`;
       if(!o)return base;
       // this year higher: its bar behind last year's; lower or the same: a line at its height across last year's bar, so the grey shows under it
       const tt=`<title>Week ${w+shift}${w+shift===TW_MAX?" (so far)":""}: ${E.set[w+shift].size} players · a year earlier, Week ${w}: ${E.set[w].size}</title>`;
       return E.set[w+shift].size>E.set[w].size?`<rect x="${x(w)+1}" y="${H-ho}" width="${bw-2}" height="${ho}" rx="1.5" fill="var(--accent)">${tt}</rect>`+base
         :base+`<rect x="${x(w)+1}" y="${H-ho-1.5}" width="${bw-2}" height="3" rx="1" fill="var(--accent)">${tt}</rect>`}).join("")}
-      ${E.ev.map((e,i)=>mark(e.w-shift,e.lab,i%2?2:1,e.tip)).join("")}${rpW.filter(r=>L.includes(r.w-shift)).map(r=>`<g><title>Recruitment post${r.n>1?`s (${r.n})`:""}: ${esc(r.d)} (Week ${r.w}) · ${rpNew(r.w)} new player${rpNew(r.w)===1?"":"s"} that week</title><line x1="${x(r.w-shift)+bw/2}" x2="${x(r.w-shift)+bw/2}" y1="${rpY(r.w)}" y2="${H}" stroke="var(--s-purple)" stroke-width="2" stroke-dasharray="1 3"/><circle cx="${x(r.w-shift)+bw/2}" cy="${rpY(r.w)}" r="3" fill="var(--s-purple)"/><text x="${x(r.w-shift)+bw/2}" y="${rpY(r.w)-6}" text-anchor="middle" font-size="9" font-weight="700" fill="var(--s-purple)" stroke="var(--panel,#161a22)" stroke-width="3" paint-order="stroke">+${rpNew(r.w)}</text></g>`).join("")}<text x="0" y="${H+13}" fill="var(--muted)" font-size="10">Week ${L[0]}</text><text x="${W}" y="${H+13}" fill="var(--muted)" font-size="10" text-anchor="end">Week ${L[L.length-1]}${last?" (so far)":""}</text></svg>`};
+      ${E.ev.map((e,i)=>mark(e.w-shift,e.lab,i%2?2:1,e.tip)).join("")}${rpW.filter(r=>L.includes(r.w-shift)).map(r=>`<g><title>Recruitment post${r.n>1?`s (${r.n})`:""}: ${esc(r.d)} (Week ${r.w}) · ${rpNew(r.w)} new player${rpNew(r.w)===1?"":"s"} that week</title><line x1="${x(r.w-shift)+bw/2}" x2="${x(r.w-shift)+bw/2}" y1="${rpY(r.w)}" y2="${H}" stroke="var(--s-purple)" stroke-width="2" stroke-dasharray="1 3"/><circle cx="${x(r.w-shift)+bw/2}" cy="${rpY(r.w)}" r="3" fill="var(--s-purple)"/><text x="${x(r.w-shift)+bw/2}" y="${upY(r.w-shift,rpY(r.w)-6)}" text-anchor="middle" font-size="9" font-weight="700" fill="var(--s-purple)" stroke="var(--panel,#161a22)" stroke-width="3" paint-order="stroke">+${rpNew(r.w)}</text></g>`).join("")}${over?L.filter(grey).map(w=>{const n=rpNew(w);   // a grey +N: last year's new players that week
+        return `<text x="${x(w)+bw/2}" y="${top(w)-4}" text-anchor="middle" font-size="9" font-weight="700" fill="#8b93a7" stroke="var(--panel,#161a22)" stroke-width="3" paint-order="stroke"><title>Week ${w}: ${n} new player${n===1?"":"s"}</title>+${n}</text>`}).join(""):""}${L.filter(w=>!rpW.some(r=>r.w===w+shift)&&rpNew(w+shift)>0).map(w=>{const n=rpNew(w+shift);   // a green +N: new players in a week without a recruitment post
+        return `<text x="${x(w)+bw/2}" y="${upY(w,top(w)-4)}" text-anchor="middle" font-size="9" font-weight="700" fill="var(--s-green)" stroke="var(--panel,#161a22)" stroke-width="3" paint-order="stroke"><title>Week ${w+shift}: ${n} new player${n===1?"":"s"}, no recruitment post</title>+${n}</text>`}).join("")}<text x="0" y="${H+13}" fill="var(--muted)" font-size="10">Week ${L[0]}${shift?` / ${L[0]+shift}`:""}</text><text x="${W}" y="${H+13}" fill="var(--muted)" font-size="10" text-anchor="end">Week ${L[L.length-1]}${shift&&E.set[L[L.length-1]+shift]?` / ${L[L.length-1]+shift}${L[L.length-1]+shift===TW_MAX?" (so far)":""}`:!shift&&last?" (so far)":""}</text></svg>`};
   // the recruitment posts' weeks (loaded with the Recruitment post section's list)
   if(ACCT.rposts===undefined){ACCT.rposts=[]; ACCT.rpLoading=true; rpLoad().finally(()=>{ACCT.rpLoading=false; try{if($("acct").open&&ACCT.tab==="admin")acctDraw()}catch(e){}})}
   const rpW=[]; (ACCT.rposts||[]).forEach(r=>{let w=0; try{w=weekOfDate(r.on)[0]}catch(e){} if(!w)return; const d=new Date(r.on+"T12:00:00").toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}), o=rpW.find(x=>x.w===w); if(o){o.n++; o.d+=", "+d}else rpW.push({w,d,n:1})});
-  const svg=ws.length?chart(ws,0,true):"", svgY=wsY.length?chart(wsY,52,false,true):"";
+  const svgY=wsY.length?chart(wsY,52,false,true):"";
   const rpKey=rpW.length?` <span class="englg" style="background:var(--s-purple);width:3px;border-radius:0"></span> recruitment posts, with that week's new players (hover for the date).`:"";
   return `<div class="adm acctsec engsec"><h3>Engagement</h3>
     <p class="dim">Each column runs from its event to the next one (“Before all” is the 12 weeks before them). ${E.ev.map((e,i)=>{const t=e.tip.replace(/ \(.*\)$/,""); return `${esc(i&&/^[A-Z][a-z]/.test(t)?t.charAt(0).toLowerCase()+t.slice(1):t)} in Week ${e.w}`}).join(", ")}. Hover a heading or a dashed line for more. Complete weeks only: Week ${TW_MAX} isn't finished yet. Each change compares with the column to its left.</p>
     ${tbl(E.cols.map(c=>({h:c.lab,tip:c.tip,x:c.x,w:c.w})))}
-    <h4>Players per week so far ${Y}</h4>${rpKey?`<p class="dim">${rpKey.trim()}</p>`:""}${svg}
     <h4>Compared with the same weeks a year earlier</h4><p class="dim">2025 → 2026 over the same stretch of weeks, so a seasonal rise isn't mistaken for the sheet's or website's doing.</p>
     ${yc?`<div class="row fetchwk"><label class="dim" for="engyoy">Weeks</label><select id="engyoy">${yoyCols.map((c,i)=>`<option value="${i}"${i===yi?" selected":""}>${esc(c.lab)} (Weeks ${c.x.a}–${c.x.z})</option>`).join("")}</select></div>
     ${yoy([{h:yc.lab,a:yrOf(yc.x),b:yc.x}])}`:""}
-    ${svgY?`<h4>Players per week, ${+Y-1} and ${Y}</h4><p class="dim"><span class="englg" style="background:#5b6478"></span> ${+Y-1} and <span class="englg" style="background:var(--accent)"></span> ${Y}, week for week on the same scale (a line where ${Y} is lower or the same); the dashed lines are where this year's events fall.${rpKey}</p>${svgY}`:""}
+    ${svgY?`<h4>Players per week, ${+Y-1} and ${Y}</h4><p class="dim"><span class="englg" style="background:#5b6478"></span> ${+Y-1} and <span class="englg" style="background:var(--accent)"></span> ${Y}, week for week on the same scale (a line where ${Y} is lower or the same); the dashed lines are where this year's events fall.${rpKey} <span style="color:var(--s-green);font-weight:700">+N</span>: new players in a week without a recruitment post; <span style="color:#8b93a7;font-weight:700">+N</span>: ${+Y-1}'s new players.</p>${svgY}`:""}
     <p class="dim">These show what changed, not why: seasons, song picks and word of mouth play a part too.</p></div>`}
 // the Friday post and the recruitment post remind you on their day: a badge on the profile button, the tab and the
 // section, from Friday (Saturday) in your own time until you copy the post that day
@@ -6302,7 +6327,7 @@ function renderRecent(){
     const tiers=[...new Set(lc.map(c=>c.t))].sort((x,y)=>TIER_ORDER.indexOf(x)-TIER_ORDER.indexOf(y));
     // the song's tuning on the paths it was played on: one pill if they're all the same, else per path (like the download list)
     const tp=[...new Set(lc.map(c=>c.p))].sort().map(q=>[q,tuneShow(sg,q)]).filter(x=>x[1]), tpill=(q,lab)=>{const t=tuneOf(sg,q); return `<span class="tunpill recbtn${recTun&&recTun===t?" sel":""}" data-rect="${esc(t)}" data-tip="Tuning (Song Selection List) · ${recTun===t?"click to show all tunings":`click to show only songs in ${esc(t)}`}">${lab}</span>`},
-      tun=!tp.length?"":tp.every(x=>x[1]===tp[0][1])?tpill(tp[0][0],esc(tp[0][1])):tp.map(([q,v])=>tpill(q,`${"LRB"[q]}: ${esc(v)}`)).join("");
+      tun=!tp.length?"":tp.every(x=>x[1]===tp[0][1])?tpill(tp[0][0],esc(tp[0][1])):tp.map(([q,v])=>tpill(q,`<b style="color:${PATH_C[q]}">${"LRB"[q]}</b>: ${esc(v)}`)).join("");
     // hovering the player count: who played it that week and on which paths (like Most popular songs)
     const wp={}; lc.forEach(c=>(c.who||[]).forEach(n=>{(wp[n]=wp[n]||new Set()).add(c.p)}));
     const whoTip=`${ti} — ${who.size} player${who.size===1?"":"s"}\n\nWeek ${lw}\n`+Object.entries(wp).sort((a,b)=>b[1].size-a[1].size||a[0].localeCompare(b[0])).map(([n,ps])=>`• ${n} · ${[...ps].sort().map(q=>PATHS[q]).join(", ")}`).join("\n");
@@ -6338,7 +6363,7 @@ function renderSongLookup(){const el=$("sqres"); if(!el)return;
     return `<tr><td><b class="golink" data-goband="${esc(g.artist)}" data-gosong="${esc(g.title)}" title="Show this song in Band lookup">${esc(g.title)}${tagIco(g.song,tagAs(g.cs))}</b>${songRateBox(g.cs)}${songPill(g.song,IG_LATEST(g.song))}<small class="golink" data-goband="${esc(g.artist)}" title="Show this band in Band lookup">${esc(g.artist)}</small>${tagChips(g.song,tagAs(g.cs))}</td>
       <td><div class="chips">${lv.map(t=>`<span class="lvchip" style="--tc:${TIER_COL[t]}" title="${TIER_LABEL[t]||t}">${TIER_SHORT[t]||t}</span>`).join("")}</div></td>
       <td class="sqp">${ps.map(p=>`<span style="color:${PATH_C[p]}">${"LRB"[p]}</span>`).join(" ")}</td>
-      <td class="sqt">${same?esc(tn[0][1]):tn.map(([p,t])=>`${"LRB"[p]}: ${esc(t)}`).join("<br>")||`<span class="dim" title="Not in the Song Selection List's tuning columns">?</span>`}</td>
+      <td class="sqt">${same?esc(tn[0][1]):tn.map(([p,t])=>`<b style="color:${PATH_C[p]}">${"LRB"[p]}</b>: ${esc(t)}`).join("<br>")||`<span class="dim" title="Not in the Song Selection List's tuning columns">?</span>`}</td>
       <td class="r"><span${SB.weeks[last]?` class="golink" data-sbw="${last}" title="Open Week ${last} on the Scoreboard"`:""}>Wk ${last}</span><small>${g.cs.length}×</small></td></tr>`}).join("");
   el.innerHTML=`<div class="bandscroll"><table class="bandtbl sqtbl"><thead><tr><th>Song</th><th>Levels</th><th>Paths</th><th>Tuning</th><th class="r">Last played</th></tr></thead><tbody>${rows}</tbody></table></div>${hits.length>40?`<p class="dim">Showing the 40 most recent of ${hits.length} songs. Type more to narrow it down.</p>`:""}`}
 // ---------- Song tags: players tag each path of a song with short words (song_tags) ----------
@@ -7311,12 +7336,12 @@ function renderDownloads(){
   // order: yours first, then by the song's classes lowest first (B, I, A, M, God), compared one by one, so AA comes before AM
   const lvI=c=>{const i="BIAMG".indexOf(cardLv(c[2])||"G");return i<0?4:i}, lvCmp=(x,y)=>{for(let i=0;i<Math.min(x.length,y.length);i++)if(x[i]!==y[i])return x[i]-y[i];return x.length-y.length};
   const list=[...m.values()].map(s=>({...s,my:s.ch.some(mine),lv:s.ch.map(lvI).sort((a,b)=>a-b),o:Math.min(...s.ch.map(c=>c[1]*3+c[0]))})).sort((a,b)=>(b.my-a.my)||lvCmp(a.lv,b.lv)||a.o-b.o);
-  const box=(p,cs)=>{if(!cs.length)return `<span class="dlbx">${"LRB"[p]}<b style="color:#8b93a7">–</b></span>`;
+  const box=(p,cs)=>{if(!cs.length)return `<span class="dlbx"><i class="pl" style="color:${PATH_C[p]}">${"LRB"[p]}</i><b style="color:#8b93a7">–</b></span>`;
     const me=cs.find(mine), col=c=>{const lv=cardLv(c[2]); return lv==="G"?"var(--t-god)":TIER_C[lv]||"var(--muted)"};
     const tip=cs.map(c=>`${PATHS[p]} ${c[2]}`).join(", ")+(tuneShow(cs[0][3],p)?` · tuning: ${tuneShow(cs[0][3],p)}`:"");
     // the song's current difficulty rating on that path (players' and hosts' average, else the scoreboard's rating)
     const R=(()=>{try{return songRating(arrP(w,p,cs[0][1]),cs[0][3])}catch(e){return null}})(), rt=R&&R.avg||(typeof cs[0][4]==="number"?cs[0][4].toFixed(1):null);
-    return `<span class="dlbx${me?" me":""}"${me?` style="--mc:${col(me)}"`:""} data-tip="${esc(tip)}${me?" · your class":""}${rt?esc(`\nDifficulty: ${rt}${R&&R.n?` (average of ${R.n} rating${R.n===1?"":"s"})`:""}`):""}">${"LRB"[p]}<b>${cs.map(c=>`<span style="color:${col(c)}">${cardLv(c[2])||"?"}${/bonus/i.test(c[2])?"<sup>+</sup>":""}</span>`).join("·")}</b>${rt?(()=>{const M=rateMark(rt,cs.map(c=>cardLv(c[2]))); return M?`<i class="dlrt" style="color:${M.col}">${M.html}${rt}</i>`:`<i class="dlrt">${rt}</i>`})():""}</span>`};
+    return `<span class="dlbx${me?" me":""}"${me?` style="--mc:${col(me)}"`:""} data-tip="${esc(tip)}${me?" · your class":""}${rt?esc(`\nDifficulty: ${rt}${R&&R.n?` (average of ${R.n} rating${R.n===1?"":"s"})`:""}`):""}"><i class="pl" style="color:${PATH_C[p]}">${"LRB"[p]}</i><b>${cs.map(c=>`<span style="color:${col(c)}">${cardLv(c[2])||"?"}${/bonus/i.test(c[2])?"<sup>+</sup>":""}</span>`).join("·")}</b>${rt?(()=>{const M=rateMark(rt,cs.map(c=>cardLv(c[2]))); return M?`<i class="dlrt" style="color:${M.col}">${M.html}${rt}</i>`:`<i class="dlrt">${rt}</i>`})():""}</span>`};
   const fold=lsGet(DL_FOLD)===String(TW_MAX);
   el.innerHTML=`<div class="panel-head dlhead" data-dl="fold" title="${fold?"Show":"Hide"} the download list"><h2>⬇ Download Week ${w}'s songs<span class="dlarw">${fold?"▸":"▾"}</span></h2>
     ${fold?"":`<span class="sub">${list.length} song${list.length===1?"":"s"} for ${cards.length} challenge${cards.length===1?"":"s"}${T?" · your classes are highlighted":""}</span>`}</div>
@@ -7365,7 +7390,7 @@ function renderTwTheme(w){const el=$("tw-theme"); if(!el)return; const live=w>DA
   el.style.setProperty("--rc",got[0].T.col);   // the trim takes the (first) medal's color
   el.innerHTML=`<i class="trimspk t1"></i><i class="trimspk t2"></i><i class="trimspk t3"></i><i class="trimspk t4"></i><div class="panel-head"><h2>🎖️ Special medal${got.length>1?"s":""} up for grabs</h2></div><ul class="twthl">${got.map(({T,cs})=>{const songs=[...new Set(cs.map(c=>c[3]))];
     return `<li><span class="medal-m wm" style="--ec:${T.col}">${uniqIds(T.svg(),[T.id])}</span><div><b>${esc(T.name)}</b> · a special medal for scoring ${esc(T.what)}.<br>To get it: score ${T.best?(b=>b>T.over+.5?`${b}%`:`over ${T.over}%`)(themeBar(T.re,T.over,T.best,1e9)):T.over!=null?`over ${T.over}%`:"100%"} on ${songs.map(sg=>`<b>${esc(sg)}</b> (${cs.filter(c=>c[3]===sg).map(c=>`${PATHS[c[0]]} ${c[2]}`).join(", ")})`).join(" or ")}, in any class.${T.note?` ${esc(T.note)}.`:""}</div></li>`}).join("")}</ul>`}
-function renderThisWeek(){
+function renderThisWeek(){try{twWrapTop()}catch(e){}
   // the calendar stays on the month it's showing when that month already has the week's row; otherwise it goes to the week's month
   try{const d=twWkStart(twWeek), f=twCalM, l=f&&new Date(f.getFullYear(),f.getMonth()+1,0,12);
     if(!f||d>l||new Date(d.getTime()+6*864e5)<f)twCalM=new Date(d.getFullYear(),d.getMonth(),1,12); renderTwCal()}catch(e){}
@@ -7645,7 +7670,7 @@ function renderRankings(){
   const uniq=new Set((RK.paths||[]).flatMap(p=>p.levels.flatMap(l=>l.rows.filter(r=>r[3]!=="Out").map(r=>r[1])))).size;
   $("rk-stats").innerHTML=(L[0]?`<span data-tip="Ranking places across all paths (a player ranked on more than one path counts once for each)" style="cursor:help"><b>${esc(L[0])}</b> rankings</span>`:"")+(uniq?`<span data-tip="Different players ranked on at least one path" style="cursor:help"><b>${uniq}</b> players</span>`:"")+["Lead","Rhythm","Bass"].map((k,i)=>L[i+1]?`<span><b>${esc(L[i+1])}</b> ${k.toLowerCase()}</span>`:"").join("");
   const LT={Beginner:"B",Intermediate:"I",Advanced:"A",Masterclass:"M"};
-  $("rk-body").innerHTML=(RK.paths||[]).map(p=>{const pi=PATHS.indexOf(p.path), sel=rkLv[pi]||"", lv=p.levels.filter(l=>!sel||LT[l.level]===sel);
+  $("rk-body").innerHTML=(RK.paths||[]).map(p=>{const pi=PATHS.indexOf(p.path), sel=rkLv[pi]||"", lv=p.levels.filter(l=>!sel||LT[l.level]===sel).map((l,i)=>[l,i]).sort((a,b)=>((x=>x<0?9:x)("MAIB".indexOf(LT[a[0].level]))-(x=>x<0?9:x)("MAIB".indexOf(LT[b[0].level])))||a[1]-b[1]).map(x=>x[0]);   // Masterclass at the top, Beginner at the bottom
     return `<section class="panel rkpath${sel?"":" full"}" style="--pc:${PATH_C[pi]}"><div class="panel-head"><h2>${esc(p.path)}</h2><span class="sub">${lv.reduce((a,l)=>a+l.rows.filter(r=>r[3]!=="Out").length,0)} ranked</span></div><div class="rklevels">${lv.map(l=>{
       const tc=TIER_C[LT[l.level]]||"var(--fg)";
       return `<div class="rklv" style="--tc:${tc}"><h3>${esc(l.level)}<small>${l.rows.filter(r=>r[3]!=="Out").length} players</small></h3>${l.rows.length?`<ol>${l.rows.map(([rk,n,pts,ch,tip5])=>{
@@ -7857,9 +7882,34 @@ function hmClasses(w){const C={}; (SB.weeks[w]||[]).forEach(c=>{const L=cardLv(c
   c[6].forEach(e=>{const raw=SB.names[e[0]]; if(raw.includes("*"))return; const n=raw.replace(/[*~]+$/,""); const x=C[n]=C[n]||{fb:false,p:{}}; if(raw.includes("~"))x.fb=true; else x.p[c[0]]=L})}); return C}
 const andList=xs=>xs.length<2?xs.join(""):xs.slice(0,-1).join(", ")+" and "+xs[xs.length-1];
 function hmWelcome(w){const byName=Object.fromEntries(PLAYERS.map(p=>[p[0].toLowerCase(),p])), C=hmClasses(w), live=w>DATA_WEEK;
-  return Object.keys(C).filter(n=>{const p=byName[n.toLowerCase()]; return live?!p:(p&&p[1]===w)}).sort((a,b)=>a.localeCompare(b)).map(n=>{const x=C[n], cls=Object.entries(x.p).sort((a,b)=>a[0]-b[0]).map(([pi,L])=>`${TIER_NAME[L]} ${PATHS[pi]}`);
-    return {n,t:cls.length?`Welcome to the championship @${n}, you have been placed in ${andList(cls)}. Let us know if you prefer to be placed in a different difficulty bracket.`
+  return Object.keys(C).filter(n=>{const p=byName[n.toLowerCase()]; return live?(!p||p[1]===w):(p&&p[1]===w)}).sort((a,b)=>a.localeCompare(b)).map(n=>{const x=C[n], cls=Object.entries(x.p).sort((a,b)=>a[0]-b[0]).map(([pi,L])=>`${TIER_NAME[L]} ${PATHS[pi]}`);
+    return {n,c:cls.length?[0,1,2].map(pi=>x.p[pi]||""):null,t:cls.length?`Welcome to the championship @${n}, you have been placed in **${andList(cls)}**. Let us know if you prefer to be placed in a different difficulty bracket.`
       :`Welcome to the championship @${n}! You're playing as a FreeBird for now. Let us know which difficulty bracket you'd like to be placed in.`}})}
+// a player's welcome counts as sent once any version of it was (their classes can change during the week); the paths each
+// sent version named (from the saved sent marks): lowercased name -> Set of paths
+function hmWelCov(P){const cov={}; Object.keys(P).forEach(k=>{const m=/^sent\|welcome to the championship @(.+?), you have been placed in (.+?)\. let us/.exec(k); if(!m)return;
+  const S=cov[m[1]]=cov[m[1]]||new Set(); m[2].split(/, | and /).forEach(x=>{const i=["lead","rhythm","bass"].indexOf(x.trim().split(" ").pop()); if(i>=0)S.add(i)})}); return cov}
+function hmSentFn(w,P){const base=t=>!!P[hmSentKey(t)], cov=hmWelCov(P), WT={}; hmWelcome(w).forEach(x=>WT[x.t]=x); return t=>base(t)||!!(WT[t]&&cov[WT[t].n.toLowerCase()])}
+// a follow-up for paths a player's sent welcome didn't name (they played another path later in the week)
+function hmAlso(w,P){const cov=hmWelCov(P); return hmWelcome(w).map(x=>{const S=x.c&&cov[x.n.toLowerCase()]; if(!S)return null; const nw=[0,1,2].filter(pi=>x.c[pi]&&!S.has(pi)); if(!nw.length)return null;
+  return {n:x.n,c:x.c,nw,t:`@${x.n}, you've also been placed in **${andList(nw.map(pi=>`${TIER_NAME[x.c[pi]]} ${PATHS[pi]}`))}**. Let us know if you prefer to be placed in a different difficulty bracket.`}}).filter(Boolean)}
+// a player's PlayersList classes as the site knows them ("LRB" letters, ? or blank for none), or null if they're not in it
+const hmPlCls=n=>{const k=n.toLowerCase(), p=PLAYERS.find(q=>q[0].toLowerCase()===k); if(p&&p[8])return String(p[8]); const e=Object.entries(PL_NEW).find(([m])=>m.toLowerCase()===k); return e?String(e[1]):null};
+// Change starting class? A player in their first week, already in PlayersList (in the player list, or in PL_NEW while their
+// first week runs) and whose welcome was sent, who played a main challenge above their class on a path (* on the sheet,
+// playing up) and finished above at least one ranked player on it. One message per player and path, for the highest such class.
+function hmUpClass(w,isSent){const O="BIAM", byN=Object.fromEntries(PLAYERS.map(p=>[p[0].toLowerCase(),p])), plNew=Object.fromEntries(Object.entries(PL_NEW).map(([k,v])=>[k.toLowerCase(),[k,v]]));
+  const W=Object.fromEntries(hmWelcome(w).map(x=>[x.n.toLowerCase(),x])), best={};
+  (SB.weeks[w]||[]).forEach(c=>{if(c[7])return; const L=cardLv(c[2]); if(!O.includes(L||"-"))return; const R=c[6].filter(canWin); if(!R.length)return; const low=c[6].indexOf(R[R.length-1]);
+    c[6].forEach((e,i)=>{const raw=SB.names[e[0]]||""; if(i>low||!raw.includes("*")||!(e[4]>=1)||e[1]==null)return; const n=raw.replace(/[*~]+$/,"").trim(), k=n.toLowerCase(), p=byN[k];
+      if(p?p[1]!==w:!(w>DATA_WEEK&&plNew[k]))return;   // their first week
+      const cls=String((p?p[8]:plNew[k][1])||""), cur=cls[c[0]]; if(!O.includes(cur||"-")||O.indexOf(L)<=O.indexOf(cur))return;
+      const wl=W[k]; if(!wl||!isSent(wl.t))return;   // after their welcome was sent
+      const nm=p?p[0]:plNew[k][0], bk=k+"|"+c[0]; if(!best[bk]||O.indexOf(L)>O.indexOf(best[bk].L))best[bk]={n:nm,pi:c[0],L,cur,cls}})});
+  // a class already changed with Change stays listed (its record in the posted marks: upcls|name|path|from|to), as Changed ✓
+  const P=hmImpPosted()[w]||{}; Object.keys(P).filter(k=>/^upcls\|/.test(k)).forEach(k=>{const [,nm,pi,cur,L]=k.split("|"), bk=nm.toLowerCase()+"|"+pi;
+    if(best[bk]&&best[bk].L===L){best[bk].changed=true; return} if(!best[bk])best[bk]={n:nm,pi:+pi,L,cur,changed:true}});
+  return Object.values(best).sort((a,b)=>a.n.localeCompare(b.n)||a.pi-b.pi).map(x=>({...x,t:`@${x.n}, you placed above ranked players in **${TIER_NAME[x.L]} ${PATHS[x.pi]}** in your first week! Would you like to change your starting ${PATHS[x.pi]} class to **${TIER_NAME[x.L]}**?`}))}
 // players back in week w after missing at least the week before, counted the same way as This Week's "Back from a break"
 // (main challenges only: a week with only a God or bonus challenge doesn't count as played)
 function hmBack(w){const names=[...new Set(twEntries(w).map(x=>x.n))].filter(n=>twPlayed(n,w));
@@ -7885,7 +7935,7 @@ function hmImprove(w){const key=t=>String(t).toLowerCase().replace(/\s+/g," ").t
 const HM_IMP_KEY="rsc-hm-improved", HM_IMP={st:undefined,t:0};   // st: undefined not loaded · null loading · false no table · {week:{item:1}}
 function hmImpLocal(){try{return JSON.parse(localStorage.getItem(HM_IMP_KEY)||"{}")}catch(e){return {}}}
 function hmImpPosted(){return HM_IMP.st&&typeof HM_IMP.st==="object"?HM_IMP.st:hmImpLocal()}
-const hmSentKey=t=>"sent|"+String(t).toLowerCase().replace(/\s+/g," ").trim().slice(0,400);
+const hmSentKey=t=>"sent|"+String(t).replace(/\*\*/g,"").toLowerCase().replace(/\s+/g," ").trim().slice(0,400);
 document.addEventListener("click",e=>{const b=e.target.closest("[data-hmsent]"); if(!b||b.disabled)return; let parts=[]; try{parts=JSON.parse(b.dataset.hmparts||"[]")}catch(x){}
   hmImpMark(+b.dataset.hmsent,[b.dataset.hmt,...parts].map(hmSentKey)); hmRedraw()});   // a joined message marks each of its parts too
 // the Host tab's label with its badges (redrawn whole once the posted marks have loaded, whichever tab is open)
@@ -7974,30 +8024,79 @@ function hostMsgSection(){const ws=hmWeeks(); if(!ws.length)return ""; const w=A
 let HM_N={k:"",n:0};
 // (the section is in the Host tab: this week's host and admins)
 function hmUnsentN(){try{if(!((isCurHost()||ACCT.admin)&&hostTab()))return 0; const w=hmWeeks()[0]; if(!w)return 0; hmImpLoad(); const P=hmImpPosted()[w]||{}, k=w+"|"+Object.keys(P).length+"|"+(HM_IMP.t||0);
-  if(HM_N.k===k)return HM_N.n; const sent=t=>!!P[hmSentKey(t)];
-  const J=[...hmJoin(hmWelcome(w),sent),...hmJoin(hmBack(w),sent),];   // (milestones are in Weekly highlights now)
+  if(HM_N.k===k)return HM_N.n; const sent=hmSentFn(w,P);
+  const J=[...hmJoin(hmWelcome(w),sent),...hmAlso(w,P),...hmUpClass(w,sent),...hmJoin(hmBack(w),sent),];   // (milestones are in Weekly highlights now)
   const n=J.filter(x=>!(x.parts||[x.t]).every(sent)).length;
   HM_N={k,n}; return n}catch(e){return 0}}
 const hmBadge=()=>{if(hmImpWait())return ""; const n=hmUnsentN(); return n?`<span class="nbadge nbemo" data-bk="hm" title="${n} message${n===1?"":"s"} for players not sent yet this week">💬</span>`:""};
 function hmSection(){const ws=hmWeeks(); if(!ws.length)return ""; const w=ACCT.hmWeek&&ws.includes(ACCT.hmWeek)?ACCT.hmWeek:ws[0];
   const W=hmWelcome(w), B=hmBack(w), M=[], U=hmImproveMsgs(w), P=hmImpPosted()[w]||{};
   // Sent: marks the message as sent, for everyone who posts (saved with the copied improvements, improve_posted.sql)
-  const sent=t=>!!P[hmSentKey(t)], sentBtn=(t,parts,done)=>{done=done==null?sent(t):done; return `<button type="button" class="btn ghost hmsentb" data-hmsent="${w}" data-hmt="${esc(t)}"${parts&&parts.length>1?` data-hmparts="${esc(JSON.stringify(parts))}"`:""}${done?" disabled":""}>${done?"Sent ✓":"Sent"}</button>`};
+  const sent=hmSentFn(w,P), sentBtn=(t,parts,done)=>{done=done==null?sent(t):done; return `<button type="button" class="btn ghost hmsentb" data-hmsent="${w}" data-hmt="${esc(t)}"${parts&&parts.length>1?` data-hmparts="${esc(JSON.stringify(parts))}"`:""}${done?" disabled":""}>${done?"Sent ✓":"Sent"}</button>`};
   const Wj=hmJoin(W,sent), Bj=hmJoin(B,sent), Mj=hmJoin(M,sent);
   // a joined message counts as sent once all its parts were (each part is marked when it's sent)
-  const row=(t,tag,parts)=>{const done=parts?parts.every(sent):sent(t); return `<li${done?' class="hmdone"':""}><div class="hmt">${tag||done?`<span class="hmk">${esc(done?(tag?"Sent · "+tag:"Sent"):tag)}</span>`:""}${esc(t)}</div><span class="hmbtns"><button type="button" class="btn ghost hmcp" data-hmcopy="${esc(t)}">Copy</button>${sentBtn(t,parts,done)}</span></li>`};
+  const row=(t,tag,parts,add)=>{const done=parts?parts.every(sent):sent(t); return `<li${done?' class="hmdone"':""}><div class="hmt">${tag||done?`<span class="hmk">${esc(done?(tag?"Sent · "+tag:"Sent"):tag)}</span>`:""}${esc(t).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>")}</div><span class="hmbtns">${add||""}<button type="button" class="btn ghost hmcp" data-hmcopy="${esc(t)}">Copy</button>${sentBtn(t,parts,done)}</span></li>`};
+  // Add (Welcome new players): the message's players into PlayersList with their classes, then the week's names formatted
+  // (the sheet's script, drandAddNewPlayers_); a player counts as added once they're in the player list or were added here
+  const WT=Object.fromEntries(W.map(x=>[x.t,x])), inList=n=>!!PLAYERS.find(p=>p[0].toLowerCase()===n.toLowerCase())||HM_ADD.done.has(n.toLowerCase());
+  const who=x=>(x.parts||[x.t]).map(t=>WT[t]).filter(y=>y&&y.c), addBtn=x=>{const P=who(x); if(!P.length||!hostRunOk())return ""; const todo=P.filter(y=>!inList(y.n));
+    return todo.length?`<button type="button" class="btn ghost hmaddb" data-hmadd="${w}" data-hmwho="${esc(JSON.stringify(todo.map(y=>({n:y.n,c:y.c}))))}" title="Add ${esc(andList(todo.map(y=>y.n)))} to PlayersList with ${todo.length===1?"this class":"these classes"}, then format the player names in Week ${w}"${HM_ADD.busy?" disabled":""}>Add</button>`:`<button type="button" class="btn ghost hmaddb" disabled title="In PlayersList">Added ✓</button>`};
+  const allNew=W.filter(y=>y.c&&!inList(y.n)), allMsgs=[...Wj,...hmAlso(w,P),...hmUpClass(w,sent),...Bj], unsentKeys=allMsgs.filter(x=>!(x.parts||[x.t]).every(sent)).flatMap(x=>[x.t,...(x.parts||[])]);
   const nU=hmUnsentN();
   return `<div class="acctsec hmsec"><h3>Messages for players${nU?`<span class="nbadge tybadge" title="${nU} message${nU===1?"":"s"} not sent yet in Week ${ws[0]}">${nU}</span>`:""} <select class="hlsel" data-hmweek>${ws.map(x=>`<option value="${x}"${x===w?" selected":""}>Week ${x}</option>`).join("")}</select></h3>
     <p class="dim">Ready to copy into a forum reply or message.${w>DATA_WEEK?" This week is still running, so medals can still change.":""}</p>
-    <h4>👋 Welcome new players</h4>${W.length?`<ul class="hml">${Wj.map(x=>row(x.t,x.many?`${x.many} players`:"",x.parts)).join("")}</ul>`:`<p class="dim">No new players in Week ${w}.</p>`}
-    <h4>🔁 Welcome back</h4>${B.length?`<ul class="hml">${Bj.map(x=>row(x.t,`${x.away} weeks away${x.many?` · ${x.many} players`:""}`,x.parts)).join("")}</ul>`:`<p class="dim">Nobody back from a break in Week ${w}.</p>`}</div>`}
+    <h4>👋 Welcome new players</h4>${W.length?`<ul class="hml">${Wj.map(x=>row(x.t,x.many?`${x.many} players`:"",x.parts,addBtn(x))).join("")}</ul>`:`<p class="dim">No new players in Week ${w}.</p>`}${(()=>{const A=hmAlso(w,P); if(!A.length)return "";
+      return `<h4>➕ Placed on another path</h4><ul class="hml">${A.map(x=>{const cl=hmPlCls(x.n)||"", todo=x.nw.filter(pi=>!/[BIAM]/.test(cl[pi]||"")&&HM_ADD.cls[x.n.toLowerCase()+"|"+pi]!==x.c[pi]);
+        const ad=hostRunOk()?(todo.length?`<button type="button" class="btn ghost hmaddb" data-hmalso="${w}" data-hmwho="${esc(JSON.stringify({n:x.n,p:todo.map(pi=>[pi,x.c[pi]])}))}"${HM_ADD.busy?" disabled":""} title="Set ${esc(x.n)}'s ${esc(andList(todo.map(pi=>`${PATHS[pi]} class to ${TIER_NAME[x.c[pi]]}`)))} in PlayersList (only if it's still blank), then format the player names in Week ${w}">Add</button>`:`<button type="button" class="btn ghost hmaddb" disabled title="In PlayersList">Added ✓</button>`):"";
+        return row(x.t,"",null,ad)}).join("")}</ul>`})()}${hmNewLog()}
+    ${(()=>{const U=hmUpClass(w,sent); if(!U.length)return ""; return `<h4>⬆️ Change starting class?</h4><ul class="hml">${U.map(x=>{const done=x.changed||HM_ADD.cls[x.n.toLowerCase()+"|"+x.pi]===x.L;
+      const ch=hostRunOk()?`<button type="button" class="btn ghost hmaddb" data-hmcls="${w}" data-hmwho="${esc(JSON.stringify({n:x.n,pi:x.pi,L:x.L,cur:x.cur}))}"${done||HM_ADD.busy?" disabled":""} title="${done?"Changed in PlayersList":`Change ${esc(x.n)}'s ${PATHS[x.pi]} class in PlayersList from ${TIER_NAME[x.cur]} to ${TIER_NAME[x.L]}, then format the player names in Week ${w}`}">${done?"Changed ✓":"Change"}</button>`:"";
+      return row(x.t,`${PATHS[x.pi]}: ${TIER_NAME[x.cur]} → ${TIER_NAME[x.L]}`,null,ch)}).join("")}</ul>`})()}
+    <h4>🔁 Welcome back</h4>${B.length?`<ul class="hml">${Bj.map(x=>row(x.t,`${x.away} weeks away${x.many?` · ${x.many} players`:""}`,x.parts)).join("")}</ul>`:`<p class="dim">Nobody back from a break in Week ${w}.</p>`}
+    ${allMsgs.length?`<div class="hmall">${allNew.length&&hostRunOk()?`<button type="button" class="btn ghost" data-hmadd="${w}" data-hmwho="${esc(JSON.stringify(allNew.map(y=>({n:y.n,c:y.c}))))}"${HM_ADD.busy?" disabled":""}>Add all</button>`:""}<button type="button" class="btn ghost" data-hmcopy="${esc(allMsgs.map(x=>x.t).join("\n\n"))}">Copy all</button><button type="button" class="btn ghost" data-hmsentall="${w}" data-hmkeys="${esc(JSON.stringify(unsentKeys))}"${unsentKeys.length?"":" disabled"}>${unsentKeys.length?"Sent all":"All sent ✓"}</button></div>`:""}
+    ${HM_ADD.res?`<p class="${HM_ADD.res.ok?"fetchok":"fetcherr"} hmaddres">${esc(HM_ADD.res.msg)}</p>`:""}</div>`}
+// every player's first week, newest first, folded under Welcome new players
+var HM_LOG=false;
+function hmNewLog(){const by={}; PLAYERS.forEach(p=>{const w=+p[1]; if(w>0)(by[w]=by[w]||[]).push(p[0])}); const ws=Object.keys(by).map(Number).sort((a,b)=>b-a); if(!ws.length)return "";
+  return `<details class="hmlog"${HM_LOG?" open":""}><summary>All new players (${PLAYERS.filter(p=>+p[1]>0).length})${(()=>{const m=PLAYERS.filter(p=>PL_MISS.has(p[0].toLowerCase())&&!HM_ADD.done.has(p[0].toLowerCase())).length; return m?` <span class="plmiss">· ${m} not in PlayersList</span>`:""})()}</summary><ul>${ws.map(w=>`<li><b>Week ${w}</b>${WEEKS[w-1]?` <span class="dim">${fmt(WEEKS[w-1][1])}</span>`:""} · ${by[w].sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:"base"})).map(n=>{const miss=PL_MISS.has(n.toLowerCase())&&!HM_ADD.done.has(n.toLowerCase()); return `<span class="nm${miss?" plmiss":""}" data-player="${esc(n)}"${miss?` title="Not in PlayersList"`:""}>${esc(n)}</span>`}).join(", ")}</li>`).join("")}</ul></details>`}
+document.addEventListener("toggle",e=>{if(e.target.classList&&e.target.classList.contains("hmlog"))HM_LOG=e.target.open},true);
+// Add / Add all: one request to the sheet's script at a time
+var HM_ADD={busy:false,res:null,done:new Set(),cls:{}};
+// Add (Placed on another path): each new path's class in PlayersList, only where it's still blank
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-hmalso]"); if(!b||b.disabled||HM_ADD.busy||!hostRunOk())return; let x=null; try{x=JSON.parse(b.dataset.hmwho)}catch(err){} if(!x||!x.p.length)return; const w=+b.dataset.hmalso;
+  if(!confirm(`Set ${x.n}'s ${andList(x.p.map(([pi,L])=>`${PATHS[pi]} class to ${TIER_NAME[L]}`))} in PlayersList (only if it's still blank), then format the player names in Week ${w}?`))return;
+  HM_ADD.busy=true; HM_ADD.res=null; hmRedraw(); const ok=[], bad=[];
+  for(const [pi,L] of x.p){const r=await hostRunCall("setclass",undefined,{week:w,player:x.n,path:pi,cls:L,blank:true}); try{runLogSave("setclass",r)}catch(z){} if(r&&r.ok){ok.push(`${TIER_NAME[L]} ${PATHS[pi]}`); HM_ADD.cls[x.n.toLowerCase()+"|"+pi]=L} else {bad.push(r&&/Unknown request/.test(r.error||"")?"The sheet's script needs the updated drandTools.gs for this.":(r&&r.error)||`${PATHS[pi]} wasn't set.`); break}}
+  HM_ADD.busy=false; HM_ADD.res=bad.length?{ok:false,msg:(ok.length?`${x.n} is now ${andList(ok)} in PlayersList. `:"")+bad.join(" ")}:{ok:true,msg:`${x.n} is now ${andList(ok)} in PlayersList. The website updates in a few minutes.`}; hmRedraw()});
+// Change (Change starting class?): that path's class in PlayersList, then the week's names formatted (drandSetClass_)
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-hmcls]"); if(!b||b.disabled||HM_ADD.busy||!hostRunOk())return; let x=null; try{x=JSON.parse(b.dataset.hmwho)}catch(err){} if(!x)return; const w=+b.dataset.hmcls;
+  if(!confirm(`Change ${x.n}'s ${PATHS[x.pi]} class in PlayersList from ${TIER_NAME[x.cur]} to ${TIER_NAME[x.L]}, then format the player names in Week ${w}?`))return;
+  HM_ADD.busy=true; HM_ADD.res=null; hmRedraw();
+  const r=await hostRunCall("setclass",undefined,{week:w,player:x.n,path:x.pi,cls:x.L,from:x.cur}); try{runLogSave("setclass",r)}catch(z){}
+  HM_ADD.busy=false;
+  if(r&&r.ok){HM_ADD.cls[x.n.toLowerCase()+"|"+x.pi]=x.L; try{hmImpMark(w,[`upcls|${x.n}|${x.pi}|${x.cur}|${x.L}`])}catch(err){}   // kept listed (Changed ✓) and in the Posted log
+    HM_ADD.res={ok:true,msg:`${r.player}'s ${PATHS[x.pi]} class is now ${TIER_NAME[x.L]} in PlayersList${r.formatted?` and Week ${r.week} is formatted`:""}.${r.site?" The website updates in a few minutes.":""}`}}
+  else HM_ADD.res={ok:false,msg:r&&/Unknown request/.test(r.error||"")?"The sheet's script needs the updated drandTools.gs for this.":(r&&r.error)||"It wasn't changed."};
+  hmRedraw()});
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-hmadd]"); if(!b||b.disabled||HM_ADD.busy||!hostRunOk())return; let P=[]; try{P=JSON.parse(b.dataset.hmwho||"[]")}catch(x){} if(!P.length)return;
+  const w=+b.dataset.hmadd, cl=c=>[0,1,2].filter(pi=>c[pi]).map(pi=>`${PATHS[pi]} ${TIER_NAME[c[pi]]}`).join(", ");
+  if(!confirm(`Add to PlayersList, then format the player names in Week ${w}?\n\n${P.map(y=>`${y.n}: ${cl(y.c)}`).join("\n")}`))return;
+  HM_ADD.busy=true; HM_ADD.res=null; hmRedraw();
+  const r=await hostRunCall("players",undefined,{week:w,players:P}); try{runLogSave("players",r)}catch(x){}
+  HM_ADD.busy=false;
+  if(r&&r.ok){(r.added||[]).concat(r.already||[]).forEach(n=>HM_ADD.done.add(n.toLowerCase()));
+    HM_ADD.res={ok:true,msg:`${r.added&&r.added.length?`Added ${andList(r.added)} to PlayersList`:"Nobody new to add"}${r.already&&r.already.length?` (${andList(r.already)} already there)`:""}${r.formatted?` and formatted Week ${r.week}`:""}.${r.site?" The website updates in a few minutes.":""}`}}
+  else HM_ADD.res={ok:false,msg:r&&/Unknown request/.test(r.error||"")?"The sheet's script needs the updated drandTools.gs for this.":(r&&r.error)||"It wasn't added."};
+  hmRedraw()});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-hmsentall]"); if(!b||b.disabled)return; let K=[]; try{K=JSON.parse(b.dataset.hmkeys||"[]")}catch(x){} if(!K.length)return;
+  hmImpMark(+b.dataset.hmsentall,[...new Set(K)].map(hmSentKey)); hmRedraw()});
 // Posted log (Admin tab)
 function postLogSection(){try{hmImpLoad()}catch(e){}
   return `<div class="adm acctsec postlogs"><h3>Posted log</h3>${HM_IMP.st===false?`<p class="dim">Not set up yet: run build/supabase/improve_posted.sql in Supabase.</p>`:hlPostLog()}</div>`}
 document.addEventListener("change",e=>{const s=e.target.closest("[data-hmweek]"); if(!s)return; ACCT.hmWeek=+s.value; const el=document.querySelector(".acctdlg .hmsec:not(.hmhost)"); if(el)el.outerHTML=hmSection(); const eh=document.querySelector(".acctdlg .hmhost"); if(eh)eh.outerHTML=hostMsgSection()});
-document.addEventListener("click",e=>{const b=e.target.closest("[data-hmcopy]"); if(!b)return; try{navigator.clipboard.writeText(b.dataset.hmcopy).then(()=>{b.textContent="Copied ✓";
+document.addEventListener("click",e=>{const b=e.target.closest("[data-hmcopy]"); if(!b)return; const lab=b.dataset.lab||(b.dataset.lab=b.textContent); try{navigator.clipboard.writeText(b.dataset.hmcopy).then(()=>{b.textContent="Copied ✓";
   const im=b.dataset.hmimp; if(im){const i=im.indexOf("|"); hmImpMark(+im.slice(0,i),JSON.parse(im.slice(i+1)))}   // a big improvement: remembered, so the next one is new
-  setTimeout(()=>{b.textContent="Copy"; if(im)hmRedraw()},1500)})}catch(err){}});
+  setTimeout(()=>{b.textContent=lab; if(im)hmRedraw()},1500)})}catch(err){}});
 // Host tab: arrangements left unused recently. Songs played in the last 26 weeks whose latest week left out a path the
 // song has: one it was played on in an earlier week, or one with a tuning in the Song Selection List / NewWeek tab.
 const UNUSED_WEEKS=26;
@@ -8079,8 +8178,8 @@ document.addEventListener("click",async e=>{const s=e.target.closest("[data-link
 // a time in Central European time, for the countdown box: "Sat 9:00 PM CET" (CEST in summer)
 function cetTxt(t){try{const z=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Berlin",timeZoneName:"short"}).formatToParts(t).find(x=>x.type==="timeZoneName").value;
   return t.toLocaleString(undefined,{timeZone:"Europe/Berlin",weekday:"short",hour:"numeric",minute:"2-digit"})+" "+(/^(CET|CEST)$/.test(z)?z:"CET")}catch(e){return ""}}
-// next week's host (who closes this week) and admins: a ⏰ badge until the week close countdown is set
-function cdDue(){try{if(!acctOn())return false; if(ACCT.admin)return WCLOSE_ON&&!closeFor(TW_MAX); if(!ACCT.claim||ACCT.claim.status!=="approved")return false; const w=TW_MAX, r=WEEKS.find(x=>x[0]===w+1), h=(r&&r[2])||(ACCT.hostSign&&ACCT.hostSign[w+1]&&ACCT.hostSign[w+1].player)||"";
+// next week's host (who closes this week) and admins: a ⏰ badge on Saturdays (the day a week closes) until the week close countdown is set
+function cdDue(){try{if(!acctOn()||new Date().getDay()!==6)return false; if(ACCT.admin)return WCLOSE_ON&&!closeFor(TW_MAX); if(!ACCT.claim||ACCT.claim.status!=="approved")return false; const w=TW_MAX, r=WEEKS.find(x=>x[0]===w+1), h=(r&&r[2])||(ACCT.hostSign&&ACCT.hostSign[w+1]&&ACCT.hostSign[w+1].player)||"";
   return WCLOSE_ON&&!!h&&String(h).toLowerCase()===ACCT.claim.player.toLowerCase()&&!closeFor(w)}catch(e){return false}}
 const cdBadge=()=>cdDue()?`<span class="nbadge nbemo" data-bk="cd" title="${ACCT.admin?"The countdown isn't set yet":"You host next week"}: set when Week ${TW_MAX} closes (Week close countdown, Host tab)">⏰</span>`:"";
 function closeSection(){const w=TW_MAX, r=closeFor(w), def=nyAt(weekAt(w)[1]), t=r?new Date(r.ends_at):new Date(def);
@@ -8476,7 +8575,7 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-wmss
   if(!Object.keys(rate).length&&!comment.trim()){WM_SSL.res={ok:false,error:"Type a rating or a comment."}; acctDraw(); return}
   if(!confirm(`Write to the Song Selection List for ${x.a} - ${x.t}?${Object.keys(rate).length?"\n"+Object.entries(rate).map(([pi,v])=>`${PATHS[pi]}: ${v}`).join(", "):""}${comment.trim()?`\nComment: “${comment.trim()}”`:""}`))return;
   WM_SSL.busy=true; WM_SSL.res=null; acctDraw();
-  const res=await hostRunCall("ssl",undefined,{row:x.row,artist:x.a,title:x.t,rate,comment});
+  const res=await hostRunCall("ssl",undefined,{row:x.row,artist:x.a,title:x.t,rate,comment}); try{runLogSave("ssl",res)}catch(z){}
   WM_SSL.busy=false; WM_SSL.res=res&&!res.ok&&/Unknown request/.test(res.error||"")?{ok:false,error:"The sheet's script needs the updated drandTools.gs for this."}:res; acctDraw()});
 function wmTestSection(P){const L=wmTest(P), n=((WM_DATA&&WM_DATA.test)||[]).length; if(!n)return "";
   const SSL=`https://docs.google.com/spreadsheets/d/1HzgY90kLwyGqzJ-R64v8lmpeQMMhhxwGwUlenepIgms/edit?gid=783523676#gid=783523676`, tune=(x,pi)=>{try{return tuneOf(`${x.a} - ${x.t}`,pi)}catch(e){return ""}};
@@ -8721,10 +8820,14 @@ function voteLogSection(){
   return `<div class="adm acctsec" id="admvotelog"><h3>Difficulty ratings log</h3>${L==null?`<p class="dim">The log isn't set up yet (run vote_log.sql in Supabase).</p>`:rows?`<ul class="ratelog">${rows}</ul>`:`<p class="dim">No ratings since the log started.</p>`}</div>`;
 }
 // ---------- Admin: fetch & update log (every Fetch scores / Update website run from the Host tab, with the sheet script's steps; host_runs.sql) ----------
-const RUN_NAME={fetch:"fetched the latest scores",add:"added fetched scores (no fetch)",update:"updated the website",rescan:"ran a full website update",correct:"corrected a score"};
+const RUN_NAME={fetch:"fetched the latest scores",add:"added fetched scores (no fetch)",update:"updated the website",rescan:"ran a full website update",correct:"corrected a score",manual:"added a score by hand",players:"added new players to PlayersList",setclass:"changed a player's class",ssl:"rated or commented in the Song Selection List"};
 function runSummary(what,r){if(!r||!r.ok)return String(r&&r.error||"It didn't run.").slice(0,480);
   if(what==="fetch"||what==="add")return `Week ${r.week}: ${(r.added||[]).length} new, ${(r.updated||[]).length} updated, ${(r.skipped||[]).length} skipped${r.notMarked?`, ${r.notMarked} still to mark`:""}${(r.unmatched||[]).length?`, ${r.unmatched.length} not on the sheet (no table with that song and path)`:""}`;
   if(what==="correct")return `Week ${r.week} ${r.path} ${r.level}, ${r.player}: ${(r.from||[]).join(" / ")} → ${(r.to||[]).join(" / ")}`;
+  if(what==="manual")return `Week ${r.week}: ${(r.added||[]).length} new, ${(r.updated||[]).length} updated, ${(r.skipped||[]).length} skipped`;
+  if(what==="players")return `${(r.added||[]).length?`added ${(r.added||[]).join(", ")}`:"nobody new"}${(r.already||[]).length?` (already there: ${r.already.join(", ")})`:""}`;
+  if(what==="setclass")return `${r.player}${r.path!=null?` ${PATHS[r.path]}`:""}: ${r.from||"none"} → ${r.to||"?"}${r.already?" (already)":""}`;
+  if(what==="ssl")return `row ${r.row}: ${(r.rated||[]).length?`rated ${(r.rated||[]).join(", ")}`:"no ratings"}${r.comment?", comment added":""}`;
   return what==="rescan"?"full update started":"update started"}
 // (the sheet's script saves the entry itself when it finishes, so the page only adds one when it didn't: the request
 // never reached the script, or the script is an older version)
@@ -8888,10 +8991,16 @@ function seasAlert(n){const L=seasUnseen(n); if(!L.length)return "";
   return `<div class="ywalert ywseas"><button type="button" class="ywx" data-seasdismiss="${esc(n)}" title="Dismiss until it changes" aria-label="Dismiss">✕</button><h4>🏁 Your season ranking is in danger · ${L.length}</h4><p>If the week ended now, you'd drop in the season standings:</p><ul>${L.map(d=>
     `<li><span class="nwp" style="color:${PATH_C[d.pi]}">${PATHS[d.pi]} ${TIER_NAME[d.c]}</span> · <span class="dn">${ywMed(d.was)} → ${ywMed(d.now)}</span>${d.by.length?` <small>passed by ${d.by.map(nm).join(", ")}</small>`:""}</li>`).join("")}</ul></div>`}
 // ---------- Restringed: a claimed player's year in review (from the scoreboards and attendance) ----------
-// a year's Restringed opens on January 1 of the next year, once the year is over (so 2026's arrives on 1 January 2027)
-const WRAP_OPEN=()=>new Date().getFullYear();
-function wrapYears(n){const k=String(n).toLowerCase(), now=WRAP_OPEN(); return [...new Set((sbIx().ent[k]||[]).filter(x=>x.w<=DATA_WEEK).map(x=>yearOfWeek(x.w)))].filter(y=>y&&+y<now).sort().reverse()}
-function wrapData(n,y){const k=String(n).toLowerCase(), all=(sbIx().ent[k]||[]).filter(x=>x.w<=DATA_WEEK&&!x.c[7]&&yearOfWeek(x.w)===y&&x.e[1]!=null);
+// a year's Restringed opens on December 2 of that year, like the music year-in-reviews (so 2026's arrives on 2 December 2026).
+// It covers the year's weeks that ended by November 30, so it doesn't change once it's open; weeks ending in December aren't
+// in any year's Restringed.
+const WRAP_OPEN=()=>{const d=new Date(), y=d.getFullYear(); return d.getMonth()===11&&d.getDate()>=2?y:y-1};   // the newest year that's open
+const wrapWk=(w,y)=>{const r=WEEKS[w-1]; if(!r||r[1].slice(0,4)!==y)return false; const e=new Date(r[1]+"T00:00:00Z"); e.setUTCDate(e.getUTCDate()+7); return e.toISOString().slice(0,10)<=`${y}-11-30`&&w<=DATA_WEEK};
+// the week before it opens (November 25 to December 1): "arrives soon!" in the Restringed tab
+const wrapSoon=()=>{const d=new Date(), m=d.getMonth(), day=d.getDate(); return (m===10&&day>=25)||(m===11&&day<2)?String(d.getFullYear()):null};
+const wrapTabOn=n=>{try{return !!(n&&(wrapYears(n).length||wrapSoon()))}catch(e){return false}};
+function wrapYears(n){const k=String(n).toLowerCase(), now=WRAP_OPEN(); return [...new Set((sbIx().ent[k]||[]).filter(x=>x.w<=DATA_WEEK).map(x=>yearOfWeek(x.w)))].filter(y=>y&&+y<=now&&(sbIx().ent[k]||[]).some(x=>wrapWk(x.w,y))).sort().reverse()}
+function wrapData(n,y){const k=String(n).toLowerCase(), all=(sbIx().ent[k]||[]).filter(x=>wrapWk(x.w,y)&&!x.c[7]&&x.e[1]!=null);
   if(!all.length)return null; const D={y,n:all.length,weeks:new Set(all.map(x=>x.w)).size,paths:[0,0,0],wins:0,pods:0,perf:0,byWeek:{},bands:{}};
   all.forEach(x=>{const {w,c,e}=x; D.paths[c[0]]++; if(+e[1]>=100)D.perf++;
     const band=String(c[3]).split(" - ")[0].trim(); if(band)D.bands[band]=(D.bands[band]||0)+1;
@@ -8899,20 +9008,22 @@ function wrapData(n,y){const k=String(n).toLowerCase(), all=(sbIx().ent[k]||[]).
     if(pl===1){D.wins++; bw.wins++; const r2=ranked[1]; if(r2&&r2[1]!=null){const m=+(e[1]-r2[1]).toFixed(2), ms=(e[2]||0)-(r2[2]||0), cand={x,by:r2,m,ms};
       if(!D.close||m<D.close.m||(m===D.close.m&&ms<D.close.ms))D.close=cand}}
     if(pl>=1&&pl<=3){D.pods++; bw.pods++}
-    // best performance: the hardest song rating, then the highest %
-    const d=+c[4]||0; if(!D.best||d>+D.best.c[4]||(d===+D.best.c[4]&&+e[1]>+D.best.e[1]))D.best=x;
+    // best performance: like the Performance graphs, the highest-rated song scored 95% or better (then the higher %)
+    const d=+c[4]; if(+e[1]>=95&&c[4]!=null&&c[4]!==""&&!isNaN(d)&&(!D.best||d>+D.best.c[4]||(d===+D.best.c[4]&&+e[1]>+D.best.e[1])))D.best=x;
     if(e[3]!=null&&(!D.score||+e[3]>+D.score.e[3]))D.score=x;
     if(e[2]!=null&&(!D.streak||+e[2]>+D.streak.e[2]))D.streak=x});
   D.bestWeek=Object.values(D.byWeek).sort((a,b)=>b.wins-a.wins||b.pods-a.pods||b.sum/b.n-a.sum/a.n)[0];
   D.band=Object.entries(D.bands).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))[0];
   D.path=[0,1,2].sort((a,b)=>D.paths[b]-D.paths[a])[0];
   // longest run of weeks in a row within the year
-  const p=byName[n]||PLAYERS.find(q=>q[0].toLowerCase()===k); if(p){const b=presOf(p); let run=0; WEEKS.forEach(w=>{if(w[0]<PRES_START||w[0]>DATA_WEEK||w[1].slice(0,4)!==y)return; if(b[w[0]-PRES_START]==="1"){run++; D.run=Math.max(D.run||0,run)}else run=0})}
+  const p=byName[n]||PLAYERS.find(q=>q[0].toLowerCase()===k); if(p){const b=presOf(p); let run=0; WEEKS.forEach(w=>{if(w[0]<PRES_START||!wrapWk(w[0],y))return; if(b[w[0]-PRES_START]==="1"){run++; D.run=Math.max(D.run||0,run)}else run=0})}
   // Elo over the year on each path
-  try{eloBuild(); const ek=eloKey(n), ws=WEEKS.filter(w=>w[1].slice(0,4)===y).map(w=>w[0]), a=ws[0], b=Math.min(ws[ws.length-1],ELO_DONE);
+  try{eloBuild(); const ek=eloKey(n), ws=WEEKS.filter(w=>wrapWk(w[0],y)).map(w=>w[0]), a=ws[0], b=Math.min(ws[ws.length-1],ELO_DONE);
     D.elo=[0,1,2].map(pi=>{const x1=eloAt(pi,ek,b), x0=eloAt(pi,ek,a-1); return x1&&x1[0]>=a?{pi,v:x1[1],d:x0?x1[1]-x0[1]:null}:null}).filter(Boolean)}catch(e){D.elo=[]}
-  // most frequent rival
-  try{const ws=[...new Set(all.map(x=>x.w))]; let best=null; [0,1,2].forEach(pi=>{const rc=rivalCounts(twCanon(n),ws,pi); if(rc[0]&&(!best||rc[0][1].length>best.c))best={n:rc[0][0],c:rc[0][1].length,pi}}); D.rival=best}catch(e){}
+  // biggest rival: the player who was your closest match (on Lead, Rhythm or Bass) in the most different weeks, medal or
+  // not and whoever won; a week counts once even if they were your match on two paths; then the more recent one
+  try{const ws=[...new Set(all.map(x=>x.w))], m={}; [0,1,2].forEach(pi=>rivalCounts(twCanon(n),ws,pi).forEach(([r,W])=>{const S=m[r]=m[r]||new Set(); W.forEach(w=>S.add(w))}));
+    const top=Object.entries(m).sort((a,b)=>b[1].size-a[1].size||Math.max(...b[1])-Math.max(...a[1]))[0]; D.rival=top?{n:top[0],c:top[1].size}:null}catch(e){}
   return D}
 // Restringed tiles always fill a full rectangle: 4 columns on wider screens, 2 on phones. Each layout packs the tiles row by
 // row (a wide tile takes 2 columns); a row that can't be filled exactly has its last tile stretched to the edge.
@@ -8926,15 +9037,16 @@ function wrapPack(tiles){const W=tiles.map(h=>/wr-wide/.test(h)?2:1);
     return {ord,span}};
   const a=pack(4), b=pack(2);
   return tiles.map((h,i)=>h.replace('<div class="wr-t ',`<div style="--o4:${a.ord[i]};--s4:${a.span[i]};--o2:${b.ord[i]};--s2:${b.span[i]}" class="wr-t `)).join("")}
-function wrapSection(n){const ys=wrapYears(n); if(!ys.length)return `<div class="acctsec"><p class="dim">Your ${WRAP_OPEN()} Restringed arrives on 1 January ${WRAP_OPEN()+1}, once the year is over.</p></div>`;
-  const y=ys.includes(ACCT.wrY)?ACCT.wrY:ys[0], D=wrapData(n,y); if(!D)return "";
+function wrapSection(n,only){const ys=only?[only]:wrapYears(n), soon=!only&&wrapSoon(), sh=soon?`<p class="wr-soon">🎁 <span>Your ${soon} Restringed arrives soon!</span></p>`:"";
+  if(!ys.length)return sh?`<div class="acctsec">${sh}</div>`:"";
+  const y=only||(ys.includes(ACCT.wrY)?ACCT.wrY:ys[0]), D=wrapData(n,y); if(!D)return "";
   const nm=x=>`<span class="nm" data-player="${esc(x)}">${esc(x)}</span>`, lv=c=>esc(c[2]), go=(x,t)=>`<span class="ywgo" data-sbw="${x.w}" data-sbp="${x.c[0]}" data-sbs="${x.c[1]}" data-sbn="${esc(n)}" title="Open this challenge on the Scoreboard (Week ${x.w})">${t}</span>`;
   const song=x=>`${go(x,esc(x.c[3]))}<small>${PATHS[x.c[0]]} · ${lv(x.c)} · rated ${x.c[4]} · Week ${x.w}</small>`;
   const live=y===yearOfWeek(DATA_WEEK)&&WEEKS.some(w=>w[1].slice(0,4)===y&&w[0]>DATA_WEEK);
   const T=(cls,lab,big,sub)=>`<div class="wr-t ${cls}"><div class="wr-l">${lab}</div><div class="wr-v">${big}</div>${sub?`<div class="wr-s">${sub}</div>`:""}</div>`;
   const tiles=[
     T("wr-a","Weeks played",D.weeks,`${D.n} challenge${D.n===1?"":"s"}${D.run>1?` · longest streak ${D.run} weeks in a row`:""}`),
-    T("wr-b","Wins",D.wins,`${D.pods} podium${D.pods===1?"":"s"} · ${D.perf} perfect 100%${D.perf===1?"":"s"}`),
+    T("wr-b","Wins",D.wins,`${D.pods} podium${D.pods===1?"":"s"} · ${D.perf} perfect 100${D.perf===1?"":"s"}`),
     D.best?T("wr-c wr-wide","Best performance",`${D.best.e[1]}%`,song(D.best)):"",
     D.bestWeek?T("wr-d","Best week",`Week ${D.bestWeek.w}`,D.bestWeek.wins?`${D.bestWeek.wins} win${D.bestWeek.wins===1?"":"s"}${D.bestWeek.pods>D.bestWeek.wins?` · ${D.bestWeek.pods} podiums`:""}`:`${(D.bestWeek.sum/D.bestWeek.n).toFixed(1)}% average`):"",
     D.score?T("wr-e","Highest score",(+D.score.e[3]).toLocaleString(),song(D.score)):"",
@@ -8942,14 +9054,17 @@ function wrapSection(n){const ys=wrapYears(n); if(!ys.length)return `<div class=
     D.close?T("wr-g wr-wide","Closest victory",D.close.m>0?`by ${D.close.m}%`:D.close.ms>0?`on streak (+${D.close.ms})`:D.close.x.e[3]!=null&&D.close.by[3]!=null&&+D.close.x.e[3]!==+D.close.by[3]?`on score`:`a dead heat`,`${song(D.close.x)}<small>${D.close.x.e[1]}% vs ${nm(pvName(D.close.by))} ${D.close.by[1]}%</small>`):"",
     D.band?T("wr-h","Most played band",esc(D.band[0]),`${D.band[1]} challenge${D.band[1]===1?"":"s"}`):"",
     T("wr-i","Favorite path",PATHS[D.path],`${D.paths[D.path]} of ${D.n} challenges`),
-    D.rival?T("wr-j","Biggest rival",nm(D.rival.n),`your ${PATHS[D.rival.pi]} rival ${D.rival.c} week${D.rival.c===1?"":"s"}`):"",
+    D.rival?T("wr-j","Biggest rival",nm(D.rival.n),`your rival for ${D.rival.c} week${D.rival.c===1?"":"s"}`):"",
   ].filter(Boolean), tilesHtml=wrapPack(tiles);
   // the card is one rectangle: the championship logo and name, the player and year, the tiles and the site address;
-  // "Save image" draws the same card onto a canvas (see wrapImage) to share or download
-  return `<div class="acctsec wrap"><div class="wr-tools">${ys.length>1?`<select class="hlsel" data-wry aria-label="Year">${ys.map(x=>`<option${x===y?" selected":""}>${x}</option>`).join("")}</select>`:""}<button type="button" class="btn" data-wrsave>📷 Save image</button></div>
+  // 📋 copies and 💾 saves (or shares, on phones) the same card drawn onto a canvas (see wrapImage)
+  const tools=`<div class="wr-tools wr-under">${typeof ClipboardItem!=="undefined"&&navigator.clipboard&&navigator.clipboard.write?`<button type="button" class="btn ghost wr-ic" data-wrcopy title="Copy the image" aria-label="Copy the image">📋</button>`:""}<button type="button" class="btn ghost wr-ic" data-wrsave title="Save the image" aria-label="Save the image">💾</button></div>`;   // under the card
+  return `${sh?`<div class="acctsec">${sh}</div>`:""}<div class="acctsec wrap">${ys.length>1?`<div class="wr-tools"><select class="hlsel" data-wry aria-label="Year">${ys.map(x=>`<option${x===y?" selected":""}>${x}</option>`).join("")}</select></div>`:""}
     <div class="rscard" data-wrn="${esc(n)}" data-wry="${y}"><div class="rs-top"><img class="rs-logo" src="${WR_LOGO}" alt=""><div class="rs-brand"><div class="rs-eye">CustomsForge · Weekly CDLC challenge</div><div class="rs-site">Rocksmith Championship</div><div class="rs-str">${["#e5484d","#f5c84a","#3f8cff","#ff9a2e","#3fcf7a","#a46bff"].map(c=>`<i style="background:${c}"></i>`).join("")}</div></div>
       <div class="rs-who"><div class="wr-title">${y} Restringed</div><div class="rs-name">${esc(n)}</div></div></div>
-      <div class="wr-grid">${tilesHtml}</div><div class="rs-foot">drandgb.github.io/Rocksmith-Championship</div></div></div>`}
+      <div class="wr-grid">${tilesHtml}</div><div class="rs-foot"><span>drandgb.github.io/Rocksmith-Championship</span><a href="${WR_FORUM}" target="_blank" rel="noopener">customsforge.com/forum/<wbr>38-rocksmith-championship</a></div></div>${tools}</div>`}
+// the championship's forum section, on the card's right (and on the saved image)
+const WR_FORUM="https://customsforge.com/forum/38-rocksmith-championship/";
 // ---------- Restringed as an image: drawn on a canvas from the card on the page (same tiles, order and widths) ----------
 // the championship logo (the site icon, 128 px), inline so the saved image never depends on loading a file
 var WR_LOGO="data:image/png;base64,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";
@@ -8991,13 +9106,31 @@ async function wrapImage(card){const css=getComputedStyle(document.documentEleme
       ty+=8+it.big; x.fillStyle="#fff"; x.font=`800 ${it.big}px ${fD}`; x.fillText(it.t.big,it.X+pad,ty); ty+=14;
       it.L.forEach(l=>{x.font=l.f; x.fillStyle=l.f===fs?"rgba(255,255,255,.95)":"rgba(255,255,255,.75)"; l.ls.forEach(s=>{ty+=l.f===fs?25:21; x.fillText(s,it.X+pad,ty-6)})})}); Y+=r.h+G});
   x.fillStyle="#8b93a7"; x.font=`600 17px ${fB}`; x.fillText("drandgb.github.io/Rocksmith-Championship",P,H-P/2-14);
+  x.textAlign="right"; x.fillText("customsforge.com/forum/38-rocksmith-championship",W-P,H-P/2-14); x.textAlign="left";
   return cv}
-document.addEventListener("click",async e=>{const b=e.target.closest("[data-wrsave]"); if(!b)return; const card=b.closest(".wrap").querySelector(".rscard"); if(!card)return; const lab=b.textContent; b.textContent="Making the image…"; b.disabled=true;
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-wrsave]"); if(!b)return; const card=b.closest(".wrap").querySelector(".rscard"); if(!card)return; const lab=b.textContent; b.textContent="⏳"; b.disabled=true;
   try{const cv=await wrapImage(card), blob=await new Promise(r=>cv.toBlob(r,"image/png")), name=`restringed-${card.dataset.wry}-${card.dataset.wrn}.png`.replace(/[^\w.-]+/g,"_"), file=new File([blob],name,{type:"image/png"});
     if(navigator.canShare&&navigator.share&&/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:`${card.dataset.wry} Restringed`})}catch(err){}}
     else{const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove()},2000)}
-    b.textContent="Saved ✓"}catch(err){console.error(err); b.textContent="Couldn't make the image"}
+    b.textContent="✅"}catch(err){console.error(err); b.textContent="⚠️"}
   setTimeout(()=>{b.textContent=lab; b.disabled=false},2000)});
+// 📋: the same image onto the clipboard (the image is passed as a promise so Safari keeps the tap's permission)
+document.addEventListener("click",e=>{const b=e.target.closest("[data-wrcopy]"); if(!b)return; const card=b.closest(".wrap").querySelector(".rscard"); if(!card)return; b.textContent="⏳"; b.disabled=true;
+  const png=wrapImage(card).then(cv=>new Promise(r=>cv.toBlob(r,"image/png")));
+  let w; try{w=navigator.clipboard.write([new ClipboardItem({"image/png":png})])}catch(err){w=Promise.reject(err)}
+  w.then(()=>{b.textContent="✅"},err=>{console.error(err); b.textContent="⚠️"}).finally(()=>setTimeout(()=>{b.textContent="📋"; b.disabled=false},2000))});
+// This Week, December 2 to 31: your new Restringed at the top, open during the week it came out (the week with December 2 in it),
+// then folded (tap to open) for the rest of December; each phase remembers whether you opened or folded it
+function twWrapTop(){const el=$("twwrap"); if(!el)return; const d=new Date(), y=String(d.getFullYear()), n=ACCT.claim&&ACCT.claim.status==="approved"&&ACCT.claim.player;
+  const on=acctOn()&&n&&d.getMonth()===11&&d.getDate()>=2&&wrapYears(n).includes(y); el.hidden=!on; if(!on){$("twwrapb").innerHTML=""; return}
+  const d2=`${y}-12-02`, wk=WEEKS.find(w=>{const e=new Date(w[1]+"T00:00:00Z"); e.setUTCDate(e.getUTCDate()+7); return w[1]<=d2&&d2<e.toISOString().slice(0,10)}), first=wk&&cur[0]<=wk[0];
+  const key=`rs-twwrap-${y}-${first?1:2}`; let open=first; try{const v=localStorage.getItem(key); if(v!=null)open=v==="1"}catch(e){}
+  el.dataset.key=key; el.querySelector("summary").innerHTML=`🎁 Your ${y} Restringed is here <span class="dim">· your year in review</span>`;
+  if(open&&!$("twwrapb").innerHTML)$("twwrapb").innerHTML=(()=>{try{return wrapSection(n,y)}catch(e){console.error(e); return ""}})();
+  if(el.open!==open){el.dataset.prog="1"; el.open=open}}
+document.addEventListener("toggle",e=>{const el=e.target; if(el.id!=="twwrap")return; if(el.dataset.prog){delete el.dataset.prog; return}
+  try{localStorage.setItem(el.dataset.key,el.open?"1":"0")}catch(err){}
+  if(el.open&&!$("twwrapb").innerHTML){const n=ACCT.claim&&ACCT.claim.player; $("twwrapb").innerHTML=(()=>{try{return wrapSection(n,String(new Date().getFullYear()))}catch(err){return ""}})()}},true);
 document.addEventListener("change",e=>{const s=e.target.closest("[data-wry]"); if(!s)return; ACCT.wrY=s.value; const el=document.querySelector(".acctdlg .wrap"); if(el)el.outerHTML=wrapSection(ACCT.claim.player)});
 // Your week: a reminder to rate the arrangements you've posted a score on this week (it goes once each one is rated)
 function rateTodo(n){if(!ACCT.songs||!acctCanRate())return null; const w=TW_MAX, key=n.toLowerCase(), me=ACCT.claim.player, seen=new Set(), out=[];
@@ -9038,7 +9171,7 @@ function classAt(n,p,w,e,lvl){const i=LVI.indexOf(cardLv(lvl));
   const k=n.toLowerCase(), ups=(WR.ups||[]).filter(u=>u[1]===p&&String(u[0]).toLowerCase()===k).sort((a,b)=>a[4]-b[4]);
   const before=ups.filter(u=>u[4]<=w).pop(); if(before)return before[3]; if(ups.length)return ups[0][2];
   const cur=((byName[n]||[])[8]||[])[p]; return cur?String(cur).toUpperCase():""}
-const rkBox=(p,c,t)=>c?`<span class="dlbx pvrk"${t?` data-tip="${esc(t)}"`:""}>${"LRB"[p]}<b style="color:${TIER_C[c]||"var(--fg)"}">${c}</b></span>`:"";
+const rkBox=(p,c,t)=>c?`<span class="dlbx pvrk"${t?` data-tip="${esc(t)}"`:""}><i class="pl" style="color:${PATH_C[p]}">${"LRB"[p]}</i><b style="color:${TIER_C[c]||"var(--fg)"}">${c}</b></span>`:"";
 function ywPastRows(n){const w=TW_MAX, k=n.toLowerCase(), rows=[];
   (SB.weeks[w]||[]).slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]).forEach(c=>{const past=pastPlays(w,c[0],c[1],c[3]);
     const mine=past.map(x=>{const i=x.c[6].findIndex(e=>pvName(e).toLowerCase()===k); return i<0?null:{w:x.w,p:x.c[0],lv:x.c[2],pct:x.c[6][i][1],pl:i+1,cl:classAt(n,x.c[0],x.w,x.c[6][i],x.c[2])}}).filter(Boolean);
@@ -9207,23 +9340,29 @@ function chordFixLoad(){if(chordFixLoad.done||!ACCT.sb)return; chordFixLoad.done
 function chordShape(c){const x=CHORD_FIX[c]; if(x&&x.frets){const f=String(x.frets).split(",").map(v=>v==="x"?-1:+v); if(f.length===6&&f.every(v=>v>=-1&&v<=24))return {f,n:[...String(x.fingers||"------").padEnd(6,"-")].slice(0,6),start:Math.max(1,+x.start||1)}}
   const s=CHORD_SHAPES[c]; if(!s)return null; const f=(s[0].includes(",")?s[0].split(","):[...s[0]]).map(v=>v==="x"?-1:+v), fr=f.filter(v=>v>0), hi=Math.max(0,...fr);
   return {f,n:[...s[1]],start:hi>4?Math.min(...fr):1}}
-// the chart: strings run up and down, like a songbook chord box
-function chordBoxSvg(c,S){S=S||chordShape(c); if(!S)return ""; const gx=12,gy=22,x0=22,y0=26,F=4; let h="";
+// each note's interval from the chord's root (named by the chord: "G triad 1st" → G), as in the scale pictures: R, b3, 3, 5, b7…
+// (2 is 9 in an add9 chord, 8 semitones is #5 in an augmented chord and b6 otherwise, 6 is b5)
+function chordIntervals(c,S){const m=/^([A-G])([#b♯♭]?)/.exec(c||""); if(!m)return null; const root=({C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]]+(/[#♯]/.test(m[2])?1:/[b♭]/.test(m[2])?-1:0)+12)%12, aug=/aug|\+/.test(c), add9=/add9|9$/.test(c);
+  const L={0:"R",1:"b2",2:add9?"9":"2",3:"b3",4:"3",5:"4",6:"b5",7:"5",8:aug?"#5":"b6",9:"6",10:"b7",11:"7"}, OPEN=[4,9,2,7,11,4];
+  return S.f.map((v,i)=>v<0?"":L[(OPEN[i]+v-root+24)%12])}
+// the chart: strings run up and down, like a songbook chord box; each dot shows its interval (R = the root), with the fingers under the chart
+function chordBoxSvg(c,S){S=S||chordShape(c); if(!S)return ""; const gx=12,gy=22,x0=22,y0=26,F=4, I=chordIntervals(c,S)||[]; let h="";
   h+=S.start===1?`<rect x="${x0-2}" y="${y0-4}" width="${gx*5+4}" height="5" rx="1.5" fill="#e7eaf2"/>`:`<text x="${x0-6}" y="${y0+gy/2+3}" text-anchor="end" font-size="9" font-weight="700" fill="#8c94a8">${S.start}fr</text>`;
   for(let j=0;j<=F;j++)h+=`<rect x="${x0}" y="${y0+j*gy-.6}" width="${gx*5}" height="1.2" fill="#3a4256"/>`;
   for(let i=0;i<6;i++){const x=x0+i*gx,v=S.f[i]; h+=`<rect x="${x-(1.5-i*.18)/2}" y="${y0}" width="${1.5-i*.18}" height="${gy*F}" fill="#c9cfdb"/>`;
-    if(v===0)h+=`<circle cx="${x}" cy="${y0-12}" r="4" fill="none" stroke="${CH_COL[i]}" stroke-width="1.6"/>`;
+    if(v===0)h+=`<circle cx="${x}" cy="${y0-12}" r="5" fill="none" stroke="${CH_COL[i]}" stroke-width="1.6"/>${I[i]?`<text x="${x}" y="${y0-9.6}" text-anchor="middle" font-size="${I[i].length>1?5.4:6.6}" font-weight="800" fill="${CH_COL[i]}">${I[i]}</text>`:""}`;
     if(v<0)h+=`<path d="M${x-3.5} ${y0-15.5}l7 7m0-7l-7 7" stroke="#ef4a55" stroke-width="1.7" stroke-linecap="round"/>`;
-    if(v>0){const y=y0+(v-S.start+.5)*gy; h+=`<circle cx="${x}" cy="${y}" r="5.6" fill="${CH_COL[i]}"/>${S.n[i]!=="-"?`<text x="${x}" y="${y+3.2}" text-anchor="middle" font-size="8.5" font-weight="800" fill="#0d0f14">${S.n[i]}</text>`:""}`}}
-  return `<svg class="lgbox" viewBox="0 0 100 ${y0+gy*F+6}" role="img" aria-label="${esc(c)} chord chart">${h}</svg>`}
+    if(v>0){const y=y0+(v-S.start+.5)*gy; h+=`<circle cx="${x}" cy="${y}" r="5.8" fill="${CH_COL[i]}"/>${I[i]?`<text x="${x}" y="${y+(I[i].length>1?2.6:3.1)}" text-anchor="middle" font-size="${I[i].length>1?6.6:8.5}" font-weight="800" fill="#0d0f14">${I[i]}</text>`:""}`;
+      if(S.n[i]&&S.n[i]!=="-")h+=`<text x="${x}" y="${y0+gy*F+12}" text-anchor="middle" font-size="8" font-weight="700" fill="#8c94a8">${S.n[i]}</text>`}}
+  return `<svg class="lgbox" viewBox="0 0 100 ${y0+gy*F+16}" role="img" aria-label="${esc(c)} chord chart: each dot shows its interval from the root, with the fingers below">${h}</svg>`}
 // the Rocksmith view: the chart turned 90° right, low E (red) on top, high e (purple) at the bottom, fret numbers in yellow
-function chordRsSvg(c,S,inv){S=S||chordShape(c); if(!S)return ""; const fw=30,rh=11,pl=22,y0=6,F=4,ex=pl+F*fw; let h=`<rect x="${pl}" y="${y0}" width="${F*fw}" height="${rh*6}" fill="rgba(0,0,0,.35)"/>`;
+function chordRsSvg(c,S,inv){S=S||chordShape(c); if(!S)return ""; const fw=30,rh=11,pl=22,y0=6,F=4,ex=pl+F*fw, I=chordIntervals(c,S)||[]; let h=`<rect x="${pl}" y="${y0}" width="${F*fw}" height="${rh*6}" fill="rgba(0,0,0,.35)"/>`;
   for(let j=0;j<=F;j++){const nut=j===0&&S.start===1; h+=`<rect x="${pl+j*fw-(nut?2:.7)}" y="${y0-2}" width="${nut?4:1.4}" height="${rh*6+4}" fill="${nut?"#e7eaf2":"#7d8aa0"}"/>`}
   for(let j=0;j<F;j++)h+=`<text x="${pl+(j+.5)*fw}" y="${y0+rh*6+12}" text-anchor="middle" font-size="9" font-weight="700" fill="#f5c84a">${S.start+j}</text>`;
   // each string that's played (inverted: high e, purple, on top); a string that isn't played isn't drawn, and open strings glow
   for(let i=0;i<6;i++){const y=y0+((inv?5-i:i)+.5)*rh,v=S.f[i],col=CH_COL[i]; if(v<0)continue;
-    if(v===0)h+=`<rect x="${pl}" y="${y-.8}" width="${F*fw}" height="1.6" fill="${col}"/><rect x="${pl+3}" y="${y-3}" width="${F*fw-6}" height="6" rx="3" fill="${col}" opacity=".4"/>`;   // only open strings get a line, so a fretted string isn't mistaken for one
-    if(v>0){const cx=pl+(v-S.start+.5)*fw; h+=`<rect x="${cx-10}" y="${y-5}" width="20" height="10" rx="2.5" fill="${col}" stroke="rgba(255,255,255,.85)" stroke-width="1"/>${S.n[i]!=="-"?`<text x="${cx}" y="${y+3}" text-anchor="middle" font-size="8" font-weight="800" fill="#0d0f14">${S.n[i]}</text>`:""}`}}
+    if(v===0)h+=`<rect x="${pl}" y="${y-.8}" width="${F*fw}" height="1.6" fill="${col}"/><rect x="${pl+3}" y="${y-3}" width="${F*fw-6}" height="6" rx="3" fill="${col}" opacity=".4"/>${I[i]?`<text x="${pl-5}" y="${y+2.6}" text-anchor="end" font-size="7.5" font-weight="800" fill="${col}">${I[i]}</text>`:""}`;   // an open string's interval, left of the nut   // only open strings get a line, so a fretted string isn't mistaken for one
+    if(v>0){const cx=pl+(v-S.start+.5)*fw; h+=`<rect x="${cx-10}" y="${y-5}" width="20" height="10" rx="2.5" fill="${col}" stroke="rgba(255,255,255,.85)" stroke-width="1"/>${I[i]?`<text x="${S.n[i]!=="-"?cx-3:cx}" y="${y+2.9}" text-anchor="middle" font-size="${I[i].length>1?6.6:8}" font-weight="800" fill="#0d0f14">${I[i]}</text>`:""}${S.n[i]!=="-"?`<text x="${cx+6.5}" y="${y+2.4}" text-anchor="middle" font-size="5.6" font-weight="700" fill="#0d0f14" opacity=".6">${S.n[i]}</text>`:""}`}}   // the interval, with the finger small after it
   return `<svg class="lgrs" viewBox="0 0 ${ex+6} ${y0+rh*6+16}" role="img" aria-label="${esc(c)} chord, Rocksmith view${inv?", inverted":""}">${h}</svg>`}
 // technique pictures for Learning goals, in the same three views as the chords: tab, the Rocksmith 2014 view and it inverted.
 // Each is drawn on the G string (orange): o.s = string (0 low E … 5 high e), o.fr = first fret shown, o.n = the notes (fret, mark)
@@ -9569,11 +9708,19 @@ var LG_INST=(()=>{try{return localStorage.getItem("rsc-lginst")}catch(e){return 
 function lgInst(n){if(LG_INST==="guitar"||LG_INST==="bass")return LG_INST;
   try{const E=sbIx().ent[String(n).toLowerCase()]||[]; let b=0,g=0; E.forEach(x=>x.c[0]===2?b++:g++); return b>g?"bass":"guitar"}catch(e){return "guitar"}}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-lginst]"); if(!b)return; LG_INST=b.dataset.lginst; try{localStorage.setItem("rsc-lginst",LG_INST)}catch(e){} acctDraw()});
+// how to read the chord pictures in each view (the top of the Chords section; the one shown now is marked)
+const lgViewsHelp=()=>{const V=[["chart","Chord diagram","Like a songbook: the strings run up and down, low E on the left and high e on the right. The thick bar at the top is the nut; “5fr” means the chart starts at the 5th fret. ✕ means don't play that string, and a ring above it means play it open. The numbers under the chart are the fingers: 1 index, 2 middle, 3 ring, 4 pinky."],
+    ["rs","RS2014","The chord the way Rocksmith 2014 shows it: frets run left to right (numbered in yellow underneath), with the low E string (red) at the top and the high e (purple) at the bottom, in the game's string colors. A string that's played open glows all the way across; a string that isn't drawn isn't played. The small number after each note's interval is the finger."],
+    ["rsinv","RS2014 inverted","The same, flipped: high e (purple) at the top and low E (red) at the bottom, like the game with inverted strings turned on."]];
+  return `<details class="sbabout lgviews"${LG_HELP?" open":""}><summary>How to read the diagrams?</summary><p>In every view, each note shows its interval from the chord's root: R is the root, 3 the third (b3 a minor third), 5 the fifth (b5 flat, #5 sharp), 4 the fourth, 6 the sixth, 7 the major seventh (b7 the minor seventh) and 9 the ninth. Change the view with the buttons above.</p>
+    <ul>${V.map(([k,t,d])=>`<li${LG_VIEW===k?` class="on"`:""}><b>${t}${LG_VIEW===k?" (showing)":""}:</b> ${d}</li>`).join("")}</ul></details>`};
+var LG_HELP=false;   // stays open across redraws
+document.addEventListener("toggle",e=>{if(e.target.classList&&e.target.classList.contains("lgviews"))LG_HELP=e.target.open},true);
 function learnSection(){if(!ACCT.claim||ACCT.claim.status!=="approved")return ""; learnLoad(); chordFixLoad(); bassTabLoad(); const L=ACCT.learn&&ACCT.user&&ACCT.learn.uid===ACCT.user.id?ACCT.learn:null;
   const box=(k,lab,cls)=>`<label class="lgck${cls||""}"><input type="checkbox" data-learn="${esc(k)}"${L&&L.s.has(k)?" checked":""}${L&&!L.err?"":" disabled"}><span>${esc(lab)}</span></label>`;
   const inst=lgInst(ACCT.claim.player), bass=inst==="bass"; LG_BASS=bass;
   const body=(bass?LEARN_BASS:LEARN).map(S=>{const keys=S.g.flatMap(g=>g.i?g.i.map(c=>`${S.id}/${g.id}/${c}`):[`${S.id}/${g.id}`]), n=L?keys.filter(k=>L.s.has(k)).length:0;
-    return `<div class="lgset" id="lgset-${S.id}"><h4>${esc(S.t)}<small>${n} of ${keys.length}${n===keys.length?" · done 🤘":""}</small></h4>${S.id==="cowboy"?`<p class="lgtip">Remember to mute the strings that you're not playing! There are many different ways to play the same chords, these are just one.</p>`:""}<ul>${S.g.map(g=>{
+    return `<div class="lgset" id="lgset-${S.id}"><h4>${esc(S.t)}<small>${n} of ${keys.length}${n===keys.length?" · done 🤘":""}</small></h4>${S.id==="cowboy"?`<p class="lgtip">Remember to mute the strings that you're not playing! There are many different ways to play the same chords, these are just one.</p>${lgViewsHelp()}`:""}<ul>${S.g.map(g=>{
       if(!g.i)return `<li>${box(`${S.id}/${g.id}`,g.t)}</li>`;
       const all=L&&g.i.every(c=>L.s.has(`${S.id}/${g.id}/${c}`));
       return `<li><div class="lgg${all?" done":""}">${all?"✓ ":""}${esc(g.t)}:</div>${g.d?`<p class="lgdesc">${esc(g.d)}</p>`:""}${(()=>{const np=g.i.filter(c=>!CHORD_SHAPES[c]&&!TECH[c]&&!FRET_STR[c]&&!SCALES[c]); return np.length?`<div class="lgchips">${np.map(c=>box(`${S.id}/${g.id}/${c}`,c," chip")).join("")}</div>`:""})()}${chordPics(g.i,c=>!!(L&&L.s.has(`${S.id}/${g.id}/${c}`)),c=>L&&!L.err?`${S.id}/${g.id}/${c}`:null)}</li>`}).join("")}</ul></div>`}).join("");
@@ -9595,14 +9742,14 @@ function acctProfile(n){
 }
 // header button and dialog
 let BTN_RETRY=0;   // a redraw once the time for keeping old badges is up
-function acctBtn(){const b=$("acctbtn"); b.hidden=!ACCT.on; try{renderSbEmpty()}catch(e){} try{twGoals()}catch(e){console.error(e)}
+function acctBtn(){const b=$("acctbtn"); b.hidden=!ACCT.on; try{twWrapTop()}catch(e){} try{renderSbEmpty()}catch(e){} try{twGoals()}catch(e){console.error(e)}
   // while the login is still loading, leave the button as it is (the copy from the last visit), so its badges don't flash off and on
   if(!ACCT.ready||ACCT.loading)return;
   // a badge whose data hasn't loaded yet keeps the one already on the button until it has
   const was={}; b.querySelectorAll(".nbadge[data-bk]").forEach(x=>was[x.dataset.bk]=x.outerHTML);
   // (a badge that can't be due without that data isn't kept: 📣 the Friday post on any day but Friday, 📢 the recruitment post from Monday
   // to Friday; nor is one kept 20 s after the page opened)
-  const could={fri:()=>new Date().getDay()===5, rp:()=>[6,0].includes(new Date().getDay())};
+  const could={fri:()=>new Date().getDay()===5, rp:()=>[6,0].includes(new Date().getDay()), cd:()=>new Date().getDay()===6};
   const held=(k,f)=>{try{if(could[k]&&!could[k]())return ""; const wait=performance.now()<20000&&(k==="lk"?!WL_LOADED:k==="rp"?ACCT.rposts===undefined||!!ACCT.rpLoading||!WL_LOADED||!WCLOSE_ON:k==="hl"||k==="hm"||k==="fri"?HM_IMP.st===undefined||HM_IMP.st===null:k==="iss"||k==="ty"?TY_DIS===undefined||TY_DIS===null:k==="cd"?!WCLOSE_ON:false); if(wait){try{f()}catch(e){} if(k==="ty")return "";   /* 🔍 isn't kept from the last visit: it only shows once this visit's checks are in, so it can't flash */
     if(!BTN_RETRY)BTN_RETRY=setTimeout(()=>{BTN_RETRY=0; try{acctBtn()}catch(e){}},Math.max(1000,20500-performance.now())); return was[k]||""} return f()}catch(e){return was[k]||""}};   /* while waiting, f() still runs once so the data it needs starts loading (the button is redrawn when it arrives); otherwise a badge kept from the last visit stayed until the profile was opened */
   b.title=ACCT.claim&&ACCT.claim.status==="approved"?"Opens your profile: your own stats page, last week's medals, your song ratings and your forum signature banner"
@@ -9827,6 +9974,31 @@ document.addEventListener("change",e=>{if(e.target.matches&&e.target.matches("[d
 // Add a score by hand: one player's mastery %, streak and score on one scoreboard of the picked week (the sheet's script adds it like
 // a fetched score: formatted for the player's class, a 100% in red, the table sorted, a lower or equal score skipped; then the website updates)
 let ADD_ST={busy:false,res:null,at:0,f:{path:0,col:null,player:"",pct:"",streak:"",score:""}};
+// Host tab: Change a player's class. Pick a player (this week's new ones first, then by the last week they played, like the
+// other player lists), set Lead, Rhythm and Bass, and Change writes only the paths that changed to PlayersList (after an
+// "Are you sure?"), formats the newest Week sheet and starts the website update (the sheet's script, drandSetClass_).
+var CHC={n:"",v:[null,null,null],busy:false,res:null}, CHC_SET={};   // CHC_SET: classes changed here, until the website catches up
+const CHC_OPT=["B","I","A","M","F"], CHC_NAME={...TIER_NAME,F:"FreeBird"};
+function chClsSection(){if(!hostRunOk())return ""; const cur=CHC.n?(hmPlCls(CHC.n)||""):"", now=pi=>CHC_SET[CHC.n.toLowerCase()+"|"+pi]||(/[BIAMF]/.test(cur[pi]||"")?cur[pi]:""), val=pi=>CHC.v[pi]!=null?CHC.v[pi]:now(pi);
+  const fresh=Object.keys(PL_NEW).filter(n=>!PLAYERS.some(p=>p[0].toLowerCase()===n.toLowerCase())).sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:"base"}));
+  const rest=PLAYERS.slice().sort((a,b)=>b[2]-a[2]||a[0].localeCompare(b[0],undefined,{sensitivity:"base"}));
+  const changed=CHC.n?[0,1,2].filter(pi=>val(pi)!==now(pi)):[];
+  return `<div class="acctsec fetchsec chcls"><h3>Change a player's class</h3><p class="dim">Changes their classes in PlayersList, then formats the player names in Week ${TW_MAX} and updates the website.</p>
+    <div class="row"><select data-chcn aria-label="Player"${CHC.busy?" disabled":""}><option value="">Pick a player</option>${fresh.length?`<optgroup label="New this week">${fresh.map(n=>`<option value="${esc(n)}"${n===CHC.n?" selected":""}>${esc(n)}</option>`).join("")}</optgroup>`:""}<optgroup label="Most recently active first">${rest.map(p=>`<option value="${esc(p[0])}"${p[0]===CHC.n?" selected":""}>${esc(p[0])} · last played wk ${p[2]}</option>`).join("")}</optgroup></select></div>
+    ${CHC.n?`<div class="row chclsp">${[0,1,2].map(pi=>`<label style="--pc:${PATH_C[pi]}"><b>${PATHS[pi]}</b><select data-chcp="${pi}"${CHC.busy?" disabled":""}>${now(pi)?"":`<option value=""${val(pi)===""?" selected":""}>none</option>`}${CHC_OPT.map(L=>`<option value="${L}"${val(pi)===L?" selected":""}>${CHC_NAME[L]}</option>`).join("")}</select></label>`).join("")}</div>
+    ${cur?"":`<p class="dim">${esc(CHC.n)} isn't in PlayersList yet: add them first (Messages for players, or in the sheet).</p>`}
+    <div class="row"><button type="button" class="btn" data-chcgo${!cur||!changed.length||CHC.busy?" disabled":""}>${CHC.busy?"Changing…":"Change"}</button>${changed.length?`<span class="dim">${esc(changed.map(pi=>`${PATHS[pi]}: ${now(pi)?CHC_NAME[now(pi)]:"none"} → ${CHC_NAME[val(pi)]}`).join(" · "))}</span>`:""}</div>`:""}
+    ${CHC.res?`<p class="${CHC.res.ok?"fetchok":"fetcherr"}">${esc(CHC.res.msg)}</p>`:""}</div>`}
+const chcDraw=()=>{const el=document.querySelector(".acctdlg .chcls"); if(el)el.outerHTML=chClsSection()};
+document.addEventListener("change",e=>{const a=e.target.closest("[data-chcn]"); if(a){CHC={n:a.value,v:[null,null,null],busy:false,res:null}; chcDraw(); return}
+  const b=e.target.closest("[data-chcp]"); if(b){CHC.v[+b.dataset.chcp]=b.value; CHC.res=null; chcDraw()}});
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-chcgo]"); if(!b||b.disabled||CHC.busy||!hostRunOk()||!CHC.n)return; const cur=hmPlCls(CHC.n)||"", now=pi=>CHC_SET[CHC.n.toLowerCase()+"|"+pi]||(/[BIAMF]/.test(cur[pi]||"")?cur[pi]:"");
+  const ch=[0,1,2].filter(pi=>CHC.v[pi]!=null&&CHC.v[pi]!==now(pi)&&CHC.v[pi]); if(!ch.length)return;
+  if(!confirm(`Are you sure you want to change ${CHC.n}'s class${ch.length>1?"es":""} in PlayersList?\n\n${ch.map(pi=>`${PATHS[pi]}: ${now(pi)?CHC_NAME[now(pi)]:"none"} → ${CHC_NAME[CHC.v[pi]]}`).join("\n")}\n\nThen the player names in Week ${TW_MAX} are formatted and the website updates.`))return;
+  CHC.busy=true; CHC.res=null; chcDraw(); const ok=[], bad=[];
+  for(const pi of ch){const r=await hostRunCall("setclass",undefined,{week:TW_MAX,player:CHC.n,path:pi,cls:CHC.v[pi],from:now(pi),blank:!now(pi)}); try{runLogSave("setclass",r)}catch(z){}
+    if(r&&r.ok){ok.push(`${CHC_NAME[CHC.v[pi]]} ${PATHS[pi]}`); CHC_SET[CHC.n.toLowerCase()+"|"+pi]=CHC.v[pi]} else {bad.push(r&&/Unknown request/.test(r.error||"")?"The sheet's script needs the updated drandTools.gs for this.":(r&&r.error)||`${PATHS[pi]} wasn't changed.`); break}}
+  CHC.busy=false; CHC.v=[null,null,null]; CHC.res=bad.length?{ok:false,msg:(ok.length?`Changed ${andList(ok)}. `:"")+bad.join(" ")}:{ok:true,msg:`${CHC.n} is now ${andList(ok)} in PlayersList. The website updates in a few minutes.`}; chcDraw()});
 function addScoreSection(){if(!hostRunOk())return ""; const S=ADD_ST, F=S.f, w=fetchWeek(), cards=(SB.weeks[w]||[]).filter(c=>c[0]===F.path&&c[3]&&!/^n\/a$/i.test(c[3]));
   const col=cards.some(c=>(c[0]*9+c[1])*5===F.col)?F.col:cards.length?(cards[0][0]*9+cards[0][1])*5:null, r=S.res, dec=/[.,]\d/.test(F.pct);
   const out=!r?"":r.ok?`<p class="fetchok">✓ Week ${esc(String(r.week))} at ${esc(hostRunAt(S.at))}: ${(r.added||[]).length?"added":(r.updated||[]).length?"updated":"not changed (the sheet already has a higher or equal score for them)"}${r.site?" · website update started (live in about 3 minutes)":""}</p>`:`<p class="fetcherr">${esc(r.error||"It wasn't added.")}</p>`;
@@ -9913,13 +10085,14 @@ function acctDraw(msg,err){
   const tb=(k,label)=>`<button type="button" role="tab" data-accttab="${k}" aria-selected="${ACCT.tab===k}">${label}</button>`;
   const appr=ACCT.claim&&ACCT.claim.status==="approved";
   if((ACCT.tab==="week"||ACCT.tab==="learn"||ACCT.tab==="wrapped")&&!appr)ACCT.tab="me";
+  if(ACCT.tab==="wrapped"&&!wrapTabOn(ACCT.claim&&ACCT.claim.player))ACCT.tab="me";
   // the passes stay (alert and badges) until you dismiss the alert with its ✕
   if(ACCT.tab==="week"){const n=ACCT.claim.player; ACCT.ywShown=ywUnseen(n)}
   const ywN=appr?ywUnseen(ACCT.claim.player).length:0, sdN=appr?seasUnseen(ACCT.claim.player).length:0;
-  const tabs=`<div class="accttabs" role="tablist">${tb("me","Your profile")}${appr?tb("week",`Your week${ywN?`<span class="nbadge nbyel" title="Passed ${ywN} time${ywN===1?"":"s"} · the ✕ on the alert dismisses it">⬇️</span>`:""}${sdN?`<span class="nbadge nbyel" title="Your season ranking is in danger on ${sdN} path${sdN===1?"":"s"} · the ✕ on the alert dismisses it">🏁</span>`:""}`):""}${appr?tb("learn","Learning goals"):""}${hostTab()?tb("host",hostTabLabel()):""}${wmTab()?tb("wm","Week Maker"):""}${ACCT.admin?tb("admin",`Admin${rpBadge()}${(()=>{const t=tyNewN(); return t?`<span class="nbadge nbemo" title="${t} likely typo${t===1?"":"s"} in this week's scoreboard">🔍</span>`:""})()}${pendN?`<span class="nbadge nbemo" title="${pendN} claim${pendN===1?"":"s"} waiting for approval">👤</span>`:""}`):""}${appr?tb("wrapped","Restringed"):""}${ACCT.claim&&ACCT.claim.status==="approved"?tb("banner","Forum banner"):""}${tb("manage","Manage account")}</div>`;
+  const tabs=`<div class="accttabs" role="tablist">${tb("me","Your profile")}${appr?tb("week",`Your week${ywN?`<span class="nbadge nbyel" title="Passed ${ywN} time${ywN===1?"":"s"} · the ✕ on the alert dismisses it">⬇️</span>`:""}${sdN?`<span class="nbadge nbyel" title="Your season ranking is in danger on ${sdN} path${sdN===1?"":"s"} · the ✕ on the alert dismisses it">🏁</span>`:""}`):""}${appr?tb("learn","Learning goals"):""}${hostTab()?tb("host",hostTabLabel()):""}${wmTab()?tb("wm","Week Maker"):""}${ACCT.admin?tb("admin",`Admin${rpBadge()}${(()=>{const t=tyNewN(); return t?`<span class="nbadge nbemo" title="${t} likely typo${t===1?"":"s"} in this week's scoreboard">🔍</span>`:""})()}${pendN?`<span class="nbadge nbemo" title="${pendN} claim${pendN===1?"":"s"} waiting for approval">👤</span>`:""}`):""}${appr&&wrapTabOn(ACCT.claim.player)?tb("wrapped","Restringed"):""}${ACCT.claim&&ACCT.claim.status==="approved"?tb("banner","Forum banner"):""}${tb("manage","Manage account")}</div>`;
   let h=tabs;
   if(ACCT.tab==="admin"){}
-  else if(ACCT.tab==="host")h+=`${(()=>{try{return hostIssueList().map(H=>typoSection(H)).join("")}catch(e){console.error(e); return ""}})()}${(()=>{const rb=reactBtn(), run=(()=>{try{return fetchSection()+addScoreSection()+chkSection()+siteUpSection()}catch(e){console.error(e); return ""}})(), hs=hostSection(!!ACCT.admin);
+  else if(ACCT.tab==="host")h+=`${(()=>{try{return hostIssueList().map(H=>typoSection(H)).join("")}catch(e){console.error(e); return ""}})()}${(()=>{const rb=reactBtn(), run=(()=>{try{return fetchSection()+addScoreSection()+chClsSection()+chkSection()+siteUpSection()}catch(e){console.error(e); return ""}})(), hs=hostSection(!!ACCT.admin);
       if(!rb||!run)return hs.replace('class="acctsec hostsec"','class="acctsec hostsec hosttop"');
       return `<div class="acctsec hosttop fetchsec"><h3>React app</h3><p class="dim">Opens Week ${fetchWeek()} in the Score Assistant, where the week's scores are checked and approved.</p>${fetchWkRow("reactw")}<div class="row"><a class="btn" href="${reactUrl(fetchWeek())}" target="_blank" rel="noopener">Open React App ↗</a></div></div>${run}${hs.replace(rb,"")}`})()}${isCurHost()||ACCT.admin?(()=>{try{return friSection().replace('class="adm acctsec','class="acctsec')}catch(e){console.error(e); return ""}})():""}${hostTools()}`;
   else if(ACCT.tab==="banner")h+=bnTab(ACCT.claim.player);
