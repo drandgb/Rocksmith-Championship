@@ -1487,7 +1487,6 @@ footer .updated{display:block;margin-top:4px}
 .rktiers .tier i{font-style:normal;font-size:.62rem;color:var(--muted);margin-top:1px}
 /* Scoreboard: pick a path, click it again to cycle its level */
 .sbtiers .tier{min-width:78px;padding:5px 8px;position:relative}
-.sbtiers .sbcyc{position:absolute;top:3px;right:5px;font-size:.7rem;line-height:1;color:var(--tc,var(--fg));opacity:.9}
 .sbhint{margin:10px auto 6px;max-width:640px;text-align:center;font-size:.8rem;color:var(--muted);line-height:1.45}
 @media (max-width:640px){.sbtiers{width:100%;justify-content:center}#sbfind{flex:1 1 100%}
   .sbtiers,#seaspath,#rkpath{gap:5px}.sbtiers .tier,#seaspath .tier,#rkpath .tier{flex:1 1 0;min-width:0;padding:5px 2px}.sbtiers .tier small,#seaspath .tier small,#rkpath .tier small{font-size:.56rem;letter-spacing:.04em;text-align:center;line-height:1.2}.sbtiers .tier i,#seaspath .tier i,#rkpath .tier i{font-size:.56rem;white-space:nowrap}#seaspath,#rkpath{width:100%}}
@@ -2371,7 +2370,7 @@ button.chcell:hover::after{content:"";width:60%;aspect-ratio:1;border-radius:50%
               <li>Changed your mind? Click it again to pick another number, or choose <b>Remove my rating</b>.</li></ol>
             <p>You give one rating per song on each path (Lead, Rhythm, Bass), and it counts every week the song is played. The challenges you posted a score on also show up under <b>Rate your arrangements</b> in <b>Your week</b> in your profile. A host's rating counts as their own vote until they rate the song themselves.</p>
           </details>
-      <p class="sbhint">Tap <b style="color:var(--s-orange)">Lead</b>, <b style="color:var(--s-green)">Rhythm</b> or <b style="color:var(--s-blue)">Bass</b> to show that path, then tap the same box again <span style="white-space:nowrap">(↻)</span> to change the class: All → Beginner → Intermediate → Advanced → Masterclass → God of… → All. <b>Your cards</b> shows the cards in your own class on each path; <b>All cards</b> shows every card.</p>
+      <p class="sbhint">Tap <b style="color:var(--s-orange)">Lead</b>, <b style="color:var(--s-green)">Rhythm</b> or <b style="color:var(--s-blue)">Bass</b> to show that path, then tap the same box again to change the class: All → Beginner → Intermediate → Advanced → Masterclass → God of… → All. <b>Your cards</b> shows the cards in your own class on each path; <b>All cards</b> shows every card.</p>
       <div class="sbtools">
         <div class="tiers rktiers sbtiers" id="sbseg" aria-label="Path and level"></div>
         <button type="button" class="sbme" id="sbme" hidden aria-pressed="false" title="Highlight your own scores on every card">Highlight</button>
@@ -5633,7 +5632,7 @@ function sbRender(){
   const sbNext=sbWeek>cur[0];
   $("sbmeta").innerHTML=`<div>${(wk?`${fmt(wk[1])}${wk[2]&&wk[2]!==LOST?` · hosted by <b>${esc(wk[2])}</b>`:""}`:"")}${sbLive&&typeof closeFor==="function"&&closeFor(sbWeek)?` · ${cdChip(sbWeek)}`:""}</div><div class="sbstat">${(sbNext?'<span class="pill nextwk" style="width:auto" data-tip="Next week: scores can be posted already. It becomes the current week, and this week&#39;s winners are decided, at 9 pm CET (Central European time) on its start Saturday">UPCOMING</span> ':sbLive?'<span class="pill new" style="width:auto">IN PROGRESS</span> ':'<span class="pill done" style="width:auto">CONCLUDED</span> ')}</div>`;
   $("sbseg").innerHTML=["Lead","Rhythm","Bass"].map((k,i)=>{const t=sbLv[i], on=i===sbPath, nx=SB_CYC[(SB_CYC.indexOf(t)+1)%SB_CYC.length];
-    return `<button type="button" class="tier" data-path="${i}" aria-pressed="${on}" style="--pc:${PATH_C[i]};--tc:${t?(TIER_C[t]||"var(--s-red)"):"var(--fg)"}" title="${on?`${k}: showing ${t?LV_NAME[t]:"all levels"} · click for ${nx?LV_NAME[nx]:"all levels"}`:`Show ${k}`}">${on?`<span class="sbcyc" aria-hidden="true">↻</span>`:""}<small>${k}</small><b>${t||"All"}</b><i>${t?LV_NAME[t]:"all levels"}</i></button>`}).join("");
+    return `<button type="button" class="tier" data-path="${i}" aria-pressed="${on}" style="--pc:${PATH_C[i]};--tc:${t?(TIER_C[t]||"var(--s-red)"):"var(--fg)"}" title="${on?`${k}: showing ${t?LV_NAME[t]:"all levels"} · click for ${nx?LV_NAME[nx]:"all levels"}`:`Show ${k}`}"><small>${k}</small><b>${t||"All"}</b><i>${t?LV_NAME[t]:"all levels"}</i></button>`}).join("");
   // "Your cards": every card where the highlighted player (or you, when logged in) is ranked in their own class, Lead, Rhythm and Bass together
   const mineWho=(sbFind||myPlayer()||"").toLowerCase();
   // Your cards was open last time but the login hasn't loaded yet: show Lead for now and go back to Your cards once it has
