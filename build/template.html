@@ -8475,11 +8475,11 @@ const wmLocked=P=>{const L=new Set((P&&P.locked)||[]); return P&&P.slots?P.slots
 // ✕ on a pick: that song is left out from now on, and only the spots it filled are filled again (the rest of the proposal stays)
 function wmReject(i){const P=WM.prop, s=P&&P.slots[i]; if(!s)return; const k=tuneKey(`${s.a} - ${s.t}`); P.rej=[...new Set([...(P.rej||[]),k])]; P.locked=(P.locked||[]).filter(x=>x!==k);
   const mine=P.slots.filter(x=>tuneKey(`${x.a} - ${x.t}`)===k), rest=P.slots.filter(x=>tuneKey(`${x.a} - ${x.t}`)!==k), used=new Set(rest.map(x=>tuneKey(`${x.a} - ${x.t}`)));
-  const F=wmFill(wmPool(Math.random,P.rej,P.rejSpot),used,s.kind,mine.flatMap(x=>x.paths.map(pi=>({pi,cls:x.cls}))));
-  P.slots=rest.concat(F.out); P.none=(P.none||[]).concat(F.none); wmRankUp(wmRepair(P))}
-// ✕ → one spot: the song comes out of just that path + class (it stays everywhere else) and another song fills it
-// ↩ Put back: undo ✕ on one arrangement. The song gets that path back in its own class, and the song that took the spot
-// loses that path (and goes, if that was its only one)
+  // its spots are left empty (Needs testing suggests songs for them, and "Fill empty spots" refills them with rated songs)
+  P.slots=rest}
+// ✕ → one spot: the song comes out of just that path + class (it stays everywhere else) and the spot is left empty
+// ↩ Put back: undo ✕ on one arrangement. The song gets that path back in its own class; a song that has since filled the
+// spot (Fill empty spots) loses that path, and goes if that was its only one
 const wmBackable=s=>{const P=WM.prop, k=tuneKey(`${s.a} - ${s.t}`); return [0,1,2].filter(pi=>s.r[pi]!=null&&!s.paths.includes(pi)&&wmCls(s.r[pi])===s.cls&&(P.rejSpot||[]).includes(`${k}|${pi}|${s.cls}`))};
 function wmPutBack(i,pi){const P=WM.prop, s=P&&P.slots[i]; if(!s)return; const k=tuneKey(`${s.a} - ${s.t}`);
   P.rejSpot=(P.rejSpot||[]).filter(x=>x!==`${k}|${pi}|${s.cls}`);
@@ -8487,9 +8487,7 @@ function wmPutBack(i,pi){const P=WM.prop, s=P&&P.slots[i]; if(!s)return; const k
   P.slots=P.slots.filter(x=>x===s||x.paths.length); s.paths=[...s.paths,pi].sort(); P.none=(P.none||[]).filter(n=>!(n.pi===pi&&n.cls===s.cls&&n.kind===s.kind))}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-wmback]"); if(!b||!WM||WM.busy)return; const [i,pi]=b.dataset.wmback.split("|").map(Number); wmPutBack(i,pi); WM_RJ=null; wmSave(); acctDraw()});
 function wmRejectSpot(i,pi){const P=WM.prop, s=P&&P.slots[i]; if(!s||!s.paths.includes(pi))return; const k=tuneKey(`${s.a} - ${s.t}`);
-  P.rejSpot=[...new Set([...(P.rejSpot||[]),`${k}|${pi}|${s.cls}`])]; s.paths=s.paths.filter(x=>x!==pi); if(!s.paths.length)P.slots.splice(i,1);
-  const used=new Set(P.slots.map(x=>tuneKey(`${x.a} - ${x.t}`))), F=wmFill(wmPool(Math.random,P.rej,P.rejSpot),used,s.kind,[{pi,cls:s.cls}]);
-  P.slots=P.slots.concat(F.out); P.none=(P.none||[]).concat(F.none); wmRankUp(wmRepair(P))}
+  P.rejSpot=[...new Set([...(P.rejSpot||[]),`${k}|${pi}|${s.cls}`])]; s.paths=s.paths.filter(x=>x!==pi); if(s.rx)s.rx=s.rx.filter(x=>x!==pi); if(!s.paths.length)P.slots.splice(i,1)}
 function wmLoad(){if(WM||!ACCT.sb||!ACCT.user)return; WM={busy:1};
   ACCT.sb.from("week_maker").select("*").eq("user_id",ACCT.user.id).maybeSingle().then(({data,error})=>{
     WM={err:error?error.message:null,favs:(data&&data.favs)||[],opts:(data&&data.opts)||{bonus:false,god:false},prop:(data&&data.proposal)||null}; if(ACCT.tab==="wm")acctDraw()})}
