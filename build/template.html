@@ -706,6 +706,9 @@ a.dl svg,.offpill svg{width:11px;height:11px}
 .ywalert{position:relative}.ywriv{border-color:color-mix(in srgb,var(--s-orange) 55%,transparent);background:color-mix(in srgb,var(--s-orange) 8%,transparent)}.ywriv h4{color:var(--s-orange)}.ywriv li.rlost{color:#ffb4b4}.ywriv li.rwon{color:#b8f0c8}.ywriv .nm{cursor:pointer;text-decoration:underline dotted}.ywalert .dn small{color:var(--muted)}.ywx{position:absolute;top:6px;right:8px;background:none;border:0;color:var(--muted);font-size:1rem;line-height:1;padding:4px 6px;border-radius:6px;cursor:pointer}.ywx:hover{color:var(--text,#e9edf5);background:color-mix(in srgb,var(--s-red) 18%,transparent)}.ywalert h4{padding-right:26px}
 .ywalert{position:relative}/* Restringed: a year in review */.wrap .wr-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px}.wr-eye{font:700 .68rem var(--f-display);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}.wr-title{font:800 1.45rem/1.15 var(--f-display);margin:3px 0 0;background:linear-gradient(90deg,#ff5fa2,#ffb03a,#45d17a,#3fa0ff,#b277ff);-webkit-background-clip:text;background-clip:text;color:transparent;text-transform:none;letter-spacing:.01em}.wr-note{font-size:.78rem;color:var(--muted);margin-top:3px}.wr-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .wr-tools{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin-bottom:10px}.wr-tools select{width:auto;margin:0}.wr-tools .btn{white-space:nowrap}
+.twwrapd{margin:0 0 14px;border:1px solid var(--line);border-radius:14px;padding:10px 14px;background:var(--panel)}.twwrapd>summary{cursor:pointer;font-weight:700;color:var(--accent);list-style-position:inside}.twwrapd>summary .dim{font-weight:400}.twwrapd[open]>summary{margin-bottom:10px}.twwrapd .acctsec{margin:0}
+.wr-tools .wr-ic{font-size:1.15rem;line-height:1;padding:6px 10px;min-width:42px;background:var(--panel2,#1d2230);border:1px solid var(--line);border-radius:10px;color:var(--fg);cursor:pointer}.wr-tools .wr-ic:hover{border-color:var(--accent)}.wr-tools .wr-ic:disabled{opacity:.7;cursor:default}
+.wr-soon{margin:0;text-align:center;font:800 1.05rem var(--f-display);letter-spacing:.02em}.wr-soon span{background:linear-gradient(90deg,#ff5fa2,#ffb03a,#45d17a,#3fa0ff,#b277ff);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
 .rscard{border-radius:18px;padding:18px;background:linear-gradient(160deg,#171b26,#0e1118);border:1px solid rgba(255,255,255,.08);box-shadow:0 8px 30px rgba(0,0,0,.35)}
 .rs-top{display:flex;align-items:center;gap:14px;margin-bottom:16px}.rs-logo{width:64px;height:64px;border-radius:14px;flex:none}
 .rs-brand{min-width:0}.rs-eye{font:600 .62rem var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}.rs-site{font:800 1.25rem/1.1 var(--f-display);color:var(--fg);margin:2px 0 6px}
@@ -2041,6 +2044,7 @@ button.chcell:hover::after{content:"";width:60%;aspect-ratio:1;border-radius:50%
   <div class="twwarn" id="twwarn" role="alert" hidden></div>
   <div class="twwarn" id="twsbempty" role="status" hidden></div>
   <div class="cdbanner" id="cdbanner" hidden></div>
+  <details class="twwrapd" id="twwrap" hidden><summary></summary><div id="twwrapb"></div></details>
   <section class="panel nwnote" id="twnote" hidden></section>
   <section class="panel goalsec" id="tw-goals" hidden></section>
   <section class="panel twhead">
@@ -7373,7 +7377,7 @@ function renderTwTheme(w){const el=$("tw-theme"); if(!el)return; const live=w>DA
   el.style.setProperty("--rc",got[0].T.col);   // the trim takes the (first) medal's color
   el.innerHTML=`<i class="trimspk t1"></i><i class="trimspk t2"></i><i class="trimspk t3"></i><i class="trimspk t4"></i><div class="panel-head"><h2>🎖️ Special medal${got.length>1?"s":""} up for grabs</h2></div><ul class="twthl">${got.map(({T,cs})=>{const songs=[...new Set(cs.map(c=>c[3]))];
     return `<li><span class="medal-m wm" style="--ec:${T.col}">${uniqIds(T.svg(),[T.id])}</span><div><b>${esc(T.name)}</b> · a special medal for scoring ${esc(T.what)}.<br>To get it: score ${T.best?(b=>b>T.over+.5?`${b}%`:`over ${T.over}%`)(themeBar(T.re,T.over,T.best,1e9)):T.over!=null?`over ${T.over}%`:"100%"} on ${songs.map(sg=>`<b>${esc(sg)}</b> (${cs.filter(c=>c[3]===sg).map(c=>`${PATHS[c[0]]} ${c[2]}`).join(", ")})`).join(" or ")}, in any class.${T.note?` ${esc(T.note)}.`:""}</div></li>`}).join("")}</ul>`}
-function renderThisWeek(){
+function renderThisWeek(){try{twWrapTop()}catch(e){}
   // the calendar stays on the month it's showing when that month already has the week's row; otherwise it goes to the week's month
   try{const d=twWkStart(twWeek), f=twCalM, l=f&&new Date(f.getFullYear(),f.getMonth()+1,0,12);
     if(!f||d>l||new Date(d.getTime()+6*864e5)<f)twCalM=new Date(d.getFullYear(),d.getMonth(),1,12); renderTwCal()}catch(e){}
@@ -8837,10 +8841,16 @@ function seasAlert(n){const L=seasUnseen(n); if(!L.length)return "";
   return `<div class="ywalert ywseas"><button type="button" class="ywx" data-seasdismiss="${esc(n)}" title="Dismiss until it changes" aria-label="Dismiss">✕</button><h4>🏁 Your season ranking is in danger · ${L.length}</h4><p>If the week ended now, you'd drop in the season standings:</p><ul>${L.map(d=>
     `<li><span class="nwp" style="color:${PATH_C[d.pi]}">${PATHS[d.pi]} ${TIER_NAME[d.c]}</span> · <span class="dn">${ywMed(d.was)} → ${ywMed(d.now)}</span>${d.by.length?` <small>passed by ${d.by.map(nm).join(", ")}</small>`:""}</li>`).join("")}</ul></div>`}
 // ---------- Restringed: a claimed player's year in review (from the scoreboards and attendance) ----------
-// a year's Restringed opens on January 1 of the next year, once the year is over (so 2026's arrives on 1 January 2027)
-const WRAP_OPEN=()=>new Date().getFullYear();
-function wrapYears(n){const k=String(n).toLowerCase(), now=WRAP_OPEN(); return [...new Set((sbIx().ent[k]||[]).filter(x=>x.w<=DATA_WEEK).map(x=>yearOfWeek(x.w)))].filter(y=>y&&+y<now).sort().reverse()}
-function wrapData(n,y){const k=String(n).toLowerCase(), all=(sbIx().ent[k]||[]).filter(x=>x.w<=DATA_WEEK&&!x.c[7]&&yearOfWeek(x.w)===y&&x.e[1]!=null);
+// a year's Restringed opens on December 2 of that year, like the music year-in-reviews (so 2026's arrives on 2 December 2026).
+// It covers the year's weeks that ended by November 30, so it doesn't change once it's open; weeks ending in December aren't
+// in any year's Restringed.
+const WRAP_OPEN=()=>{const d=new Date(), y=d.getFullYear(); return d.getMonth()===11&&d.getDate()>=2?y:y-1};   // the newest year that's open
+const wrapWk=(w,y)=>{const r=WEEKS[w-1]; if(!r||r[1].slice(0,4)!==y)return false; const e=new Date(r[1]+"T00:00:00Z"); e.setUTCDate(e.getUTCDate()+7); return e.toISOString().slice(0,10)<=`${y}-11-30`&&w<=DATA_WEEK};
+// the week before it opens (November 25 to December 1): "arrives soon!" in the Restringed tab
+const wrapSoon=()=>{const d=new Date(), m=d.getMonth(), day=d.getDate(); return (m===10&&day>=25)||(m===11&&day<2)?String(d.getFullYear()):null};
+const wrapTabOn=n=>{try{return !!(n&&(wrapYears(n).length||wrapSoon()))}catch(e){return false}};
+function wrapYears(n){const k=String(n).toLowerCase(), now=WRAP_OPEN(); return [...new Set((sbIx().ent[k]||[]).filter(x=>x.w<=DATA_WEEK).map(x=>yearOfWeek(x.w)))].filter(y=>y&&+y<=now&&(sbIx().ent[k]||[]).some(x=>wrapWk(x.w,y))).sort().reverse()}
+function wrapData(n,y){const k=String(n).toLowerCase(), all=(sbIx().ent[k]||[]).filter(x=>wrapWk(x.w,y)&&!x.c[7]&&x.e[1]!=null);
   if(!all.length)return null; const D={y,n:all.length,weeks:new Set(all.map(x=>x.w)).size,paths:[0,0,0],wins:0,pods:0,perf:0,byWeek:{},bands:{}};
   all.forEach(x=>{const {w,c,e}=x; D.paths[c[0]]++; if(+e[1]>=100)D.perf++;
     const band=String(c[3]).split(" - ")[0].trim(); if(band)D.bands[band]=(D.bands[band]||0)+1;
@@ -8856,9 +8866,9 @@ function wrapData(n,y){const k=String(n).toLowerCase(), all=(sbIx().ent[k]||[]).
   D.band=Object.entries(D.bands).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))[0];
   D.path=[0,1,2].sort((a,b)=>D.paths[b]-D.paths[a])[0];
   // longest run of weeks in a row within the year
-  const p=byName[n]||PLAYERS.find(q=>q[0].toLowerCase()===k); if(p){const b=presOf(p); let run=0; WEEKS.forEach(w=>{if(w[0]<PRES_START||w[0]>DATA_WEEK||w[1].slice(0,4)!==y)return; if(b[w[0]-PRES_START]==="1"){run++; D.run=Math.max(D.run||0,run)}else run=0})}
+  const p=byName[n]||PLAYERS.find(q=>q[0].toLowerCase()===k); if(p){const b=presOf(p); let run=0; WEEKS.forEach(w=>{if(w[0]<PRES_START||!wrapWk(w[0],y))return; if(b[w[0]-PRES_START]==="1"){run++; D.run=Math.max(D.run||0,run)}else run=0})}
   // Elo over the year on each path
-  try{eloBuild(); const ek=eloKey(n), ws=WEEKS.filter(w=>w[1].slice(0,4)===y).map(w=>w[0]), a=ws[0], b=Math.min(ws[ws.length-1],ELO_DONE);
+  try{eloBuild(); const ek=eloKey(n), ws=WEEKS.filter(w=>wrapWk(w[0],y)).map(w=>w[0]), a=ws[0], b=Math.min(ws[ws.length-1],ELO_DONE);
     D.elo=[0,1,2].map(pi=>{const x1=eloAt(pi,ek,b), x0=eloAt(pi,ek,a-1); return x1&&x1[0]>=a?{pi,v:x1[1],d:x0?x1[1]-x0[1]:null}:null}).filter(Boolean)}catch(e){D.elo=[]}
   // most frequent rival
   try{const ws=[...new Set(all.map(x=>x.w))]; let best=null; [0,1,2].forEach(pi=>{const rc=rivalCounts(twCanon(n),ws,pi); if(rc[0]&&(!best||rc[0][1].length>best.c))best={n:rc[0][0],c:rc[0][1].length,pi}}); D.rival=best}catch(e){}
@@ -8875,8 +8885,9 @@ function wrapPack(tiles){const W=tiles.map(h=>/wr-wide/.test(h)?2:1);
     return {ord,span}};
   const a=pack(4), b=pack(2);
   return tiles.map((h,i)=>h.replace('<div class="wr-t ',`<div style="--o4:${a.ord[i]};--s4:${a.span[i]};--o2:${b.ord[i]};--s2:${b.span[i]}" class="wr-t `)).join("")}
-function wrapSection(n){const ys=wrapYears(n); if(!ys.length)return `<div class="acctsec"><p class="dim">Your ${WRAP_OPEN()} Restringed arrives on 1 January ${WRAP_OPEN()+1}, once the year is over.</p></div>`;
-  const y=ys.includes(ACCT.wrY)?ACCT.wrY:ys[0], D=wrapData(n,y); if(!D)return "";
+function wrapSection(n,only){const ys=only?[only]:wrapYears(n), soon=!only&&wrapSoon(), sh=soon?`<p class="wr-soon">🎁 <span>Your ${soon} Restringed arrives soon!</span></p>`:"";
+  if(!ys.length)return sh?`<div class="acctsec">${sh}</div>`:"";
+  const y=only||(ys.includes(ACCT.wrY)?ACCT.wrY:ys[0]), D=wrapData(n,y); if(!D)return "";
   const nm=x=>`<span class="nm" data-player="${esc(x)}">${esc(x)}</span>`, lv=c=>esc(c[2]), go=(x,t)=>`<span class="ywgo" data-sbw="${x.w}" data-sbp="${x.c[0]}" data-sbs="${x.c[1]}" data-sbn="${esc(n)}" title="Open this challenge on the Scoreboard (Week ${x.w})">${t}</span>`;
   const song=x=>`${go(x,esc(x.c[3]))}<small>${PATHS[x.c[0]]} · ${lv(x.c)} · rated ${x.c[4]} · Week ${x.w}</small>`;
   const live=y===yearOfWeek(DATA_WEEK)&&WEEKS.some(w=>w[1].slice(0,4)===y&&w[0]>DATA_WEEK);
@@ -8894,8 +8905,8 @@ function wrapSection(n){const ys=wrapYears(n); if(!ys.length)return `<div class=
     D.rival?T("wr-j","Biggest rival",nm(D.rival.n),`your ${PATHS[D.rival.pi]} rival ${D.rival.c} week${D.rival.c===1?"":"s"}`):"",
   ].filter(Boolean), tilesHtml=wrapPack(tiles);
   // the card is one rectangle: the championship logo and name, the player and year, the tiles and the site address;
-  // "Save image" draws the same card onto a canvas (see wrapImage) to share or download
-  return `<div class="acctsec wrap"><div class="wr-tools">${ys.length>1?`<select class="hlsel" data-wry aria-label="Year">${ys.map(x=>`<option${x===y?" selected":""}>${x}</option>`).join("")}</select>`:""}<button type="button" class="btn" data-wrsave>📷 Save image</button></div>
+  // 📋 copies and 💾 saves (or shares, on phones) the same card drawn onto a canvas (see wrapImage)
+  return `${sh?`<div class="acctsec">${sh}</div>`:""}<div class="acctsec wrap"><div class="wr-tools">${ys.length>1?`<select class="hlsel" data-wry aria-label="Year">${ys.map(x=>`<option${x===y?" selected":""}>${x}</option>`).join("")}</select>`:""}${typeof ClipboardItem!=="undefined"&&navigator.clipboard&&navigator.clipboard.write?`<button type="button" class="btn ghost wr-ic" data-wrcopy title="Copy the image" aria-label="Copy the image">📋</button>`:""}<button type="button" class="btn ghost wr-ic" data-wrsave title="Save the image" aria-label="Save the image">💾</button></div>
     <div class="rscard" data-wrn="${esc(n)}" data-wry="${y}"><div class="rs-top"><img class="rs-logo" src="${WR_LOGO}" alt=""><div class="rs-brand"><div class="rs-eye">CustomsForge · Weekly CDLC challenge</div><div class="rs-site">Rocksmith Championship</div><div class="rs-str">${["#e5484d","#f5c84a","#3f8cff","#ff9a2e","#3fcf7a","#a46bff"].map(c=>`<i style="background:${c}"></i>`).join("")}</div></div>
       <div class="rs-who"><div class="wr-title">${y} Restringed</div><div class="rs-name">${esc(n)}</div></div></div>
       <div class="wr-grid">${tilesHtml}</div><div class="rs-foot">drandgb.github.io/Rocksmith-Championship</div></div></div>`}
@@ -8941,12 +8952,29 @@ async function wrapImage(card){const css=getComputedStyle(document.documentEleme
       it.L.forEach(l=>{x.font=l.f; x.fillStyle=l.f===fs?"rgba(255,255,255,.95)":"rgba(255,255,255,.75)"; l.ls.forEach(s=>{ty+=l.f===fs?25:21; x.fillText(s,it.X+pad,ty-6)})})}); Y+=r.h+G});
   x.fillStyle="#8b93a7"; x.font=`600 17px ${fB}`; x.fillText("drandgb.github.io/Rocksmith-Championship",P,H-P/2-14);
   return cv}
-document.addEventListener("click",async e=>{const b=e.target.closest("[data-wrsave]"); if(!b)return; const card=b.closest(".wrap").querySelector(".rscard"); if(!card)return; const lab=b.textContent; b.textContent="Making the image…"; b.disabled=true;
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-wrsave]"); if(!b)return; const card=b.closest(".wrap").querySelector(".rscard"); if(!card)return; const lab=b.textContent; b.textContent="⏳"; b.disabled=true;
   try{const cv=await wrapImage(card), blob=await new Promise(r=>cv.toBlob(r,"image/png")), name=`restringed-${card.dataset.wry}-${card.dataset.wrn}.png`.replace(/[^\w.-]+/g,"_"), file=new File([blob],name,{type:"image/png"});
     if(navigator.canShare&&navigator.share&&/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:`${card.dataset.wry} Restringed`})}catch(err){}}
     else{const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove()},2000)}
-    b.textContent="Saved ✓"}catch(err){console.error(err); b.textContent="Couldn't make the image"}
+    b.textContent="✅"}catch(err){console.error(err); b.textContent="⚠️"}
   setTimeout(()=>{b.textContent=lab; b.disabled=false},2000)});
+// 📋: the same image onto the clipboard (the image is passed as a promise so Safari keeps the tap's permission)
+document.addEventListener("click",e=>{const b=e.target.closest("[data-wrcopy]"); if(!b)return; const card=b.closest(".wrap").querySelector(".rscard"); if(!card)return; b.textContent="⏳"; b.disabled=true;
+  const png=wrapImage(card).then(cv=>new Promise(r=>cv.toBlob(r,"image/png")));
+  let w; try{w=navigator.clipboard.write([new ClipboardItem({"image/png":png})])}catch(err){w=Promise.reject(err)}
+  w.then(()=>{b.textContent="✅"},err=>{console.error(err); b.textContent="⚠️"}).finally(()=>setTimeout(()=>{b.textContent="📋"; b.disabled=false},2000))});
+// This Week, December 2 to 31: your new Restringed at the top, open during the week it came out (the week with December 2 in it),
+// then folded (tap to open) for the rest of December; each phase remembers whether you opened or folded it
+function twWrapTop(){const el=$("twwrap"); if(!el)return; const d=new Date(), y=String(d.getFullYear()), n=ACCT.claim&&ACCT.claim.status==="approved"&&ACCT.claim.player;
+  const on=acctOn()&&n&&d.getMonth()===11&&d.getDate()>=2&&wrapYears(n).includes(y); el.hidden=!on; if(!on){$("twwrapb").innerHTML=""; return}
+  const d2=`${y}-12-02`, wk=WEEKS.find(w=>{const e=new Date(w[1]+"T00:00:00Z"); e.setUTCDate(e.getUTCDate()+7); return w[1]<=d2&&d2<e.toISOString().slice(0,10)}), first=wk&&cur[0]<=wk[0];
+  const key=`rs-twwrap-${y}-${first?1:2}`; let open=first; try{const v=localStorage.getItem(key); if(v!=null)open=v==="1"}catch(e){}
+  el.dataset.key=key; el.querySelector("summary").innerHTML=`🎁 Your ${y} Restringed is here <span class="dim">· your year in review</span>`;
+  if(open&&!$("twwrapb").innerHTML)$("twwrapb").innerHTML=(()=>{try{return wrapSection(n,y)}catch(e){console.error(e); return ""}})();
+  if(el.open!==open){el.dataset.prog="1"; el.open=open}}
+document.addEventListener("toggle",e=>{const el=e.target; if(el.id!=="twwrap")return; if(el.dataset.prog){delete el.dataset.prog; return}
+  try{localStorage.setItem(el.dataset.key,el.open?"1":"0")}catch(err){}
+  if(el.open&&!$("twwrapb").innerHTML){const n=ACCT.claim&&ACCT.claim.player; $("twwrapb").innerHTML=(()=>{try{return wrapSection(n,String(new Date().getFullYear()))}catch(err){return ""}})()}},true);
 document.addEventListener("change",e=>{const s=e.target.closest("[data-wry]"); if(!s)return; ACCT.wrY=s.value; const el=document.querySelector(".acctdlg .wrap"); if(el)el.outerHTML=wrapSection(ACCT.claim.player)});
 // Your week: a reminder to rate the arrangements you've posted a score on this week (it goes once each one is rated)
 function rateTodo(n){if(!ACCT.songs||!acctCanRate())return null; const w=TW_MAX, key=n.toLowerCase(), me=ACCT.claim.player, seen=new Set(), out=[];
@@ -9558,7 +9586,7 @@ function acctProfile(n){
 }
 // header button and dialog
 let BTN_RETRY=0;   // a redraw once the time for keeping old badges is up
-function acctBtn(){const b=$("acctbtn"); b.hidden=!ACCT.on; try{renderSbEmpty()}catch(e){} try{twGoals()}catch(e){console.error(e)}
+function acctBtn(){const b=$("acctbtn"); b.hidden=!ACCT.on; try{twWrapTop()}catch(e){} try{renderSbEmpty()}catch(e){} try{twGoals()}catch(e){console.error(e)}
   // while the login is still loading, leave the button as it is (the copy from the last visit), so its badges don't flash off and on
   if(!ACCT.ready||ACCT.loading)return;
   // a badge whose data hasn't loaded yet keeps the one already on the button until it has
@@ -9876,10 +9904,11 @@ function acctDraw(msg,err){
   const tb=(k,label)=>`<button type="button" role="tab" data-accttab="${k}" aria-selected="${ACCT.tab===k}">${label}</button>`;
   const appr=ACCT.claim&&ACCT.claim.status==="approved";
   if((ACCT.tab==="week"||ACCT.tab==="learn"||ACCT.tab==="wrapped")&&!appr)ACCT.tab="me";
+  if(ACCT.tab==="wrapped"&&!wrapTabOn(ACCT.claim&&ACCT.claim.player))ACCT.tab="me";
   // the passes stay (alert and badges) until you dismiss the alert with its ✕
   if(ACCT.tab==="week"){const n=ACCT.claim.player; ACCT.ywShown=ywUnseen(n)}
   const ywN=appr?ywUnseen(ACCT.claim.player).length:0, sdN=appr?seasUnseen(ACCT.claim.player).length:0;
-  const tabs=`<div class="accttabs" role="tablist">${tb("me","Your profile")}${appr?tb("week",`Your week${ywN?`<span class="nbadge nbyel" title="Passed ${ywN} time${ywN===1?"":"s"} · the ✕ on the alert dismisses it">⬇️</span>`:""}${sdN?`<span class="nbadge nbyel" title="Your season ranking is in danger on ${sdN} path${sdN===1?"":"s"} · the ✕ on the alert dismisses it">🏁</span>`:""}`):""}${appr?tb("learn","Learning goals"):""}${hostTab()?tb("host",hostTabLabel()):""}${wmTab()?tb("wm","Week Maker"):""}${ACCT.admin?tb("admin",`Admin${rpBadge()}${(()=>{const t=tyNewN(); return t?`<span class="nbadge nbemo" title="${t} likely typo${t===1?"":"s"} in this week's scoreboard">🔍</span>`:""})()}${pendN?`<span class="nbadge nbemo" title="${pendN} claim${pendN===1?"":"s"} waiting for approval">👤</span>`:""}`):""}${appr?tb("wrapped","Restringed"):""}${ACCT.claim&&ACCT.claim.status==="approved"?tb("banner","Forum banner"):""}${tb("manage","Manage account")}</div>`;
+  const tabs=`<div class="accttabs" role="tablist">${tb("me","Your profile")}${appr?tb("week",`Your week${ywN?`<span class="nbadge nbyel" title="Passed ${ywN} time${ywN===1?"":"s"} · the ✕ on the alert dismisses it">⬇️</span>`:""}${sdN?`<span class="nbadge nbyel" title="Your season ranking is in danger on ${sdN} path${sdN===1?"":"s"} · the ✕ on the alert dismisses it">🏁</span>`:""}`):""}${appr?tb("learn","Learning goals"):""}${hostTab()?tb("host",hostTabLabel()):""}${wmTab()?tb("wm","Week Maker"):""}${ACCT.admin?tb("admin",`Admin${rpBadge()}${(()=>{const t=tyNewN(); return t?`<span class="nbadge nbemo" title="${t} likely typo${t===1?"":"s"} in this week's scoreboard">🔍</span>`:""})()}${pendN?`<span class="nbadge nbemo" title="${pendN} claim${pendN===1?"":"s"} waiting for approval">👤</span>`:""}`):""}${appr&&wrapTabOn(ACCT.claim.player)?tb("wrapped","Restringed"):""}${ACCT.claim&&ACCT.claim.status==="approved"?tb("banner","Forum banner"):""}${tb("manage","Manage account")}</div>`;
   let h=tabs;
   if(ACCT.tab==="admin"){}
   else if(ACCT.tab==="host")h+=`${(()=>{try{return hostIssueList().map(H=>typoSection(H)).join("")}catch(e){console.error(e); return ""}})()}${(()=>{const rb=reactBtn(), run=(()=>{try{return fetchSection()+addScoreSection()+chkSection()+siteUpSection()}catch(e){console.error(e); return ""}})(), hs=hostSection(!!ACCT.admin);
