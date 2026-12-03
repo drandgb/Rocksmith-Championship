@@ -121,10 +121,9 @@ WM_GID = os.environ.get("SSL_WM_GID", "783523676")
 wcache = "cache/weekmaker.json"
 # "?": the arrangement exists but hasn't been tested yet (no rating from either tester); a song with one is left out of Week Maker
 def _untested(*vals):
-    if (vals[0] or "").strip().upper() == "X": return False
     return _rating(*vals) is None and any("?" in (v or "") for v in vals)
+# a rating from either tester means the arrangement exists, even if the other tester marked it X (X only counts when nobody rated it)
 def _rating(*vals):
-    if (vals[0] or "").strip().upper() == "X": return None   # no such arrangement
     nums = []
     for v in vals:
         v = (v or "").strip().replace(",", ".")
