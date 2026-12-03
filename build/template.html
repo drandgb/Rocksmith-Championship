@@ -7877,6 +7877,18 @@ function hmWelcome(w){const byName=Object.fromEntries(PLAYERS.map(p=>[p[0].toLow
   return Object.keys(C).filter(n=>{const p=byName[n.toLowerCase()]; return live?(!p||p[1]===w):(p&&p[1]===w)}).sort((a,b)=>a.localeCompare(b)).map(n=>{const x=C[n], cls=Object.entries(x.p).sort((a,b)=>a[0]-b[0]).map(([pi,L])=>`${TIER_NAME[L]} ${PATHS[pi]}`);
     return {n,c:cls.length?[0,1,2].map(pi=>x.p[pi]||""):null,t:cls.length?`Welcome to the championship @${n}, you have been placed in **${andList(cls)}**. Let us know if you prefer to be placed in a different difficulty bracket.`
       :`Welcome to the championship @${n}! You're playing as a FreeBird for now. Let us know which difficulty bracket you'd like to be placed in.`}})}
+// Change starting class? A player in their first week, already in PlayersList (in the player list, or in PL_NEW while their
+// first week runs) and whose welcome was sent, who played a main challenge above their class on a path (* on the sheet,
+// playing up) and finished above every ranked player on it. One message per player and path, for the highest such class.
+function hmUpClass(w,isSent){const O="BIAM", byN=Object.fromEntries(PLAYERS.map(p=>[p[0].toLowerCase(),p])), plNew=Object.fromEntries(Object.entries(PL_NEW).map(([k,v])=>[k.toLowerCase(),[k,v]]));
+  const W=Object.fromEntries(hmWelcome(w).map(x=>[x.n.toLowerCase(),x])), best={};
+  (SB.weeks[w]||[]).forEach(c=>{if(c[7])return; const L=cardLv(c[2]); if(!O.includes(L||"-"))return; const R=c[6].filter(canWin); if(!R.length)return; const top=c[6].indexOf(R[0]);
+    c[6].forEach((e,i)=>{const raw=SB.names[e[0]]||""; if(i>top||!raw.includes("*")||!(e[4]>=1)||e[1]==null)return; const n=raw.replace(/[*~]+$/,"").trim(), k=n.toLowerCase(), p=byN[k];
+      if(p?p[1]!==w:!(w>DATA_WEEK&&plNew[k]))return;   // their first week
+      const cls=String((p?p[8]:plNew[k][1])||""), cur=cls[c[0]]; if(!O.includes(cur||"-")||O.indexOf(L)<=O.indexOf(cur))return;
+      const wl=W[k]; if(!wl||!isSent(wl.t))return;   // after their welcome was sent
+      const nm=p?p[0]:plNew[k][0], bk=k+"|"+c[0]; if(!best[bk]||O.indexOf(L)>O.indexOf(best[bk].L))best[bk]={n:nm,pi:c[0],L,cur,cls}})});
+  return Object.values(best).sort((a,b)=>a.n.localeCompare(b.n)||a.pi-b.pi).map(x=>({...x,t:`@${x.n}, you placed above everyone in **${TIER_NAME[x.L]} ${PATHS[x.pi]}** in your first week! Would you like to change your starting ${PATHS[x.pi]} class to **${TIER_NAME[x.L]}**?`}))}
 // players back in week w after missing at least the week before, counted the same way as This Week's "Back from a break"
 // (main challenges only: a week with only a God or bonus challenge doesn't count as played)
 function hmBack(w){const names=[...new Set(twEntries(w).map(x=>x.n))].filter(n=>twPlayed(n,w));
@@ -7992,7 +8004,7 @@ let HM_N={k:"",n:0};
 // (the section is in the Host tab: this week's host and admins)
 function hmUnsentN(){try{if(!((isCurHost()||ACCT.admin)&&hostTab()))return 0; const w=hmWeeks()[0]; if(!w)return 0; hmImpLoad(); const P=hmImpPosted()[w]||{}, k=w+"|"+Object.keys(P).length+"|"+(HM_IMP.t||0);
   if(HM_N.k===k)return HM_N.n; const sent=t=>!!P[hmSentKey(t)];
-  const J=[...hmJoin(hmWelcome(w),sent),...hmJoin(hmBack(w),sent),];   // (milestones are in Weekly highlights now)
+  const J=[...hmJoin(hmWelcome(w),sent),...hmUpClass(w,sent),...hmJoin(hmBack(w),sent),];   // (milestones are in Weekly highlights now)
   const n=J.filter(x=>!(x.parts||[x.t]).every(sent)).length;
   HM_N={k,n}; return n}catch(e){return 0}}
 const hmBadge=()=>{if(hmImpWait())return ""; const n=hmUnsentN(); return n?`<span class="nbadge nbemo" data-bk="hm" title="${n} message${n===1?"":"s"} for players not sent yet this week">💬</span>`:""};
@@ -8008,11 +8020,14 @@ function hmSection(){const ws=hmWeeks(); if(!ws.length)return ""; const w=ACCT.h
   const WT=Object.fromEntries(W.map(x=>[x.t,x])), inList=n=>!!PLAYERS.find(p=>p[0].toLowerCase()===n.toLowerCase())||HM_ADD.done.has(n.toLowerCase());
   const who=x=>(x.parts||[x.t]).map(t=>WT[t]).filter(y=>y&&y.c), addBtn=x=>{const P=who(x); if(!P.length||!hostRunOk())return ""; const todo=P.filter(y=>!inList(y.n));
     return todo.length?`<button type="button" class="btn ghost hmaddb" data-hmadd="${w}" data-hmwho="${esc(JSON.stringify(todo.map(y=>({n:y.n,c:y.c}))))}" title="Add ${esc(andList(todo.map(y=>y.n)))} to PlayersList with ${todo.length===1?"this class":"these classes"}, then format the player names in Week ${w}"${HM_ADD.busy?" disabled":""}>Add</button>`:`<button type="button" class="btn ghost hmaddb" disabled title="In PlayersList">Added ✓</button>`};
-  const allNew=W.filter(y=>y.c&&!inList(y.n)), allMsgs=[...Wj,...Bj], unsentKeys=allMsgs.filter(x=>!(x.parts||[x.t]).every(sent)).flatMap(x=>[x.t,...(x.parts||[])]);
+  const allNew=W.filter(y=>y.c&&!inList(y.n)), allMsgs=[...Wj,...hmUpClass(w,sent),...Bj], unsentKeys=allMsgs.filter(x=>!(x.parts||[x.t]).every(sent)).flatMap(x=>[x.t,...(x.parts||[])]);
   const nU=hmUnsentN();
   return `<div class="acctsec hmsec"><h3>Messages for players${nU?`<span class="nbadge tybadge" title="${nU} message${nU===1?"":"s"} not sent yet in Week ${ws[0]}">${nU}</span>`:""} <select class="hlsel" data-hmweek>${ws.map(x=>`<option value="${x}"${x===w?" selected":""}>Week ${x}</option>`).join("")}</select></h3>
     <p class="dim">Ready to copy into a forum reply or message.${w>DATA_WEEK?" This week is still running, so medals can still change.":""}</p>
     <h4>👋 Welcome new players</h4>${W.length?`<ul class="hml">${Wj.map(x=>row(x.t,x.many?`${x.many} players`:"",x.parts,addBtn(x))).join("")}</ul>`:`<p class="dim">No new players in Week ${w}.</p>`}${hmNewLog()}
+    ${(()=>{const U=hmUpClass(w,sent); if(!U.length)return ""; return `<h4>⬆️ Change starting class?</h4><ul class="hml">${U.map(x=>{const done=HM_ADD.cls[x.n.toLowerCase()+"|"+x.pi]===x.L;
+      const ch=hostRunOk()?`<button type="button" class="btn ghost hmaddb" data-hmcls="${w}" data-hmwho="${esc(JSON.stringify({n:x.n,pi:x.pi,L:x.L,cur:x.cur}))}"${done||HM_ADD.busy?" disabled":""} title="${done?"Changed in PlayersList":`Change ${esc(x.n)}'s ${PATHS[x.pi]} class in PlayersList from ${TIER_NAME[x.cur]} to ${TIER_NAME[x.L]}, then format the player names in Week ${w}`}">${done?"Changed ✓":"Change"}</button>`:"";
+      return row(x.t,`${PATHS[x.pi]}: ${TIER_NAME[x.cur]} → ${TIER_NAME[x.L]}`,null,ch)}).join("")}</ul>`})()}
     <h4>🔁 Welcome back</h4>${B.length?`<ul class="hml">${Bj.map(x=>row(x.t,`${x.away} weeks away${x.many?` · ${x.many} players`:""}`,x.parts)).join("")}</ul>`:`<p class="dim">Nobody back from a break in Week ${w}.</p>`}
     ${allMsgs.length?`<div class="hmall">${allNew.length&&hostRunOk()?`<button type="button" class="btn ghost" data-hmadd="${w}" data-hmwho="${esc(JSON.stringify(allNew.map(y=>({n:y.n,c:y.c}))))}"${HM_ADD.busy?" disabled":""}>Add all</button>`:""}<button type="button" class="btn ghost" data-hmcopy="${esc(allMsgs.map(x=>x.t).join("\n\n"))}">Copy all</button><button type="button" class="btn ghost" data-hmsentall="${w}" data-hmkeys="${esc(JSON.stringify(unsentKeys))}"${unsentKeys.length?"":" disabled"}>${unsentKeys.length?"Sent all":"All sent ✓"}</button></div>`:""}
     ${HM_ADD.res?`<p class="${HM_ADD.res.ok?"fetchok":"fetcherr"} hmaddres">${esc(HM_ADD.res.msg)}</p>`:""}</div>`}
@@ -8022,7 +8037,16 @@ function hmNewLog(){const by={}; PLAYERS.forEach(p=>{const w=+p[1]; if(w>0)(by[w
   return `<details class="hmlog"${HM_LOG?" open":""}><summary>All new players (${PLAYERS.filter(p=>+p[1]>0).length})${(()=>{const m=PLAYERS.filter(p=>PL_MISS.has(p[0].toLowerCase())&&!HM_ADD.done.has(p[0].toLowerCase())).length; return m?` <span class="plmiss">· ${m} not in PlayersList</span>`:""})()}</summary><ul>${ws.map(w=>`<li><b>Week ${w}</b>${WEEKS[w-1]?` <span class="dim">${fmt(WEEKS[w-1][1])}</span>`:""} · ${by[w].sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:"base"})).map(n=>{const miss=PL_MISS.has(n.toLowerCase())&&!HM_ADD.done.has(n.toLowerCase()); return `<span class="nm${miss?" plmiss":""}" data-player="${esc(n)}"${miss?` title="Not in PlayersList"`:""}>${esc(n)}</span>`}).join(", ")}</li>`).join("")}</ul></details>`}
 document.addEventListener("toggle",e=>{if(e.target.classList&&e.target.classList.contains("hmlog"))HM_LOG=e.target.open},true);
 // Add / Add all: one request to the sheet's script at a time
-var HM_ADD={busy:false,res:null,done:new Set()};
+var HM_ADD={busy:false,res:null,done:new Set(),cls:{}};
+// Change (Change starting class?): that path's class in PlayersList, then the week's names formatted (drandSetClass_)
+document.addEventListener("click",async e=>{const b=e.target.closest("[data-hmcls]"); if(!b||b.disabled||HM_ADD.busy||!hostRunOk())return; let x=null; try{x=JSON.parse(b.dataset.hmwho)}catch(err){} if(!x)return; const w=+b.dataset.hmcls;
+  if(!confirm(`Change ${x.n}'s ${PATHS[x.pi]} class in PlayersList from ${TIER_NAME[x.cur]} to ${TIER_NAME[x.L]}, then format the player names in Week ${w}?`))return;
+  HM_ADD.busy=true; HM_ADD.res=null; hmRedraw();
+  const r=await hostRunCall("setclass",undefined,{week:w,player:x.n,path:x.pi,cls:x.L,from:x.cur});
+  HM_ADD.busy=false;
+  if(r&&r.ok){HM_ADD.cls[x.n.toLowerCase()+"|"+x.pi]=x.L; HM_ADD.res={ok:true,msg:`${r.player}'s ${PATHS[x.pi]} class is now ${TIER_NAME[x.L]} in PlayersList${r.formatted?` and Week ${r.week} is formatted`:""}.${r.site?" The website updates in a few minutes.":""}`}}
+  else HM_ADD.res={ok:false,msg:r&&/Unknown request/.test(r.error||"")?"The sheet's script needs the updated drandTools.gs for this.":(r&&r.error)||"It wasn't changed."};
+  hmRedraw()});
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-hmadd]"); if(!b||b.disabled||HM_ADD.busy||!hostRunOk())return; let P=[]; try{P=JSON.parse(b.dataset.hmwho||"[]")}catch(x){} if(!P.length)return;
   const w=+b.dataset.hmadd, cl=c=>[0,1,2].filter(pi=>c[pi]).map(pi=>`${PATHS[pi]} ${TIER_NAME[c[pi]]}`).join(", ");
   if(!confirm(`Add to PlayersList, then format the player names in Week ${w}?\n\n${P.map(y=>`${y.n}: ${cl(y.c)}`).join("\n")}`))return;
