@@ -3755,9 +3755,10 @@ function hlLater(w){setTimeout(()=>{try{hlParts(w)}catch(e){console.error(e)} co
 function hlPostLog(){const G=HM_IMP.log||{}, L=[];
   Object.keys(G).forEach(w=>(G[w]||[]).forEach(r=>{if(r.item==="hlposted"||r.item==="friposted")L.push({at:r.at,by:r.by_player,w:+w,what:r.item==="friposted"?"Friday post":"Weekly highlights"})}));
   try{const P0=hmImpPosted(); hmWeeks().forEach(w=>{const P=P0[w]||{}, sent=t=>!!P[hmSentKey(t)];
-    hmSentRows(w,[...hmJoin(hmWelcome(w),sent),...hmJoin(hmBack(w),sent),...hmImproveMsgs(w)]).forEach(x=>L.push({at:x.at,by:x.by,w,what:"Message",t:x.t}))})}catch(e){console.error(e)}
+    hmSentRows(w,[...hmJoin(hmWelcome(w),sent),...hmUpClass(w,sent),...hmJoin(hmBack(w),sent),...hmImproveMsgs(w)]).forEach(x=>L.push({at:x.at,by:x.by,w,what:"Message",t:x.t.replace(/\*\*/g,"")}));
+    ((HM_IMP.log||{})[w]||[]).filter(r=>/^upcls\|/.test(r.item)).forEach(r=>{const [,nm,pi,cur,to]=r.item.split("|"); L.push({at:r.at,by:r.by_player,w,what:"class change",t:`${nm} ${PATHS[+pi]}: ${TIER_NAME[cur]||cur} → ${TIER_NAME[to]||to}`,verb:"made a"})})})}catch(e){console.error(e)}
   L.sort((a,b)=>String(b.at).localeCompare(String(a.at)));
-  return L.length?`<ul class="ratelog">${L.map(x=>`<li><small>${esc(new Date(x.at).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}))}</small> · <b>${esc(x.by||"someone")}</b> posted Week ${x.w} ${x.what}${x.t?`: ${esc(x.t)}`:""}</li>`).join("")}</ul>`:`<p class="dim">Nothing marked as posted yet.</p>`}
+  return L.length?`<ul class="ratelog">${L.map(x=>`<li><small>${esc(new Date(x.at).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}))}</small> · <b>${esc(x.by||"someone")}</b> ${x.verb?`${x.verb} Week ${x.w}`:`posted Week ${x.w}`} ${x.what}${x.t?`: ${esc(x.t)}`:""}</li>`).join("")}</ul>`:`<p class="dim">Nothing marked as posted yet.</p>`}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-hlposted]"); if(!b||b.disabled)return;
   if(!confirm(`Mark the Week ${ELO_DONE} highlights as posted? Everyone sees who marked it, and the 📰 reminder goes.`))return;
   hmImpMark(ELO_DONE,["hlposted"]); try{acctBtn(); if($("acct").open)acctDraw()}catch(err){}});
@@ -7888,6 +7889,9 @@ function hmUpClass(w,isSent){const O="BIAM", byN=Object.fromEntries(PLAYERS.map(
       const cls=String((p?p[8]:plNew[k][1])||""), cur=cls[c[0]]; if(!O.includes(cur||"-")||O.indexOf(L)<=O.indexOf(cur))return;
       const wl=W[k]; if(!wl||!isSent(wl.t))return;   // after their welcome was sent
       const nm=p?p[0]:plNew[k][0], bk=k+"|"+c[0]; if(!best[bk]||O.indexOf(L)>O.indexOf(best[bk].L))best[bk]={n:nm,pi:c[0],L,cur,cls}})});
+  // a class already changed with Change stays listed (its record in the posted marks: upcls|name|path|from|to), as Changed ✓
+  const P=hmImpPosted()[w]||{}; Object.keys(P).filter(k=>/^upcls\|/.test(k)).forEach(k=>{const [,nm,pi,cur,L]=k.split("|"), bk=nm.toLowerCase()+"|"+pi;
+    if(best[bk]&&best[bk].L===L){best[bk].changed=true; return} if(!best[bk])best[bk]={n:nm,pi:+pi,L,cur,changed:true}});
   return Object.values(best).sort((a,b)=>a.n.localeCompare(b.n)||a.pi-b.pi).map(x=>({...x,t:`@${x.n}, you placed above ranked players in **${TIER_NAME[x.L]} ${PATHS[x.pi]}** in your first week! Would you like to change your starting ${PATHS[x.pi]} class to **${TIER_NAME[x.L]}**?`}))}
 // players back in week w after missing at least the week before, counted the same way as This Week's "Back from a break"
 // (main challenges only: a week with only a God or bonus challenge doesn't count as played)
@@ -8025,7 +8029,7 @@ function hmSection(){const ws=hmWeeks(); if(!ws.length)return ""; const w=ACCT.h
   return `<div class="acctsec hmsec"><h3>Messages for players${nU?`<span class="nbadge tybadge" title="${nU} message${nU===1?"":"s"} not sent yet in Week ${ws[0]}">${nU}</span>`:""} <select class="hlsel" data-hmweek>${ws.map(x=>`<option value="${x}"${x===w?" selected":""}>Week ${x}</option>`).join("")}</select></h3>
     <p class="dim">Ready to copy into a forum reply or message.${w>DATA_WEEK?" This week is still running, so medals can still change.":""}</p>
     <h4>👋 Welcome new players</h4>${W.length?`<ul class="hml">${Wj.map(x=>row(x.t,x.many?`${x.many} players`:"",x.parts,addBtn(x))).join("")}</ul>`:`<p class="dim">No new players in Week ${w}.</p>`}${hmNewLog()}
-    ${(()=>{const U=hmUpClass(w,sent); if(!U.length)return ""; return `<h4>⬆️ Change starting class?</h4><ul class="hml">${U.map(x=>{const done=HM_ADD.cls[x.n.toLowerCase()+"|"+x.pi]===x.L;
+    ${(()=>{const U=hmUpClass(w,sent); if(!U.length)return ""; return `<h4>⬆️ Change starting class?</h4><ul class="hml">${U.map(x=>{const done=x.changed||HM_ADD.cls[x.n.toLowerCase()+"|"+x.pi]===x.L;
       const ch=hostRunOk()?`<button type="button" class="btn ghost hmaddb" data-hmcls="${w}" data-hmwho="${esc(JSON.stringify({n:x.n,pi:x.pi,L:x.L,cur:x.cur}))}"${done||HM_ADD.busy?" disabled":""} title="${done?"Changed in PlayersList":`Change ${esc(x.n)}'s ${PATHS[x.pi]} class in PlayersList from ${TIER_NAME[x.cur]} to ${TIER_NAME[x.L]}, then format the player names in Week ${w}`}">${done?"Changed ✓":"Change"}</button>`:"";
       return row(x.t,`${PATHS[x.pi]}: ${TIER_NAME[x.cur]} → ${TIER_NAME[x.L]}`,null,ch)}).join("")}</ul>`})()}
     <h4>🔁 Welcome back</h4>${B.length?`<ul class="hml">${Bj.map(x=>row(x.t,`${x.away} weeks away${x.many?` · ${x.many} players`:""}`,x.parts)).join("")}</ul>`:`<p class="dim">Nobody back from a break in Week ${w}.</p>`}
@@ -8044,7 +8048,8 @@ document.addEventListener("click",async e=>{const b=e.target.closest("[data-hmcl
   HM_ADD.busy=true; HM_ADD.res=null; hmRedraw();
   const r=await hostRunCall("setclass",undefined,{week:w,player:x.n,path:x.pi,cls:x.L,from:x.cur});
   HM_ADD.busy=false;
-  if(r&&r.ok){HM_ADD.cls[x.n.toLowerCase()+"|"+x.pi]=x.L; HM_ADD.res={ok:true,msg:`${r.player}'s ${PATHS[x.pi]} class is now ${TIER_NAME[x.L]} in PlayersList${r.formatted?` and Week ${r.week} is formatted`:""}.${r.site?" The website updates in a few minutes.":""}`}}
+  if(r&&r.ok){HM_ADD.cls[x.n.toLowerCase()+"|"+x.pi]=x.L; try{hmImpMark(w,[`upcls|${x.n}|${x.pi}|${x.cur}|${x.L}`])}catch(err){}   // kept listed (Changed ✓) and in the Posted log
+    HM_ADD.res={ok:true,msg:`${r.player}'s ${PATHS[x.pi]} class is now ${TIER_NAME[x.L]} in PlayersList${r.formatted?` and Week ${r.week} is formatted`:""}.${r.site?" The website updates in a few minutes.":""}`}}
   else HM_ADD.res={ok:false,msg:r&&/Unknown request/.test(r.error||"")?"The sheet's script needs the updated drandTools.gs for this.":(r&&r.error)||"It wasn't changed."};
   hmRedraw()});
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-hmadd]"); if(!b||b.disabled||HM_ADD.busy||!hostRunOk())return; let P=[]; try{P=JSON.parse(b.dataset.hmwho||"[]")}catch(x){} if(!P.length)return;
