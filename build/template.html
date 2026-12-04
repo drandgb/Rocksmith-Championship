@@ -8705,13 +8705,14 @@ function wmPoolSection(P){const o=P.opts||{}, cl=["B","I","A","M"], E=["main","b
     ${groups.map(g=>`<h5 style="color:${WM_CC[g.n.cls]}">${esc(name(g.n))} <span class="dim">· ${g.empty?`<b class="wmpemp">empty</b>`:g.now?`now: ${esc(g.now.a)} - ${esc(g.now.t)}`:"not proposed"} · ${g.L.length} in the pool</span></h5>${g.L.length?`<ul class="wml">${g.L.slice(0,max).map(y=>row(g,y)).join("")}</ul>`:`<p class="dim wmnote">No song in the pool is rated ${esc(g.n.cls==="G"?`God of… on ${PATHS[g.n.pi]}`:`${WM_CLS[g.n.cls]} on ${PATHS[g.n.pi]}`)}.</p>`}${g.L.length<max?wmPoolBands(g.n):""}`).join("")}</details>`}
 // when a spot has fewer than 5 songs in the pool: the bands whose songs played in the championship average that spot's class
 // on its path, most popular in the past year first (different players who posted a score on their songs), as places to look
-// for more songs to add to the Song Selection List
+// for more songs to add to the Song Selection List. For God of… it's the bands averaging 9.5 or more on that path (so at least one
+// of their songs played was rated 9.5 or more there), as songs worth testing for a God of… spot
 function wmPoolBands(n){const BA=wmBandAvg(), CY=wmCrowdYear(), pop=CY.pop||{}, low=a=>String(a).toLowerCase().replace(/\s+/g," ").trim(), name={};
   Object.values(SB.weeks).forEach(ch=>ch.forEach(c=>{const t=String(c[3]||""), i=t.indexOf(" - "); if(i>0)name[low(t.slice(0,i))]=t.slice(0,i).trim()}));
   const L=Object.entries(BA).map(([b,o])=>{const k=low(b), c=o.p[n.pi]; return {k,c,avg:c[1]?c[0]/c[1]:null,p:pop[k]||[0,0]}})
-    .filter(x=>x.avg!=null&&wmCls(x.avg)===n.cls&&x.p[0]>0).sort((a,b)=>b.p[0]-a.p[0]||b.p[1]-a.p[1]||a.k.localeCompare(b.k)).slice(0,5);
-  const what=n.cls==="G"?`God of… on ${PATHS[n.pi]}`:`${WM_CLS[n.cls]} on ${PATHS[n.pi]}`;
-  return `<p class="dim wmnote wmpbh">🔎 Bands that average ${esc(what)}, most popular in the past year first:</p>${L.length?`<ul class="wmpb">${L.map(x=>`<li><b>${esc(name[x.k]||x.k)}</b> <span class="dim">· ${PATHS[n.pi]} ${x.avg.toFixed(1)} (avg from ${x.c[1]} song${x.c[1]===1?"":"s"}) · ${x.p[0]} player${x.p[0]===1?"":"s"} in the past year</span></li>`).join("")}</ul>`:`<p class="dim wmnote">None played in the past year.</p>`}`}
+    .filter(x=>x.avg!=null&&(n.cls==="G"?x.avg>=9.5:wmCls(x.avg)===n.cls)&&x.p[0]>0).sort((a,b)=>b.p[0]-a.p[0]||b.p[1]-a.p[1]||a.k.localeCompare(b.k)).slice(0,5);
+  const what=n.cls==="G"?`9.5 or more on ${PATHS[n.pi]}`:`${WM_CLS[n.cls]} on ${PATHS[n.pi]}`;
+  return `<p class="dim wmnote wmpbh">🔎 Bands that average ${esc(what)}${n.cls==="G"?", worth testing for God of…":""}, most popular in the past year first:</p>${L.length?`<ul class="wmpb">${L.map(x=>`<li><b>${esc(name[x.k]||x.k)}</b> <span class="dim">· ${PATHS[n.pi]} ${x.avg.toFixed(1)} (avg from ${x.c[1]} song${x.c[1]===1?"":"s"}) · ${x.p[0]} player${x.p[0]===1?"":"s"} in the past year</span></li>`).join("")}</ul>`:`<p class="dim wmnote">None played in the past year.</p>`}`}
 // ➕ / 🎁 on a Fill pool song: it takes that spot this week as a main or bonus song (the song there loses that spot), plus any
 // other empty spot of the same kind its other arrangements fill
 function wmAddPick(k,pi,cls,kind){const P=WM.prop; if(!P)return; const x=wmPool(()=>0,P.rej,P.rejSpot).find(y=>y.k===k); if(!x||x.r[pi]==null)return;
