@@ -1,6 +1,7 @@
 # Website ratings for drandTools' "Update ratings from website": every recent challenge's rating as shown on the site
 # (players' ratings and hosts' ratings, see songRating() in the page), worked out in headless Chrome from the page just
-# built and saved as ratings.json next to index.html.
+# built and saved as ratings.json next to index.html. It has the last 12 weeks in full, and every older challenge players
+# rated (drandSSL's second ratings for SSL - Played).
 #   python3 ratings_pre.py <index.html>
 # The ratings are read from the site's database (the same public read the site itself does) and given to the page,
 # so Chrome needs no network. If anything fails, the previous ratings.json is kept.

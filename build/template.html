@@ -6917,9 +6917,12 @@ if(/[?&]rateout\b/.test(location.search))setTimeout(async()=>{
   const data=window.__VOTES||[]; ACCT.on=true; ACCT.sb={from:()=>({select:async()=>({data,error:null})})};
   ACCT.claims=window.__CLAIMS||[]; ACCT.claimsLoaded=!!window.__CLAIMS;   // who gave each rating themselves (see songRating)
   ACCT.songs=null; await acctLoadWeek(); for(let i=0;i<200&&!ACCT.songs;i++)await new Promise(r=>setTimeout(r,50));   // (another caller may have started the load)
-  const ws=Object.keys(SB.weeks).map(Number).sort((a,b)=>b-a).slice(0,12), out={made:new Date().toISOString(),weeks:{}};
-  ws.forEach(w=>{const o=out.weeks[w]={}; (SB.weeks[w]||[]).forEach(c=>{if(!c[3]||/^n\/a$/i.test(c[3]))return;
-    const R=songRating(arrP(w,c[0],c[1]),c[3]); o[c[0]+"|"+c[1]]=[R.avg==null?null:+R.avg,R.players.length,c[3],c[4]]})});
+  // the last 12 weeks in full (for drandTools' Update ratings), and before them every challenge players rated (for the
+  // second ratings in SSL - Played)
+  const ws=Object.keys(SB.weeks).map(Number).sort((a,b)=>b-a), out={made:new Date().toISOString(),weeks:{}};
+  ws.forEach((w,i)=>{const o={}; (SB.weeks[w]||[]).forEach(c=>{if(!c[3]||/^n\/a$/i.test(c[3]))return;
+    const R=songRating(arrP(w,c[0],c[1]),c[3]); if(i>=12&&!R.players.length)return; o[c[0]+"|"+c[1]]=[R.avg==null?null:+R.avg,R.players.length,c[3],c[4]]});
+    if(i<12||Object.keys(o).length)out.weeks[w]=o});
   const el=document.createElement("script"); el.type="application/json"; el.id="rateout"; el.textContent=JSON.stringify(out).replace(/</g,"\\u003c"); document.body.appendChild(el)},0);
 // ---------- links between Player, Winner and Host lookup ----------
 document.addEventListener("click",e=>{
