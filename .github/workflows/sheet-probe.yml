@@ -7,13 +7,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          curl -sL "https://docs.google.com/spreadsheets/d/1HzgY90kLwyGqzJ-R64v8lmpeQMMhhxwGwUlenepIgms/htmlview" > h.html
+          B="https://docs.google.com/spreadsheets/d/1HzgY90kLwyGqzJ-R64v8lmpeQMMhhxwGwUlenepIgms"
+          curl -sL "$B/export?format=csv&gid=1528231165" > sp.csv
+          curl -sL "$B/export?format=csv&gid=2034139858" > pl.csv
           python3 - <<'PY'
-          import re,html
-          t=open("h.html",encoding="utf-8",errors="replace").read()
-          seen=set()
-          for m in re.finditer(r'name:\s*"([^"]+)"[^}]*?gid:\s*"(\d+)"',t):
-              if m.group(2) not in seen: seen.add(m.group(2)); print("TAB",html.unescape(m.group(1)),m.group(2))
-          if not seen:
-              for m in re.finditer(r'id="sheet-button-(\d+)"[^>]*>.*?<a[^>]*>([^<]+)',t,re.S): print("TAB",html.unescape(m.group(2)),m.group(1))
+          import csv,re,collections
+          for f,n in (("sp.csv","SSL - spare arrangements"),("pl.csv","SSL - Played")):
+              R=list(csv.reader(open(f,encoding="utf-8",errors="replace")))
+              print("==",n,"rows",len(R))
+              for i,r in enumerate(R[:4]): print(i+1,[c.replace("\n"," / ")[:30] for c in r[:20]])
+              print("last",len(R),[c[:24] for c in R[-1][:20]])
+              if n.startswith("SSL - spare"):
+                  V=collections.Counter()
+                  for r in R[2:]:
+                      for c in (4,5,6,8,9,10):
+                          v=(r[c] if c<len(r) else "").strip()
+                          if v and not re.fullmatch(r"(10|[1-9](\.5)?)|\?|[xX]",v): V[re.sub(r"\d","9",v)]+=1
+                  print("OTHER VALUES in E-G/I-K:",V.most_common(15))
           PY
