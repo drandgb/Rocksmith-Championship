@@ -207,7 +207,7 @@ try:
     # was played within the last year. A used path is free again once that week is over a year ago (the page decides, by the
     # current week), with its rating from the second tester's box or else its latest rating in Songs Played. [artist, title, tab
     # author, ratings (None for used paths), date added, selected by, link, tester, comment, row, the week each path was used
-    # (0 = not used), the used paths' ratings]
+    # (0 = not used), the used paths' ratings, each tester's boxes and the tunings (for Edit entry)]
     spare = []
     try:
         surl = f"https://docs.google.com/spreadsheets/d/{SSL_ID}/gviz/tq?tqx=out:csv&headers=0&sheet={urllib.parse.quote('SSL - spare arrangements')}"
@@ -217,6 +217,9 @@ try:
         sh = next(i for i, r in enumerate(srows[:6]) if len(r) > 2 and r[1].strip().lower() == "artist" and r[2].strip().lower() == "title")
         hh = [(c or "").strip().lower() for c in srows[sh]]
         sau = next((i for i, c in enumerate(hh) if "charter" in c or "author" in c), 18)   # (the tab author column has no header: column S)
+        stc = [next((i for i, c in enumerate(hh) if c.startswith("tun") and pn in c), None) for pn in ("lead", "rhythm", "bass")]   # Tuning Lead / Rhythm / Bass
+        scc = next((i for i, c in enumerate(hh) if "comment" in c and "extra" not in c and "additional" not in c), 7)
+        sec = next((i for i, c in enumerate(hh) if "comment" in c and ("additional" in c or "extra" in c)), None)
         seen, oldr = set(), {re.sub(r"[^a-z0-9]+", " ", o[0].lower()).strip(): o[1] for o in old}
         for ri, r in enumerate(srows[sh + 1:], start=sh + 2):
             g = lambda i: (r[i].strip() if i is not None and i < len(r) else "")
@@ -230,10 +233,12 @@ try:
             if not any(used) or not any(x is not None for x in rt + ur): continue
             seen.add(k)
             q = [p for p in range(3) if not used[p] and _untested(g(4 + p), g(8 + p))]
-            if q:   # a free arrangement still untested ("?"): held back like on the main list, into Needs testing (no tester
-                # boxes: Edit entry only writes to the main list), with the tab's used weeks so the page knows it's a spare song
-                test.append([a, t, g(sau), rt, g(13), g(0), g(3), g(11), q, ri, None, g(7), used, ur]); continue
-            spare.append([a, t, g(sau), rt, g(13), g(0), g(3), g(11), g(7), ri, used, ur])
+            raw = [g(4), g(5), g(6), g(8), g(9), g(10)] + [g(c) for c in stc]   # each tester's boxes and the tunings, for Edit entry
+            scm = "\n".join(x for x in (g(scc), g(sec)) if x)   # its comments: Submission comment, then Additional comments
+            if q:   # a free arrangement still untested ("?"): held back like on the main list, into Needs testing, with the
+                # tab's used weeks so the page knows it's a spare song (Edit entry writes to the spare tab for it)
+                test.append([a, t, g(sau), rt, g(13), g(0), g(3), g(11), q, ri, raw, scm, used, ur]); continue
+            spare.append([a, t, g(sau), rt, g(13), g(0), g(3), g(11), scm, ri, used, ur, raw])
         print(f"songsel: {len(spare)} songs with spare arrangements for the Week Maker, {sum(1 for x in test if len(x) > 12)} waiting on a rating")
     except Exception as e:
         print("songsel: couldn't read the spare arrangements for the Week Maker:", e)
