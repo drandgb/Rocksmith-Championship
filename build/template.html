@@ -8433,11 +8433,15 @@ let WM_GW=null;
 function wmGodW(){if(WM_GW)return WM_GW; const n=[0,0,0], k=[0,0,0];
   Object.entries(SB.weeks).forEach(([w,ch])=>{if(+w<TW_MAX-104)return; ch.forEach(c=>{if(c[7]||cardLv(c[2])!=="G"||!c[3]||/^n\/a$/i.test(c[3]))return; n[c[0]]+=c[6].filter(canWin).length; k[c[0]]++})});
   const avg=[0,1,2].map(pi=>k[pi]?n[pi]/k[pi]:0), ord=[0,1,2].sort((a,b)=>avg[b]-avg[a]||a-b), W=[0,0,0]; ord.forEach((pi,i)=>W[pi]=4>>i); return WM_GW={W,avg,ord}}
-function wmFill(pool,used,kind,open,loose,strict){const out=[], O=new Set(open.map(o=>o.pi+"|"+o.cls));
+// side (Make, with "Played songs use all their arrangements" ticked): the bonus spots this week still has open; a played song's
+// arrangements that don't fit a main spot can go to one of them (one that takes played songs), so it uses them all
+function wmFill(pool,used,kind,open,loose,strict,side,bo){const out=[], O=new Set(open.map(o=>o.pi+"|"+o.cls)), S=side?new Set(side.map(b=>b.pi+"|"+b.cls)):null, took=[];
   // a song played before: its arrangements don't all have to be used (they don't count as unused), unless "Played songs use all
   // their arrangements" is ticked: then it's only taken when it leaves nothing unused
   const pAll=!!(WM&&WM.opts&&WM.opts.playedAll), played=x=>!!(x.lp||x.old)&&!(x.sp&&x.sp.some(Boolean));
-  const fits=x=>[0,1,2].filter(pi=>O.has(pi+"|"+wmCls(x.r[pi]))&&!(x.no&&x.no.has(pi))), unused=(x,f)=>!pAll&&played(x)?0:[0,1,2].filter(pi=>x.r[pi]!=null&&!f.includes(pi)).length,
+  const left=(x,f)=>[0,1,2].filter(pi=>x.r[pi]!=null&&!f.includes(pi)),
+    toSide=(x,f)=>{const L=left(x,f); return !!(S&&pAll&&played(x)&&L.length&&L.every(pi=>S.has(pi+"|"+wmCls(x.r[pi]))&&!(x.no&&x.no.has(pi))&&wmBonusOk(bo,wmCls(x.r[pi]),pi,x)))};
+  const fits=x=>[0,1,2].filter(pi=>O.has(pi+"|"+wmCls(x.r[pi]))&&!(x.no&&x.no.has(pi))), unused=(x,f)=>(!pAll&&played(x))||toSide(x,f)?0:left(x,f).length,
     gOpen=open.some(o=>o.cls==="G"), wasteG=(x,f)=>gOpen&&[0,1,2].some(pi=>x.r[pi]!=null&&!f.includes(pi)&&wmCls(x.r[pi])==="G"),   /* while God of… is proposed, a song is left out if it would leave a God of… arrangement unused */
     GW=open.some(o=>o.cls==="G")?wmGodW().W:null, gs=(x,f)=>GW?f.filter(pi=>wmCls(x.r[pi])==="G").reduce((t,pi)=>t+GW[pi],0):0,   /* God of… paths it fills, most played first */
     tP=wmTunes(), td=(x,f)=>tP.length?Math.max(...f.map(pi=>{let t=""; try{t=tuneOf(`${x.a} - ${x.t}`,pi)}catch(e){} return Math.min(...tP.map(q=>wmTuneDist(t,q)))})):0;   /* how far the paths it fills are from the prioritized tunings (0: in one of them) */
@@ -8446,8 +8450,10 @@ function wmFill(pool,used,kind,open,loose,strict){const out=[], O=new Set(open.m
       if(!best||((unused(x,f)>0)-(unused(best,bf)>0)||gs(best,bf)-gs(x,f)||x.tier-best.tier||td(x,f)-td(best,bf)||unused(x,f)-unused(best,bf)||bf.length-f.length||best.fav-x.fav||best.cf-x.cf||x.rn-best.rn)<0){best=x; bf=f}}
     if(!best)break; used.add(best.k);
     [...new Set(bf.map(pi=>wmCls(best.r[pi])))].forEach(cls=>out.push({cls,kind,paths:bf.filter(pi=>wmCls(best.r[pi])===cls),a:best.a,t:best.t,au:best.au,r:best.r,...(best.ra?{ra:best.ra}:{}),te:best.te,te2:best.te2||"",ln:best.ln||"",lp:best.lp,sp:best.sp}));
+    if(toSide(best,bf)){const L=left(best,bf); [...new Set(L.map(pi=>wmCls(best.r[pi])))].forEach(cls=>out.push({cls,kind:"bonus",paths:L.filter(pi=>wmCls(best.r[pi])===cls),a:best.a,t:best.t,au:best.au,r:best.r,...(best.ra?{ra:best.ra}:{}),te:best.te,te2:best.te2||"",ln:best.ln||"",lp:best.lp,sp:best.sp}));
+      L.forEach(pi=>{const k=pi+"|"+wmCls(best.r[pi]); S.delete(k); took.push(k)})}   /* (its other arrangements, as bonus songs) */
     bf.forEach(pi=>O.delete(pi+"|"+wmCls(best.r[pi])))}
-  return {out,none:[...O].map(k=>{const [pi,cls]=k.split("|"); return {cls,kind,pi:+pi}})}}
+  return {out,took,none:[...O].map(k=>{const [pi,cls]=k.split("|"); return {cls,kind,pi:+pi}})}}
 // the harder song (higher rating) in a class is the main song and the easier one the bonus: when a path's bonus is rated higher than
 // its main song, they swap, as whole songs when that leaves no path easier, otherwise just on that path
 // a picked song with an unused arrangement takes the spot for it (that path and class, main or bonus) when the spot is empty or held by a
@@ -8527,7 +8533,8 @@ function wmMake(seed,rej,rejSpot,keep){const o=WM.opts||{}, fav=new Set((WM.favs
   const pool=wmPool(wmRnd(seed),rej,rejSpot,"god"), classes=["B","I","A","M"].concat(o.god&&!wmGodOn()?["G"]:[]);
   const main=classes.flatMap(cls=>[0,1,2].map(pi=>({pi,cls}))).filter(x=>!occ.has(`${x.pi}|${x.cls}|main`));
   const bonus=o.bonus?WM_BCLS.flatMap(cls=>[0,1,2].filter(pi=>wmBonusHas(o,cls,pi)).filter(pi=>!occ.has(`${pi}|${cls}|bonus`)).filter(pi=>{const why=wmBonusSkip(pi,cls); if(why)skips.push({cls,pi,why}); return !why}).map(pi=>({pi,cls}))):[];
-  if(main.length){const F=wmFill(pool,used,"main",main); slots.push(...F.out); none.push(...F.none)}
+  if(main.length){const F=wmFill(pool,used,"main",main,false,false,o.playedAll&&bonus.length?bonus:null,o); slots.push(...F.out); none.push(...F.none);
+    if(F.took.length){const T=new Set(F.took); for(let i=bonus.length-1;i>=0;i--)if(T.has(bonus[i].pi+"|"+bonus[i].cls))bonus.splice(i,1)}}   /* (bonus spots a played song's other arrangements took) */
   if(bonus.length){const F=wmFillBonus(o,old=>old?wmPool(wmRnd(seed+99),rej,rejSpot,true):pool,used,bonus); slots.push(...F.out); none.push(...F.none)}
   return wmRankUp(wmImprove(wmRepair({seed,week:TW_MAX,opts:{bonus:!!o.bonus,bonusSpots:wmBonusSpots(o),bonusSrc:wmBonusSrcAll(o),god:!!o.god,conf:o.conf!==false,playedAll:!!o.playedAll},favs:[...fav].sort(),block:((o.block)||[]).map(x=>x.toLowerCase()).sort(),blockX:[wmLow(o.blockArt).sort(),[...wmTunes()].sort()],slots,skips,none,rej:[...(rej||[])],rejSpot:[...(rejSpot||[])],locked:[...used].filter(k=>keep.some(s=>tuneKey(`${s.a} - ${s.t}`)===k))}),seed))}
 // the locked songs' rows of a proposal (they stay put through 🔀 and option changes)
