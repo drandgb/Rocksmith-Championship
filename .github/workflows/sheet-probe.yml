@@ -11,9 +11,7 @@ jobs:
       - uses: actions/checkout@v4
         with: {path: probe}
       - run: |
-          B="https://docs.google.com/spreadsheets/d/1HzgY90kLwyGqzJ-R64v8lmpeQMMhhxwGwUlenepIgms"
-          curl -sL "$B/export?format=csv&gid=714157890" > songs_played.csv
-          curl -sL "$B/export?format=csv&gid=2034139858" > ssl_played.csv
-
-
+          curl -sL "https://docs.google.com/spreadsheets/d/1L3EM39gDql2n6fcCgh_aQiNeJBmbgiuU2TgweNqZc_g/export?format=csv&gid=1387467190" > x.csv
+          head -c 300 x.csv; echo
+          curl -sL "https://docs.google.com/spreadsheets/d/1L3EM39gDql2n6fcCgh_aQiNeJBmbgiuU2TgweNqZc_g/gviz/tq?tqx=out:json" | head -c 1500; echo
           python3 probe/probe.py
