@@ -8393,6 +8393,9 @@ const wmSpareTxt=x=>x&&x.sp&&x.sp.some(Boolean)?` · spare: ${x.sp.map((w,pi)=>w
 function wmOld(rnd,last){const on=new Set([...((WM_DATA&&WM_DATA.songs)||[]),...((WM_DATA&&WM_DATA.spare)||[])].map(s=>tuneKey(`${s[0]} - ${s[1]}`)));
   return ((WM_DATA&&WM_DATA.old)||[]).map(o=>{const i=o[0].indexOf(" - "), k=tuneKey(o[0]), lp=Math.max(last[k]||0,o[3]||0)||null;
     return {a:i>0?o[0].slice(0,i):o[0],t:i>0?o[0].slice(i+3):"",au:"",r:o[1],te:"",k,lp,tier:lp&&lp<=TW_MAX-52?1:2,fav:false,cf:0,rn:rnd(),id:o[2]}}).filter(x=>!on.has(x.k))}
+// God of… can also take songs played over a year ago from Songs Played (not on the Song Selection List): only their paths rated
+// 10 count, so they fill God of… spots and nothing else
+const wmOldGod=(rnd,last)=>wmOld(rnd,last).map(x=>({...x,r:x.r.map(v=>v!=null&&wmCls(v)==="G"?v:null)})).filter(x=>x.r.some(v=>v!=null));
 // blocked artists
 const wmLow=L=>(L||[]).map(x=>String(x).toLowerCase().trim());
 function wmBlockedX(x){const A=wmLow((WM.opts||{}).blockArt); return A.includes((x.a||"").toLowerCase().trim())}
@@ -8410,7 +8413,7 @@ function wmTuneDist(a,b){a=String(a||"").toLowerCase().trim(); b=String(b||"").t
   return x&&y?x.reduce((n,v,i)=>n+Math.abs(v-y[i]),0):99}
 function wmPool(rnd,rej,rejSpot,withOld){const useConf=(WM.opts||{}).conf!==false, blk=new Set((((WM.opts||{}).block)||[]).map(x=>x.toLowerCase())), fav=new Set((WM.favs||[]).map(x=>x.toLowerCase())), last=wmLast(), conf=wmConf(), R=new Set([...(rej||[]),...(((WM.opts||{}).never)||[]).map(x=>x.k)]), RS=new Set(rejSpot||[]);
   return ((WM_DATA&&WM_DATA.songs)||[]).map(s=>{const k=tuneKey(`${s[0]} - ${s[1]}`), lp=last[k]; return {a:s[0],t:s[1],au:s[2]||"",r:s[3],te:s[5]||"",te2:s[7]||"",ln:((/\/cdlc\/(\d+)/.exec(s[6]||"")||[])[1])||"",k,lp:lp||null,tier:lp==null?0:lp<=TW_MAX-52?1:2,
-    fav:fav.has((s[2]||"").toLowerCase()),cf:useConf?(conf[(s[5]||"").toLowerCase()]||{lv:0}).lv+(s[7]?1+(conf[s[7].toLowerCase()]||{lv:0}).lv:0):0,rn:rnd()}}).filter(x=>!(x.tier===2&&((WM_DATA&&WM_DATA.spare)||[]).some(s=>tuneKey(`${s[0]} - ${s[1]}`)===x.k))).concat(wmSpare(rnd,last,conf,fav,useConf)).concat(withOld?wmOld(rnd,last):[]).filter(x=>x.tier<2&&!R.has(x.k)&&!wmBlockedX(x)&&!blk.has((x.au||"").toLowerCase())).map(x=>(x.no=new Set([0,1,2].filter(pi=>RS.has(`${x.k}|${pi}|${wmCls(x.r[pi])}`))),x))}
+    fav:fav.has((s[2]||"").toLowerCase()),cf:useConf?(conf[(s[5]||"").toLowerCase()]||{lv:0}).lv+(s[7]?1+(conf[s[7].toLowerCase()]||{lv:0}).lv:0):0,rn:rnd()}}).filter(x=>!(x.tier===2&&((WM_DATA&&WM_DATA.spare)||[]).some(s=>tuneKey(`${s[0]} - ${s[1]}`)===x.k))).concat(wmSpare(rnd,last,conf,fav,useConf)).concat(withOld==="god"?wmOldGod(rnd,last):withOld?wmOld(rnd,last):[]).filter(x=>x.tier<2&&!R.has(x.k)&&!wmBlockedX(x)&&!blk.has((x.au||"").toLowerCase())).map(x=>(x.no=new Set([0,1,2].filter(pi=>RS.has(`${x.k}|${pi}|${wmCls(x.r[pi])}`))),x))}
 // fill open path + class spots (main or bonus) with songs from the pool. A song can fill different classes on different paths
 // (e.g. Lead Advanced and Bass Beginner), and songs are mixed and matched (one for Lead, another for Rhythm and Bass) rather than
 // needing one song for all three. Order: songs that leave none of their arrangements unused, then never played (then not played
@@ -8464,7 +8467,7 @@ function wmImprove(P,seed){for(let round=0;round<3;round++){let better=false;
     const Q=JSON.parse(JSON.stringify(P)); Q.slots=Q.slots.filter(s=>tuneKey(`${s.a} - ${s.t}`)!==k);
     (Q.kept||[]).filter(x=>x.song===`${mine[0].a} - ${mine[0].t}`).forEach(x=>{Q.kept=Q.kept.filter(y=>y!==x); Q.skips.push({cls:x.cls,pi:x.pi,why:x.why})});
     const spots=mine.flatMap(s=>s.paths.map(pi=>({pi,cls:s.cls,kind:s.kind}))).filter(o=>!(Q.skips||[]).some(x=>x.kind!=="main"&&o.kind==="bonus"&&x.cls===o.cls&&x.pi===o.pi));
-    const used=new Set(Q.slots.map(s=>tuneKey(`${s.a} - ${s.t}`)).concat([k])), pool=wmPool(wmRnd(seed+round*31+7),[...(Q.rej||[]),k],Q.rejSpot);
+    const used=new Set(Q.slots.map(s=>tuneKey(`${s.a} - ${s.t}`)).concat([k])), pool=wmPool(wmRnd(seed+round*31+7),[...(Q.rej||[]),k],Q.rejSpot,"god");
     ["main","bonus"].forEach(kind=>{const o=spots.filter(x=>x.kind===kind); if(o.length){const F=kind==="bonus"?wmFillBonus(Q.opts,old=>old?wmPool(wmRnd(seed+round*31+8),[...(Q.rej||[]),k],Q.rejSpot,true):pool,used,o):wmFill(pool,used,kind,o); Q.slots.push(...F.out); Q.none=(Q.none||[]).concat(F.none)}});
     wmRepair(Q); const after=wmUnused(Q).n, e2=(Q.none||[]).length;
     if(e2<empty||(e2===empty&&after<cur)){Object.assign(P,Q); better=true}}
@@ -8510,7 +8513,7 @@ function wmBonusRanked(pi,cls){const W=[3,2,1,0].map(d=>ELO_DONE-d);
   return {W,n,low:n.some(x=>x!=null&&x<=1)}}
 function wmMake(seed,rej,rejSpot,keep){const o=WM.opts||{}, fav=new Set((WM.favs||[]).map(x=>x.toLowerCase())), skips=[], none=[];
   keep=JSON.parse(JSON.stringify(keep||[])); const slots=[...keep], used=new Set(keep.map(s=>tuneKey(`${s.a} - ${s.t}`))), occ=new Set(keep.flatMap(s=>s.paths.map(pi=>`${pi}|${s.cls}|${s.kind}`)));
-  const pool=wmPool(wmRnd(seed),rej,rejSpot), classes=["B","I","A","M"].concat(o.god&&!wmGodOn()?["G"]:[]);
+  const pool=wmPool(wmRnd(seed),rej,rejSpot,"god"), classes=["B","I","A","M"].concat(o.god&&!wmGodOn()?["G"]:[]);
   const main=classes.flatMap(cls=>[0,1,2].map(pi=>({pi,cls}))).filter(x=>!occ.has(`${x.pi}|${x.cls}|main`));
   const bonus=o.bonus?WM_BCLS.flatMap(cls=>[0,1,2].filter(pi=>wmBonusHas(o,cls,pi)).filter(pi=>!occ.has(`${pi}|${cls}|bonus`)).filter(pi=>{const why=wmBonusSkip(pi,cls); if(why)skips.push({cls,pi,why}); return !why}).map(pi=>({pi,cls}))):[];
   if(main.length){const F=wmFill(pool,used,"main",main); slots.push(...F.out); none.push(...F.none)}
@@ -8589,7 +8592,7 @@ function wmEmpty(P,kind){const occ=new Set(P.slots.filter(s=>s.kind===kind).flat
   return cls.flatMap(c=>[0,1,2].filter(pi=>kind!=="bonus"||wmBonusHas(P.opts,c,pi)).map(pi=>({pi,cls:c}))).filter(o=>!occ.has(o.pi+"|"+o.cls)&&!(kind==="bonus"&&(P.skips||[]).some(x=>x.cls===o.cls&&x.pi===o.pi)))}
 // fill the empty spots of one kind with songs that leave none of their arrangements unused (the rest of the week stays as it is)
 function wmFillEmpty(kind){const P=wmCurrent(), E=wmEmpty(P,kind); if(!E.length)return;
-  const used=new Set(P.slots.map(s=>tuneKey(`${s.a} - ${s.t}`))), F=kind==="bonus"?wmFillBonus(P.opts,old=>wmPool(Math.random,P.rej,P.rejSpot,old),used,E,[false,true]):wmFill(wmPool(Math.random,P.rej,P.rejSpot),used,kind,E,false,true); P.slots.push(...F.out); let left=F.none;
+  const used=new Set(P.slots.map(s=>tuneKey(`${s.a} - ${s.t}`))), F=kind==="bonus"?wmFillBonus(P.opts,old=>wmPool(Math.random,P.rej,P.rejSpot,old),used,E,[false,true]):wmFill(wmPool(Math.random,P.rej,P.rejSpot,"god"),used,kind,E,false,true); P.slots.push(...F.out); let left=F.none;
   P.none=(P.none||[]).filter(n=>n.kind!==kind).concat(left); WM_FILLMSG[kind]=F.out.length||left.length<E.length?"":"none"; wmMerge(P); WM_RJ=null; wmSave()}
 var WM_FILLMSG={};
 // Needs testing: songs held back because an arrangement is still "?" (WM_DATA.test), listed for the host to test. Only songs with a
@@ -8747,7 +8750,7 @@ function wmTestSection(P){const L=wmTest(P), n=((WM_DATA&&WM_DATA.test)||[]).len
 function wmPoolSection(P){const o=P.opts||{}, cl=["B","I","A","M"], E=["main","bonus"].flatMap(kd=>wmEmpty(P,kd).map(n=>n.pi+"|"+n.cls+"|"+kd)), EK=new Set(E),
     spots=cl.concat(o.god&&!wmGodOn()?["G"]:[]).flatMap(c=>[0,1,2].map(pi=>({pi,cls:c,kd:"main"}))).concat(o.bonus?WM_BCLS.flatMap(c=>[0,1,2].filter(pi=>wmBonusHas(o,c,pi)).map(pi=>({pi,cls:c,kd:"bonus"}))).filter(n=>!(P.skips||[]).some(x=>x.cls===n.cls&&x.pi===n.pi)):[]);
   if(!spots.length)return "";
-  const ES=new Set(E.map(k=>k.split("|").slice(0,2).join("|"))), on=new Set(P.slots.map(x=>tuneKey(`${x.a} - ${x.t}`))), pool=wmPool(()=>0,P.rej,P.rejSpot).filter(x=>!on.has(x.k)),
+  const ES=new Set(E.map(k=>k.split("|").slice(0,2).join("|"))), on=new Set(P.slots.map(x=>tuneKey(`${x.a} - ${x.t}`))), pool=wmPool(()=>0,P.rej,P.rejSpot,"god").filter(x=>!on.has(x.k)),
     tune=(x,pi)=>{try{return tuneOf(`${x.a} - ${x.t}`,pi)}catch(e){return ""}}, tP=wmTunes(), GW=wmGodW().W,
     td=(x,f)=>tP.length?Math.max(...f.map(pi=>Math.min(...tP.map(q=>wmTuneDist(tune(x,pi),q))))):0;
   const groups=spots.map(n=>{const now=P.slots.find(x=>x.kind===n.kd&&x.cls===n.cls&&wmOn(x).includes(n.pi)), open=new Set([...ES,n.pi+"|"+n.cls]);
@@ -8778,7 +8781,7 @@ function wmPoolBands(n){const BA=wmBandAvg(), CY=wmCrowdYear(), pop=CY.pop||{}, 
   return `<p class="dim wmnote wmpbh">🔎 Bands that average ${esc(what)}${n.cls==="G"?", worth testing for God of…":""}, most popular in the past year first:</p>${L.length?`<ul class="wmpb">${L.map(x=>`<li><b>${esc(name[x.k]||x.k)}</b> <span class="dim">· ${PATHS[n.pi]} ${x.avg.toFixed(1)} (avg from ${x.c[1]} song${x.c[1]===1?"":"s"}) · ${x.p[0]} player${x.p[0]===1?"":"s"} in the past year</span></li>`).join("")}</ul>`:`<p class="dim wmnote">None played in the past year.</p>`}`}
 // ➕ / 🎁 on a Fill pool song: it takes that spot this week as a main or bonus song (the song there loses that spot), plus any
 // other empty spot of the same kind its other arrangements fill
-function wmAddPick(k,pi,cls,kind){const P=WM.prop; if(!P)return; const x=wmPool(()=>0,P.rej,P.rejSpot).find(y=>y.k===k); if(!x||x.r[pi]==null)return;
+function wmAddPick(k,pi,cls,kind){const P=WM.prop; if(!P)return; const x=wmPool(()=>0,P.rej,P.rejSpot,"god").find(y=>y.k===k); if(!x||x.r[pi]==null)return;
   const E=new Set(wmEmpty(P,kind).map(m=>m.pi+"|"+m.cls)), f=[pi,...[0,1,2].filter(q=>q!==pi&&x.r[q]!=null&&!(x.no&&x.no.has(q))&&E.has(q+"|"+wmCls(x.r[q])))];
   f.forEach(q=>{const c=wmCls(x.r[q]); P.slots.forEach(z=>{if(z.kind===kind&&z.cls===c&&z.paths.includes(q)){z.paths=z.paths.filter(v=>v!==q); if(z.rx)z.rx=z.rx.filter(v=>v!==q)}})});
   P.slots=P.slots.filter(z=>z.paths.length);
