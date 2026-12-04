@@ -6,15 +6,14 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+        with: {ref: main, path: main}
+      - uses: actions/checkout@v4
+        with: {path: probe}
       - run: |
           B="https://docs.google.com/spreadsheets/d/1HzgY90kLwyGqzJ-R64v8lmpeQMMhhxwGwUlenepIgms"
-          mkdir out
-          curl -sL "$B/export?format=csv&gid=714157890" > out/songs_played.csv
-          curl -sL "$B/export?format=csv&gid=2034139858" > out/ssl_played.csv
-          curl -sL "$B/export?format=csv&gid=783523676" > out/ssl.csv
-          curl -sL "$B/export?format=csv&gid=1528231165" > out/spare.csv
-          wc -l out/*
-      - uses: actions/upload-artifact@v4
-        with:
-          name: tabs
-          path: out
+          curl -sL "$B/export?format=csv&gid=714157890" > songs_played.csv
+          curl -sL "$B/export?format=csv&gid=2034139858" > ssl_played.csv
+          curl -sL "$B/export?format=csv&gid=783523676" > ssl.csv
+          curl -sL "$B/export?format=csv&gid=1528231165" > spare.csv
+          python3 probe/probe.py 540
