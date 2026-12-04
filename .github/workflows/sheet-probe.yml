@@ -10,27 +10,4 @@ jobs:
           B="https://docs.google.com/spreadsheets/d/1HzgY90kLwyGqzJ-R64v8lmpeQMMhhxwGwUlenepIgms"
           curl -sL "$B/export?format=csv&gid=714157890" > sp.csv
           curl -sL "$B/export?format=csv&gid=2034139858" > pl.csv
-          python3 - <<'PY'
-          import csv,re,collections
-          S=list(csv.reader(open("sp.csv",encoding="utf-8",errors="replace")))
-          print("Songs Played row 2, AK title:", repr(S[1][36] if len(S[1])>36 else None), "| row 1 AK:", repr(S[0][36] if len(S[0])>36 else None))
-          ak=[r[36] for r in S[2:] if len(r)>36 and r[36].strip()]
-          print("AK filled:",len(ak),"examples:",[a[:40] for a in ak[:8]])
-          key=lambda t: re.sub(r"[^a-z0-9]+"," ",t.lower()).strip()
-          W=collections.defaultdict(set)
-          for r in S:
-              m=re.fullmatch(r"\s*(\d+)(?:\.0+)?\s*",r[0] if r else "")
-              if not m or len(r)<2 or not r[1].strip(): continue
-              k=key(r[1]); W[k].add(int(m.group(1)))
-              if len(r)>36: W[k].update(int(x) for x in re.findall(r"\d+",r[36]) if int(x)>0)
-          P=list(csv.reader(open("pl.csv",encoding="utf-8",errors="replace")))
-          hit=miss=0; ex=[]; mx=[]
-          for r in P[2:]:
-              if len(r)<3 or not (r[1].strip() or r[2].strip()): continue
-              w=W.get(key(r[1]+" - "+r[2]))
-              if w: hit+=1; ex.append((r[1][:20]+" - "+r[2][:25], ", ".join(map(str,sorted(w)))[:60], r[7][:30]))
-              else: miss+=1; mx.append(r[1][:20]+" - "+r[2][:25]+" | H: "+r[7][:30])
-          print("SSL - Played: found",hit,"not found",miss)
-          for e in ex[:6]: print(" found:",e)
-          for e in mx[:12]: print(" missing:",e)
-          PY
+          curl -sL "https://raw.githubusercontent.com/drandgb/Rocksmith-Championship/$GITHUB_SHA/probe.py" > probe.py && python3 probe.py
