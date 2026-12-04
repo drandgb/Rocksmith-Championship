@@ -8492,7 +8492,7 @@ function wmImprove(P,seed){for(let round=0;round<3;round++){let better=false;
   return P}
 function wmRankUp(P){const key=s=>`${s.a} - ${s.t}`, find=(cls,kind,pi)=>P.slots.find(s=>s.cls===cls&&s.kind===kind&&s.paths.includes(pi));
   const put=(src,cls,kind,pi)=>{const e=P.slots.find(s=>key(s)===key(src)&&s.cls===cls&&s.kind===kind); if(e){if(!e.paths.includes(pi))e.paths=[...e.paths,pi].sort()} else P.slots.push({...src,cls,kind,paths:[pi]})};
-  for(const cls of ["B","I","A","M"])for(const pi of [0,1,2]){const m=find(cls,"main",pi), b=find(cls,"bonus",pi); if(!m||!b||!(b.r[pi]>m.r[pi])||[m,b].some(s=>(P.locked||[]).includes(tuneKey(key(s))))||!wmBonusOk(P.opts,cls,pi,m)||(wmSrcOf(b)==="p"&&wmSrcOf(m)==="n"))continue;   /* (a played song stays the bonus when the main song is new) */
+  for(const cls of ["B","I","A","M"])for(const pi of [0,1,2]){const m=find(cls,"main",pi), b=find(cls,"bonus",pi); if(!m||!b||!(b.r[pi]>m.r[pi])||[m,b].some(s=>(P.locked||[]).includes(tuneKey(key(s))))||!wmBonusOk(P.opts,cls,pi,m)||(wmSrcOf(b)==="p"&&wmSrcOf(m)==="n"&&!(wmPromo(cls,b.r[pi])&&!wmPromo(cls,m.r[pi]))))continue;   /* (a played song stays the bonus when the main song is new, unless only the played one is a promotion opportunity) */
     if(m.paths.length===b.paths.length&&m.paths.every(q=>b.paths.includes(q)&&b.r[q]>=m.r[q])){m.kind="bonus"; b.kind="main"; continue}
     m.paths=m.paths.filter(q=>q!==pi); b.paths=b.paths.filter(q=>q!==pi); put(b,cls,"main",pi); put(m,cls,"bonus",pi)}
   P.slots=P.slots.filter(s=>s.paths.length); return wmMerge(P)}
@@ -8528,13 +8528,17 @@ function wmFillBonus(o,mkPool,used,open,args){const out=[], none=[], G={};
 function wmBonusRanked(pi,cls){const W=[3,2,1,0].map(d=>ELO_DONE-d);
   const n=W.map(w=>{const C=(SB.weeks[w]||[]).filter(c=>c[0]===pi&&!c[7]&&/bonus/i.test(c[2])&&cardLv(c[2])===cls); return C.length?Math.max(...C.map(c=>c[6].filter(e=>e[1]!=null&&canWin(e)).length)):null});
   return {W,n,low:n.some(x=>x!=null&&x<=1)}}
+// a promotion opportunity: a song rated high enough in its class that 99%+ (Bass 99.5%+) moves a player up automatically
+// (Beginner 3+, Intermediate 5+, Advanced 7+). It belongs in the main spot first of all.
+const wmPromo=(cls,r)=>r!=null&&((cls==="B"&&r>=3)||(cls==="I"&&r>=5)||(cls==="A"&&r>=7));
 // a song played before is better as a bonus song when a new song can take its main spot: each main pick that was played before
 // (God of… aside, which has no bonus) moves to its bonus spot when that spot is open and takes played songs, and a never-played
 // song that leaves nothing unused takes the main spot. Locked songs stay where they are.
 function wmPlayedToBonus(Q,pool){if(!Q.opts||!Q.opts.bonus)return; const key=s=>tuneKey(`${s.a} - ${s.t}`), used=new Set(Q.slots.map(key)), L=new Set(Q.locked||[]);
   const O=new Set(wmEmpty(Q,"bonus").map(o=>o.pi+"|"+o.cls)), fresh=pool.filter(x=>wmSrcOf(x)==="n");
   for(const s of Q.slots.slice()){if(s.kind!=="main"||wmSrcOf(s)!=="p"||L.has(key(s))||!s.paths.every(pi=>O.has(pi+"|"+s.cls)&&wmBonusOk(Q.opts,s.cls,pi,s)))continue;
-    const before=new Set(used), F=wmFill(fresh,used,"main",s.paths.map(pi=>({pi,cls:s.cls})),false,true);
+    const pr=s.paths.filter(pi=>wmPromo(s.cls,s.r[pi]));   /* (a promotion opportunity only gives way to a new song that's one too) */
+    const before=new Set(used), F=wmFill(pr.length?fresh.filter(x=>pr.every(pi=>wmPromo(s.cls,x.r[pi]))):fresh,used,"main",s.paths.map(pi=>({pi,cls:s.cls})),false,true);
     if(F.none.length){used.clear(); before.forEach(k=>used.add(k)); continue}   /* (only when a new song takes all of it) */
     s.kind="bonus"; s.paths.forEach(pi=>O.delete(pi+"|"+s.cls)); Q.slots.push(...F.out);
     Q.none=(Q.none||[]).filter(n=>!(n.kind==="bonus"&&n.cls===s.cls&&s.paths.includes(n.pi)))}}
