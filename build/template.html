@@ -8393,9 +8393,15 @@ const wmSpareTxt=x=>x&&x.sp&&x.sp.some(Boolean)?` · spare: ${x.sp.map((w,pi)=>w
 function wmOld(rnd,last){const on=new Set([...((WM_DATA&&WM_DATA.songs)||[]),...((WM_DATA&&WM_DATA.spare)||[])].map(s=>tuneKey(`${s[0]} - ${s[1]}`)));
   return ((WM_DATA&&WM_DATA.old)||[]).map(o=>{const i=o[0].indexOf(" - "), k=tuneKey(o[0]), lp=Math.max(last[k]||0,o[3]||0)||null;
     return {a:i>0?o[0].slice(0,i):o[0],t:i>0?o[0].slice(i+3):"",au:"",r:o[1],te:"",k,lp,tier:lp&&lp<=TW_MAX-52?1:2,fav:false,cf:0,rn:rnd(),id:o[2]}}).filter(x=>!on.has(x.k))}
-// God of… can also take songs played over a year ago from Songs Played (not on the Song Selection List): only their paths rated
-// 10 count, so they fill God of… spots and nothing else
-const wmOldGod=(rnd,last)=>wmOld(rnd,last).map(x=>({...x,r:x.r.map(v=>v!=null&&wmCls(v)==="G"?v:null)})).filter(x=>x.r.some(v=>v!=null));
+// God of… can also take songs played over a year ago from SSL - Played (not on the Song Selection List or the spare tab; its
+// CDLC-not-found rows are left out by the build): only their paths rated 10 count, so they fill God of… spots and nothing else.
+// Until the build has SSL - Played's songs, the Songs Played tab's are used.
+function wmOldGod(rnd,last){const D=WM_DATA&&WM_DATA.played; if(!D)return wmOld(rnd,last).map(x=>({...x,r:x.r.map(v=>v!=null&&wmCls(v)==="G"?v:null)})).filter(x=>x.r.some(v=>v!=null));
+  const on=new Set([...((WM_DATA&&WM_DATA.songs)||[]),...((WM_DATA&&WM_DATA.spare)||[])].map(s=>tuneKey(`${s[0]} - ${s[1]}`)));
+  return D.map(s=>{const k=tuneKey(`${s[0]} - ${s[1]}`), lp=Math.max(last[k]||0,s[8]||0)||null, r=(s[3]||[]).map(v=>v!=null&&wmCls(v)==="G"?v:null);
+    if(!TUNINGS[k]&&(s[9]||[]).some(Boolean))TUNINGS[k]=s[9];   // (its tunings, for the pick's line)
+    return {a:s[0],t:s[1],au:s[2]||"",r,te:s[5]||"",te2:s[6]||"",ln:((/\/cdlc\/(\d+)/.exec(s[4]||"")||[])[1])||"",k,lp,tier:lp&&lp<=TW_MAX-52?1:2,fav:false,cf:0,rn:rnd()}})
+    .filter(x=>!on.has(x.k)&&x.r.some(v=>v!=null))}
 // blocked artists
 const wmLow=L=>(L||[]).map(x=>String(x).toLowerCase().trim());
 function wmBlockedX(x){const A=wmLow((WM.opts||{}).blockArt); return A.includes((x.a||"").toLowerCase().trim())}

@@ -187,9 +187,11 @@ try:
         print("songsel: couldn't read Songs Played for the Week Maker:", e); old = []
     # the SSL - Played tab (Song Selection List rows moved there once played): each song's row, for the 📄 Played pill
     # {song key: row}. The header row is the one with Artist / Title in B and C, so it still works once a row is added above it.
-    sslplayed = {}
+    # Also its songs for God of… ([artist, title, charter, ratings (each path from both testers' boxes), link, submitter, second
+    # tester, row, last week played, tunings]), leaving out ones whose CDLC can't be found.
+    sslplayed, played = {}, []
     try:
-        qurl = f"https://docs.google.com/spreadsheets/d/{SSL_ID}/gviz/tq?tqx=out:csv&headers=0&sheet={urllib.parse.quote('SSL - Played')}"
+        qurl = f"https://docs.google.com/spreadsheets/d/{SSL_ID}/export?format=csv&gid=2034139858"
         qtext = urllib.request.urlopen(qurl, timeout=60).read().decode("utf-8")
         if qtext.lstrip().startswith("<"): raise ValueError("not shared (got a sign-in page)")
         qrows = list(csv.reader(io.StringIO(qtext)))
@@ -197,11 +199,17 @@ try:
         for ri, r in enumerate(qrows[qh + 1:], start=qh + 2):
             a, t = (r[1].strip() if len(r) > 1 else ""), (r[2].strip() if len(r) > 2 else "")
             if a and t: sslplayed[re.sub(r"[^a-z0-9]+", " ", f"{a} - {t}".lower()).strip()] = ri   # (the latest row wins)
-        print(f"songsel: {len(sslplayed)} songs in SSL - Played")
+            q = lambda i: (r[i].strip() if i < len(r) else "")
+            if not a or not t or re.search(r"cdlc not found", q(7) + " " + q(12), re.I): continue
+            rt = [_rating(q(4 + p), q(8 + p)) for p in range(3)]
+            if not any(x is not None for x in rt): continue
+            lw = int(q(20)) if re.fullmatch(r"\d+", q(20)) else max([int(x) for x in re.findall(r"\d+", q(19))] or [0])
+            played.append([a, t, q(18), rt, q(3), q(0), q(11), ri, lw, [q(15), q(16), q(17)]])
+        print(f"songsel: {len(sslplayed)} songs in SSL - Played, {len(played)} rated")
     except Exception as e:
         print("songsel: couldn't read SSL - Played:", e)
-        try: sslplayed = (json.load(open(wcache)) or {}).get("sslplayed", {})
-        except Exception: sslplayed = {}
+        try: sslplayed, played = (json.load(open(wcache)) or {}).get("sslplayed", {}), (json.load(open(wcache)) or {}).get("played", [])
+        except Exception: sslplayed, played = {}, []
     # spare arrangements (the "SSL - spare arrangements" tab): songs already played on some paths, whose other arrangements are
     # still free. A path marked "w386" was used in week 386 and isn't needed again; a rated path is free to use, even when the song
     # was played within the last year. A used path is free again once that week is over a year ago (the page decides, by the
@@ -244,7 +252,7 @@ try:
         print("songsel: couldn't read the spare arrangements for the Week Maker:", e)
         try: spare = (json.load(open(wcache)) or {}).get("spare", [])
         except Exception: spare = []
-    wm = {"from": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="minutes"), "songs": songs, "old": old, "test": test, "spare": spare, "sslplayed": sslplayed}
+    wm = {"from": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="minutes"), "songs": songs, "old": old, "test": test, "spare": spare, "sslplayed": sslplayed, "played": played}
     json.dump(wm, open(wcache, "w"))
     print(f"songsel: {len(songs)} songs for the Week Maker, {len(test)} waiting on a rating")
 except Exception as e:
