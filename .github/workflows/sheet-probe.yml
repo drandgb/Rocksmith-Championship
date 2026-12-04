@@ -11,7 +11,7 @@ jobs:
       - uses: actions/checkout@v4
         with: {path: probe}
       - run: |
-          curl -sL "https://docs.google.com/spreadsheets/d/1L3EM39gDql2n6fcCgh_aQiNeJBmbgiuU2TgweNqZc_g/export?format=csv&gid=1387467190" > x.csv
-          curl -sL "https://docs.google.com/spreadsheets/d/1L3EM39gDql2n6fcCgh_aQiNeJBmbgiuU2TgweNqZc_g/htmlview" | grep -o 'id="sheet-button-[0-9]*"[^<]*<[^>]*>[^<]*' | head -40 || true
-          curl -sL "https://docs.google.com/spreadsheets/d/1L3EM39gDql2n6fcCgh_aQiNeJBmbgiuU2TgweNqZc_g/htmlview" | grep -oE 'gid=[0-9]+|>[^<>]{2,40}</a></li>' | sort -u | head -60 || true
+          B="https://docs.google.com/spreadsheets/d/1HzgY90kLwyGqzJ-R64v8lmpeQMMhhxwGwUlenepIgms"
+          curl -sL "$B/export?format=csv&gid=714157890" > songs_played.csv
+          curl -sL "$B/export?format=csv&gid=2034139858" > ssl_played.csv
           python3 probe/probe.py
