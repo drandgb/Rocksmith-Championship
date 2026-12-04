@@ -145,6 +145,7 @@ try:
     cc = next((i for i, c in enumerate(h) if "comment" in c and "extra" not in c), None)
     ec = next((i for i, c in enumerate(h) if "extra" in c), None)   # Extra comments (column M): other testers' comments
     cm = lambda g: "\n".join(x for x in (g(cc), g(ec)) if x)   # a song's comments: Comment, then Extra comments
+    tcols = [next((i for i, c in enumerate(h) if c.startswith("tun") and pn in c), None) for pn in ("lead", "rhythm", "bass")]   # Tuning Lead / Rhythm / Bass (P–R)
     songs, test = [], []
     for ri, r in enumerate(rows[hdr + 1:], start=hdr + 2):
         g = lambda i: (r[i].strip() if i is not None and i < len(r) else "")
@@ -156,8 +157,8 @@ try:
         if q:   # an arrangement still untested ("?"): not suggested, but kept for the Week Maker's Needs testing list,
             # with which arrangements are "?", the song's row in the sheet (for the link straight to it), each tester's boxes as
             # written (E, F, G and I, J, K: which ones a host can still fill) and the comments
-            test.append([a, t, g(ca), rt, g(cd), g(0), g(3), g(11), q, ri, [g(4), g(5), g(6), g(8), g(9), g(10)], cm(g)]); continue
-        songs.append([a, t, g(ca), rt, g(cd), g(0), g(3), g(11), cm(g), ri, [g(4), g(5), g(6), g(8), g(9), g(10)]])   # (then its row in the sheet and each tester's boxes, for Rate / comment)   # (the last item: the song's comments in the sheet)   # (the last item: the second tester, when there is one)   # ... the initial tester (for the rating confidence) and the download link as written in the sheet
+            test.append([a, t, g(ca), rt, g(cd), g(0), g(3), g(11), q, ri, [g(4), g(5), g(6), g(8), g(9), g(10)] + [g(c) for c in tcols], cm(g)]); continue
+        songs.append([a, t, g(ca), rt, g(cd), g(0), g(3), g(11), cm(g), ri, [g(4), g(5), g(6), g(8), g(9), g(10)] + [g(c) for c in tcols]])   # (then its row in the sheet and each tester's boxes, for Rate / comment)   # (the last item: the song's comments in the sheet)   # (the last item: the second tester, when there is one)   # ... the initial tester (for the rating confidence) and the download link as written in the sheet
     if len(songs) < 50: raise ValueError(f"only {len(songs)} songs found")
     # songs already played (the Songs Played tab), for the option to fill empty bonus spots with songs played over a year ago:
     # [song, [Lead, Rhythm, Bass ratings, each from the latest row that has it], download link id, last week played]. Songs marked as
