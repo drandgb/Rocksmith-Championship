@@ -8589,7 +8589,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-wmsslnf]")
 function wmSslForm(x){const me=((ACCT.claim&&ACCT.claim.status==="approved"&&ACCT.claim.player)||"").toLowerCase(), first=me&&me===String(x.te||"").toLowerCase(), raw=x.raw||[], open=v=>!v||(/\?/.test(v)&&!/\d/.test(v));
   const box=pi=>{const t1=String(raw[pi]||""), b=first?t1:String(raw[3+pi]||"");
     if(t1.trim().toUpperCase()==="X")return `<span class="dim">no ${PATHS[pi]} arrangement</span>`;
-    return open(b.trim())?`<input type="text" inputmode="decimal" maxlength="4" data-wmsslr="${pi}" placeholder="1–10" aria-label="Your ${PATHS[pi]} rating">`:`<span class="dim">rated ${esc(b)}</span>`};
+    return open(b.trim())?`<input type="text" inputmode="decimal" maxlength="4" data-wmsslr="${pi}" placeholder="1–10" title="A whole number or a .5 from 1 to 10 (like 4 or 4.5)" aria-label="Your ${PATHS[pi]} rating">`:`<span class="dim">rated ${esc(b)}</span>`};
   const r=WM_SSL.res;
   return `<span class="wmssl">${[0,1,2].map(pi=>`<label style="--pc:${PATH_C[pi]}"><b>${PATHS[pi]}</b> ${box(pi)}</label>`).join("")}
     <textarea id="wmsslc" rows="2" maxlength="500" placeholder="Add a comment (added after the ones already there)"></textarea>
@@ -8602,8 +8602,8 @@ function wmSslItem(key){const k=String(key||"").split("@")[0]; if(!k)return null
   const s=((WM_DATA&&WM_DATA.songs)||[]).find(y=>tuneKey(`${y[0]} - ${y[1]}`)===k); return s&&s[10]?{a:s[0],t:s[1],te:s[5]||"",row:s[9]||0,raw:s[10],k:key}:null}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-wmssl]"); if(!b||!WM||WM_SSL.busy)return; WM_SSL={k:WM_SSL.k===b.dataset.wmssl?"":b.dataset.wmssl,busy:false,res:null}; acctDraw()});
 document.addEventListener("click",async e=>{const b=e.target.closest("[data-wmsslgo]"); if(!b||!WM||WM_SSL.busy||!hostRunOk())return; const x=wmSslItem(WM_SSL.k); if(!x)return;
-  const f=b.closest(".wmssl"), rate={}; f.querySelectorAll("[data-wmsslr]").forEach(i=>{const v=i.value.trim(); if(v)rate[i.dataset.wmsslr]=v}); const comment=(f.querySelector("#wmsslc")||{}).value||"";
-  for(const [pi,v] of Object.entries(rate))if(!/^\d{1,2}([.,]\d)?$/.test(v)||+v.replace(",",".")<1||+v.replace(",",".")>10){WM_SSL.res={ok:false,error:`${PATHS[pi]}: a rating is a number from 1 to 10 (one decimal at most).`}; acctDraw(); return}
+  const f=b.closest(".wmssl"), rate={}; f.querySelectorAll("[data-wmsslr]").forEach(i=>{const v=i.value.trim().replace(",","."); if(v)rate[i.dataset.wmsslr]=v}); const comment=(f.querySelector("#wmsslc")||{}).value||"";
+  for(const [pi,v] of Object.entries(rate))if(!/^(10|[1-9])(\.5)?$/.test(v)||+v>10){WM_SSL.res={ok:false,error:`${PATHS[pi]}: a rating is a whole number or a .5 from 1 to 10 (like 4 or 4.5).`}; acctDraw(); return}
   if(!Object.keys(rate).length&&!comment.trim()){WM_SSL.res={ok:false,error:"Type a rating or a comment."}; acctDraw(); return}
   if(!confirm(`Write to the Song Selection List for ${x.a} - ${x.t}?${Object.keys(rate).length?"\n"+Object.entries(rate).map(([pi,v])=>`${PATHS[pi]}: ${v}`).join(", "):""}${comment.trim()?`\nComment: “${comment.trim()}”`:""}`))return;
   WM_SSL.busy=true; WM_SSL.res=null; acctDraw();
