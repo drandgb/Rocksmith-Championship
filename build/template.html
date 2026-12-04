@@ -8645,7 +8645,12 @@ function wmTestSection(P){const L=wmTest(P), n=((WM_DATA&&WM_DATA.test)||[]).len
   const SSL=`https://docs.google.com/spreadsheets/d/1HzgY90kLwyGqzJ-R64v8lmpeQMMhhxwGwUlenepIgms/edit?gid=783523676#gid=783523676`, tune=(x,pi)=>{try{return tuneOf(`${x.a} - ${x.t}`,pi)}catch(e){return ""}};
   const show=WM_DET.testAll?L:L.slice(0,20), conf=wmConf();
   // held-back songs by this year's crowd favorite bands (those not already listed above)
-  const CY=wmCrowdYear(), inL=new Set(L.map(x=>x.k)), CF=wmTest(P,true).filter(x=>!inL.has(x.k)&&CY.set.has(String(x.a).toLowerCase().replace(/\s+/g," ").trim()));
+  const CY=wmCrowdYear(), inL=new Set(L.map(x=>x.k)), CF=wmTest(P,true).filter(x=>!inL.has(x.k)&&CY.set.has(String(x.a).toLowerCase().replace(/\s+/g," ").trim())),
+    // crowd favorites go from the band's lowest average difficulty to the highest: its average on the paths this song needs
+    // rated, or on all its paths when it has none there; bands with no average yet go last
+    BA=wmBandAvg(), cfAvg=x=>{const o=BA[String(x.a).toLowerCase().trim()]; if(!o)return Infinity; const av=ps=>{const v=ps.filter(pi=>o.p[pi][1]).map(pi=>o.p[pi][0]/o.p[pi][1]); return v.length?v.reduce((t,y)=>t+y,0)/v.length:null};
+      const q=av(x.q||[]); return q!=null?q:av([0,1,2])??Infinity};
+  CF.sort((a,b)=>{const A=cfAvg(a), B=cfAvg(b); return (A===B?0:A-B)||`${a.a} - ${a.t}`.localeCompare(`${b.a} - ${b.t}`)});
   const row=x=>{const tu=[...new Set(x.f.map(pi=>tune(x,pi)).filter(Boolean))];
     return `<li><span class="wmp">${[0,1,2].map(pi=>x.q.includes(pi)?`<span class="wmq" title="${PATHS[pi]}: not rated yet"><b>${"LRB"[pi]}</b><i>?</i></span>`:`<span class="${x.r[pi]!=null?"on":""}"${x.r[pi]!=null?` title="${PATHS[pi]} ${x.r[pi]}: ${WM_CLS[wmCls(x.r[pi])]}"`:""}><b>${"LRB"[pi]}</b><i>${x.r[pi]!=null?x.r[pi]:""}</i></span>`).join("")}</span>
       <span class="wmbtns">${x.row?`<a class="btn ghost small" href="${SSL.replace("gid=783523676#gid=783523676",`gid=${x.gid}#gid=${x.gid}&range=A${x.row}`)}" target="_blank" rel="noopener" title="Open the Song Selection List${x.sp?"'s spare arrangements tab":""} at this song (row ${x.row})">📄 Open in SSL</a>`:""}${x.raw&&hostRunOk()?`<button type="button" class="btn ghost small" data-wmssl="${esc(x.k)}" aria-expanded="${WM_SSL.k===x.k}" title="Add your ratings or a comment to this song in the Song Selection List">✏️ Rate / comment</button>`:""}</span>
