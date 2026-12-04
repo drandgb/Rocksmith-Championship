@@ -10244,7 +10244,7 @@ function acctDraw(msg,err){
   if(ACCT.tab===ACCT.lastTab){dlg.scrollTop=keep[0];b.scrollTop=keep[1]} ACCT.lastTab=ACCT.tab;
   if(ACCT.tab==="me"&&ACCT.claim&&ACCT.claim.status==="approved")acctMount(ACCT.claim.player);
   if(ACCT.tab==="banner")bnMount(ACCT.claim.player);
-  if(ACCT.tab==="admin"||ACCT.tab==="host")admFold(b);
+  if(ACCT.tab==="admin"||ACCT.tab==="host"||ACCT.tab==="me")admFold(b);   // (every section on these tabs folds down to its title, remembered on this device)
 }
 // Admin and Host tabs: each section's orange title hides or shows what's under it (like This Week's download box), remembered on this device
 const ADM_FOLD="rs-admfold", admFolds=()=>{try{return JSON.parse(lsGet(ADM_FOLD)||"[]")}catch(e){return []}};
@@ -10272,7 +10272,7 @@ $("view-thisweek").addEventListener("click",e=>{const t=e.target.closest(".twfol
   if(t.closest("a,button,select,input,[data-goplayer]")&&!t.classList.contains("twfarw"))return; e.preventDefault(); e.stopPropagation();
   const k=sec.dataset.twfold, F=twFolds(), i=F.indexOf(k); if(i<0)F.push(k); else F.splice(i,1); lsSet(TW_FOLD,F.length?JSON.stringify(F):null); twFold()},true);
 // sections that redraw on their own (logs loading, ratings changing) get their title control back straight away
-{let q=0; new MutationObserver(()=>{if(q||!(ACCT.tab==="admin"||ACCT.tab==="host"))return; q=requestAnimationFrame(()=>{q=0; try{admFold($("acctbody"))}catch(e){}})}).observe($("acctbody"),{childList:true,subtree:true})}
+{let q=0; new MutationObserver(()=>{if(q||!(ACCT.tab==="admin"||ACCT.tab==="host"||ACCT.tab==="me"))return; q=requestAnimationFrame(()=>{q=0; try{admFold($("acctbody"))}catch(e){}})}).observe($("acctbody"),{childList:true,subtree:true})}
 $("acctbody").addEventListener("change",async e=>{const t=e.target.closest("[data-rmset]"); if(!t)return;
   const n=t.dataset.player, row=t.closest("li"), show=row.querySelector('[data-rmset="show"]').checked, carry=row.querySelector('[data-rmset="carry"]').checked, keep=row.querySelector('[data-rmset="keep"]').checked;
   const {error}=await ACCT.sb.rpc("set_removed_claim",{p_player:n,p_hide:!show,p_carry:carry,p_keep:keep}); if(error){alert("Couldn't save: "+error.message)}
