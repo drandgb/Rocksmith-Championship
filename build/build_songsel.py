@@ -140,10 +140,10 @@ try:
     rows = list(csv.reader(io.StringIO(text)))
     hdr = next(i for i, r in enumerate(rows[:6]) if len(r) > 2 and r[1].strip().lower() == "artist" and r[2].strip().lower() == "title")
     h = [(c or "").strip().lower() for c in rows[hdr]]
-    ca = next((i for i, c in enumerate(h) if "author" in c), None)
+    ca = next((i for i, c in enumerate(h) if "charter" in c or "author" in c), None)
     cd = next((i for i, c in enumerate(h) if "date added" in c), None)
-    cc = next((i for i, c in enumerate(h) if "comment" in c and "extra" not in c), None)
-    ec = next((i for i, c in enumerate(h) if "extra" in c), None)   # Extra comments (column M): other testers' comments
+    cc = next((i for i, c in enumerate(h) if "comment" in c and "extra" not in c and "additional" not in c), None)
+    ec = next((i for i, c in enumerate(h) if "comment" in c and ("additional" in c or "extra" in c)), None)   # Additional comments (column M): other testers' comments
     cm = lambda g: "\n".join(x for x in (g(cc), g(ec)) if x)   # a song's comments: Comment, then Extra comments
     tcols = [next((i for i, c in enumerate(h) if c.startswith("tun") and pn in c), None) for pn in ("lead", "rhythm", "bass")]   # Tuning Lead / Rhythm / Bass (P–R)
     songs, test = [], []
@@ -216,7 +216,7 @@ try:
         srows = list(csv.reader(io.StringIO(stext)))
         sh = next(i for i, r in enumerate(srows[:6]) if len(r) > 2 and r[1].strip().lower() == "artist" and r[2].strip().lower() == "title")
         hh = [(c or "").strip().lower() for c in srows[sh]]
-        sau = next((i for i, c in enumerate(hh) if "author" in c), 18)   # (the tab author column has no header: column S)
+        sau = next((i for i, c in enumerate(hh) if "charter" in c or "author" in c), 18)   # (the tab author column has no header: column S)
         seen, oldr = set(), {re.sub(r"[^a-z0-9]+", " ", o[0].lower()).strip(): o[1] for o in old}
         for ri, r in enumerate(srows[sh + 1:], start=sh + 2):
             g = lambda i: (r[i].strip() if i is not None and i < len(r) else "")
