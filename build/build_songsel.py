@@ -158,7 +158,7 @@ try:
             # with which arrangements are "?", the song's row in the sheet (for the link straight to it), each tester's boxes as
             # written (E, F, G and I, J, K: which ones a host can still fill) and the comments
             test.append([a, t, g(ca), rt, g(cd), g(0), g(3), g(11), q, ri, [g(4), g(5), g(6), g(8), g(9), g(10)] + [g(c) for c in tcols], cm(g)]); continue
-        songs.append([a, t, g(ca), rt, g(cd), g(0), g(3), g(11), cm(g), ri, [g(4), g(5), g(6), g(8), g(9), g(10)] + [g(c) for c in tcols]])   # (then its row in the sheet and each tester's boxes, for Rate / comment)   # (the last item: the song's comments in the sheet)   # (the last item: the second tester, when there is one)   # ... the initial tester (for the rating confidence) and the download link as written in the sheet
+        songs.append([a, t, g(ca), rt, g(cd), g(0), g(3), g(11), cm(g), ri, [g(4), g(5), g(6), g(8), g(9), g(10)] + [g(c) for c in tcols]])   # (then its row in the sheet and each tester's boxes, for Edit entry)   # (the last item: the song's comments in the sheet)   # (the last item: the second tester, when there is one)   # ... the initial tester (for the rating confidence) and the download link as written in the sheet
     if len(songs) < 50: raise ValueError(f"only {len(songs)} songs found")
     # songs already played (the Songs Played tab), for the option to fill empty bonus spots with songs played over a year ago:
     # [song, [Lead, Rhythm, Bass ratings, each from the latest row that has it], download link id, last week played]. Songs marked as
@@ -214,7 +214,7 @@ try:
             seen.add(k)
             q = [p for p in range(3) if not used[p] and _untested(g(4 + p), g(8 + p))]
             if q:   # a free arrangement still untested ("?"): held back like on the main list, into Needs testing (no tester
-                # boxes: Rate / comment only writes to the main list), with the tab's used weeks so the page knows it's a spare song
+                # boxes: Edit entry only writes to the main list), with the tab's used weeks so the page knows it's a spare song
                 test.append([a, t, g(sau), rt, g(13), g(0), g(3), g(11), q, ri, None, g(7), used, ur]); continue
             spare.append([a, t, g(sau), rt, g(13), g(0), g(3), g(11), g(7), ri, used, ur])
         print(f"songsel: {len(spare)} songs with spare arrangements for the Week Maker, {sum(1 for x in test if len(x) > 12)} waiting on a rating")
