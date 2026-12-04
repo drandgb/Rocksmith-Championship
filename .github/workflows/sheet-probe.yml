@@ -1,0 +1,24 @@
+name: sheet-probe
+on:
+  push:
+    branches: [draft-sheetprobe]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          B="https://docs.google.com/spreadsheets/d/1HzgY90kLwyGqzJ-R64v8lmpeQMMhhxwGwUlenepIgms"
+          curl -sL "$B/export?format=csv&gid=2034139858" > g.csv
+          curl -sL "$B/export?format=csv&gid=783523676" > ssl.csv
+          curl -sL "$B/gviz/tq?tqx=out:csv&headers=0&sheet=SSL%20-%20Played" > sp.csv
+          curl -sL "$B/gviz/tq?tqx=out:csv&headers=0&sheet=Songs%20Played" > songsp.csv
+          python3 - <<'PY'
+          import csv
+          for f,n in (("g.csv","gid 2034139858"),("ssl.csv","Song Selection List (gid 783523676)"),("sp.csv","SSL - Played"),("songsp.csv","Songs Played")):
+              t=open(f,encoding="utf-8",errors="replace").read()
+              if t.lstrip().startswith("<"): print("==",n,": not readable"); continue
+              R=list(csv.reader(t.splitlines()))
+              print("==",n,"rows",len(R))
+              for i,r in enumerate(R[:4]): print(i+1,[c.replace("\n"," / ")[:28] for c in r[:22]])
+              print("last",len(R),[c[:28] for c in R[-1][:22]])
+          PY
