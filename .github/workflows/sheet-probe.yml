@@ -8,6 +8,13 @@ jobs:
     steps:
       - run: |
           B="https://docs.google.com/spreadsheets/d/1HzgY90kLwyGqzJ-R64v8lmpeQMMhhxwGwUlenepIgms"
-          curl -sL "$B/export?format=csv&gid=714157890" > sp.csv
-          curl -sL "$B/export?format=csv&gid=2034139858" > pl.csv
-          curl -sL "https://raw.githubusercontent.com/drandgb/Rocksmith-Championship/$GITHUB_SHA/probe.py" > probe.py && python3 probe.py
+          mkdir out
+          curl -sL "$B/export?format=csv&gid=714157890" > out/songs_played.csv
+          curl -sL "$B/export?format=csv&gid=2034139858" > out/ssl_played.csv
+          curl -sL "$B/export?format=csv&gid=783523676" > out/ssl.csv
+          curl -sL "$B/export?format=csv&gid=1528231165" > out/spare.csv
+          wc -l out/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tabs
+          path: out
