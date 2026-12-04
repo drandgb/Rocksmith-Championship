@@ -185,6 +185,23 @@ try:
         print(f"songsel: {len(old)} played songs for the Week Maker" + (f" (e.g. {old[-1][0]}: Week {old[-1][3]}, row {old[-1][4]})" if old else ""))
     except Exception as e:
         print("songsel: couldn't read Songs Played for the Week Maker:", e); old = []
+    # the SSL - Played tab (Song Selection List rows moved there once played): each song's row, for the 📄 Played pill
+    # {song key: row}. The header row is the one with Artist / Title in B and C, so it still works once a row is added above it.
+    sslplayed = {}
+    try:
+        qurl = f"https://docs.google.com/spreadsheets/d/{SSL_ID}/gviz/tq?tqx=out:csv&headers=0&sheet={urllib.parse.quote('SSL - Played')}"
+        qtext = urllib.request.urlopen(qurl, timeout=60).read().decode("utf-8")
+        if qtext.lstrip().startswith("<"): raise ValueError("not shared (got a sign-in page)")
+        qrows = list(csv.reader(io.StringIO(qtext)))
+        qh = next(i for i, r in enumerate(qrows[:6]) if len(r) > 2 and r[1].strip().lower() == "artist" and r[2].strip().lower() == "title")
+        for ri, r in enumerate(qrows[qh + 1:], start=qh + 2):
+            a, t = (r[1].strip() if len(r) > 1 else ""), (r[2].strip() if len(r) > 2 else "")
+            if a and t: sslplayed[re.sub(r"[^a-z0-9]+", " ", f"{a} - {t}".lower()).strip()] = ri   # (the latest row wins)
+        print(f"songsel: {len(sslplayed)} songs in SSL - Played")
+    except Exception as e:
+        print("songsel: couldn't read SSL - Played:", e)
+        try: sslplayed = (json.load(open(wcache)) or {}).get("sslplayed", {})
+        except Exception: sslplayed = {}
     # spare arrangements (the "SSL - spare arrangements" tab): songs already played on some paths, whose other arrangements are
     # still free. A path marked "w386" was used in week 386 and isn't needed again; a rated path is free to use, even when the song
     # was played within the last year. A used path is free again once that week is over a year ago (the page decides, by the
@@ -222,7 +239,7 @@ try:
         print("songsel: couldn't read the spare arrangements for the Week Maker:", e)
         try: spare = (json.load(open(wcache)) or {}).get("spare", [])
         except Exception: spare = []
-    wm = {"from": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="minutes"), "songs": songs, "old": old, "test": test, "spare": spare}
+    wm = {"from": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="minutes"), "songs": songs, "old": old, "test": test, "spare": spare, "sslplayed": sslplayed}
     json.dump(wm, open(wcache, "w"))
     print(f"songsel: {len(songs)} songs for the Week Maker, {len(test)} waiting on a rating")
 except Exception as e:
