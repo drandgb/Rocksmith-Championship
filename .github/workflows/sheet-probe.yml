@@ -14,6 +14,6 @@ jobs:
           B="https://docs.google.com/spreadsheets/d/1HzgY90kLwyGqzJ-R64v8lmpeQMMhhxwGwUlenepIgms"
           curl -sL "$B/export?format=csv&gid=714157890" > songs_played.csv
           curl -sL "$B/export?format=csv&gid=2034139858" > ssl_played.csv
-          curl -sL "$B/export?format=csv&gid=783523676" > ssl.csv
-          curl -sL "$B/export?format=csv&gid=1528231165" > spare.csv
-          python3 probe/probe.py 540
+
+
+          python3 probe/probe.py
