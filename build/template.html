@@ -854,8 +854,8 @@ span.hrdn{color:var(--s-red)!important}small.eloin{color:var(--s-green)!importan
 .card tr.me{cursor:pointer}
 .card .empty{padding:14px;color:var(--dim);font-size:.85rem}
 .card .aka{display:block;font-size:.7rem;color:var(--dim)}
-.sbrec{color:#ff6fb5;cursor:help;margin-right:3px}.sbrec.cls{color:var(--sc)}
-.sbrec.site{color:#ffd23f;font-size:1em;text-shadow:0 0 4px #ff9f1c,0 0 9px #ff6a00}
+.sbrec{color:var(--t-adv);display:inline-block;background:linear-gradient(90deg,var(--t-beg) 20%,var(--t-int) 40%,var(--t-adv) 60%,var(--t-mas) 80%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;cursor:help;margin-right:3px}.sbrec.cls{background:none;-webkit-text-fill-color:currentColor;color:var(--sc)}
+.sbrec.site{background:none;-webkit-text-fill-color:currentColor;color:#ffd23f;font-size:1em;text-shadow:0 0 4px #ff9f1c,0 0 9px #ff6a00}
 #tw-rec .dt{order:3;flex-basis:100%}
 #tw-rec .recit{display:block;padding:1px 0}
 .twl .recit b{color:var(--pc)}
@@ -5701,7 +5701,7 @@ function sbRender(){
       const marks=(raw.includes("*")?`<span class="mk" data-tip="${MK[e[4]||0]}">*</span>`:"")+(raw.includes("~")?`<span class="mk" data-tip="FreeBird">~</span>`:"");
       const rk=elig&&place<=3?`<span class="rkb" style="--m:${["#f5c84a","#c9d0dc","#d8925a"][place-1]}" title="${["1st","2nd","3rd"][place-1]} among players who can claim the win (their own class)">${i+1}</span>`:(e[4]===1||e[4]===2||(e[4]>=0&&isFB(e)))&&openPlace<=3?`<span class="rkb rko" style="--m:${["#f5c84a","#c9d0dc","#d8925a"][openPlace-1]}" title="${["1st","2nd","3rd"][openPlace-1]} (uncrowned) ${isFB(e)?"as a FreeBird, who can't claim the place":"counting players playing up, who can't claim the place from a lower class"}">${i+1}</span>`:`<span class="rkn">${i+1}</span>`;
       const pct=e[1]==null?"":`<span class="${e[1]>=100?"pct100":""}">${e[1]}%</span>`;
-      // ★ on a score or note streak that set a new personal best (pink), a best in that class only (in its color) or a championship record (glowing)
+      // ★ on a score or note streak that set a new personal best (a rainbow of the class colors), a best in that class only (in its color) or a championship record (glowing)
       const rx=recIx().M.get(e)||{}, recStar=t=>{const r=rx[t];
         if(!r){const q=rx["c"+t]; if(!q)return ""; const cn=q.cl==="G"?"God of…":TIER_NAME[q.cl];   // (a best in this class only: the class's color)
           return `<span class="sbrec cls" style="--sc:${TIER_C[q.cl]}" data-tip="${esc(`Personal best in ${cn}: ${q.n}'s highest ${PATHS[q.pi]} ${q.t==="sc"?"score":"note streak"} in ${cn}, up from ${recNum(q.prev)} (Week ${q.prevW})`)}">★</span>`}
