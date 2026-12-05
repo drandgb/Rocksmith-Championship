@@ -3755,7 +3755,8 @@ function hlParts0(w){eloBuild(); const I=sbIx(), L=[], G1=[], G2=[], G2b=[], G3=
   return out}
 // the first time, the highlights are worked out just after the tab shows (it takes a few seconds), then filled in
 function hlLater(w){setTimeout(()=>{try{hlParts(w)}catch(e){console.error(e)} const el=$("hltext"); if(el&&+el.dataset.w===w)el.innerHTML=hlHtml(w)},60)}
-// a 📰 badge for this week's host and admins once a week has finished, until someone marks its highlights as posted
+// a 📰 badge for this week's host and admins once a week has finished (from the Sunday after), until someone marks its
+// highlights as posted
 // Posted log (Admin tab): Weekly highlights, Friday posts and Messages for players marked as posted, with the week,
 // who marked it and when, newest first
 function hlPostLog(){const G=HM_IMP.log||{}, L=[];
@@ -3772,7 +3773,9 @@ const hlPosted=w=>{try{hmImpLoad(); return (hmImpPosted()[w]||{}).hlposted?((HM_
 // (only once the forum post the highlights go in, Week ELO_DONE+1's, has its link added)
 function hlDue(){try{return acctOn()&&(isCurHost()||!!ACCT.admin)&&hostTab()&&!!SB.weeks[ELO_DONE]&&!!WPOSTS[ELO_DONE+1]&&!hlPosted(ELO_DONE)}catch(e){return false}}
 const hmImpWait=()=>{if(HM_IMP.st!==undefined&&HM_IMP.st!==null)return false; try{hmImpLoad()}catch(e){} return true};   // the posted marks aren't loaded yet
-const hlBadge=()=>!hmImpWait()&&hlDue()?`<span class="nbadge nbemo" data-bk="hl" title="Week ${ELO_DONE} is finished: copy its Weekly highlights into the Week ${ELO_DONE+1} post">📰</span>`:"";
+// the 📰 reminder waits for the Sunday after the week closes (the highlights themselves are there from Saturday)
+const hlRemind=()=>{try{const c=new Date(nyAt(weekAt(ELO_DONE)[1])); c.setHours(24,0,0,0); return Date.now()>=+c}catch(e){return true}};
+const hlBadge=()=>!hmImpWait()&&hlDue()&&hlRemind()?`<span class="nbadge nbemo" data-bk="hl" title="Week ${ELO_DONE} is finished: copy its Weekly highlights into the Week ${ELO_DONE+1} post">📰</span>`:"";
 function hlSection(){const ws=[]; for(let w=ELO_DONE;w>ELO_DONE-6&&w>0;w--)if(SB.weeks[w])ws.push(w); const w=ACCT.hlWeek&&ws.includes(ACCT.hlWeek)?ACCT.hlWeek:ws[0]; if(!w)return ""; const P0=hlPosted(ELO_DONE);
   return `<div class="acctsec hlbox"><h3>Weekly highlights${hlBadge()} <select class="hlsel" data-hlweek>${ws.map(x=>`<option value="${x}"${x===w?" selected":""}>Week ${x}</option>`).join("")}</select></h3>
     <p class="dim">New players, welcome backs, rank-ups, first medals, newcomers' milestones and the season leaders for Week ${w}, ready to copy into the Week ${w+1} post.</p><div id="hltext" class="hlrich" data-w="${w}">${HL_PARTS[w]||(typeof ML_PRE!=="undefined"&&ML_PRE&&ML_PRE.hl&&ML_PRE.hl[w])?hlHtml(w):(hlLater(w),`<p class="dim">Working out Week ${w}'s highlights…</p>`)}</div><div class="row"><button type="button" class="btn ghost" data-hlcopy>Copy</button>${w===ELO_DONE?(P0?`<button type="button" class="btn ghost" disabled title="Marked as posted">Posted ✓</button>`:`<button type="button" class="btn ghost" data-hlposted title="Once it's in the forum: stop the 📰 reminder for Week ${w}">Mark as posted</button>`):""}</div></div>`}
@@ -8200,7 +8203,8 @@ document.addEventListener("click",async e=>{const s=e.target.closest("[data-link
 function cetTxt(t){try{const z=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Berlin",timeZoneName:"short"}).formatToParts(t).find(x=>x.type==="timeZoneName").value;
   return t.toLocaleString(undefined,{timeZone:"Europe/Berlin",weekday:"short",hour:"numeric",minute:"2-digit"})+" "+(/^(CET|CEST)$/.test(z)?z:"CET")}catch(e){return ""}}
 // next week's host (who closes this week) and admins: a ⏰ badge on Saturdays (the day a week closes) until the week close countdown is set
-function cdDue(){try{if(!acctOn()||new Date().getDay()!==6)return false; if(ACCT.admin)return WCLOSE_ON&&!closeFor(TW_MAX); if(!ACCT.claim||ACCT.claim.status!=="approved")return false; const w=TW_MAX, r=WEEKS.find(x=>x[0]===w+1), h=(r&&r[2])||(ACCT.hostSign&&ACCT.hostSign[w+1]&&ACCT.hostSign[w+1].player)||"";
+// (only the Saturday the week closes: not the Saturday a week has just started, when its close is still a week away)
+function cdDue(){try{if(!acctOn()||new Date().getDay()!==6||nyAt(weekAt(TW_MAX)[1])-Date.now()>36*36e5)return false; if(ACCT.admin)return WCLOSE_ON&&!closeFor(TW_MAX); if(!ACCT.claim||ACCT.claim.status!=="approved")return false; const w=TW_MAX, r=WEEKS.find(x=>x[0]===w+1), h=(r&&r[2])||(ACCT.hostSign&&ACCT.hostSign[w+1]&&ACCT.hostSign[w+1].player)||"";
   return WCLOSE_ON&&!!h&&String(h).toLowerCase()===ACCT.claim.player.toLowerCase()&&!closeFor(w)}catch(e){return false}}
 const cdBadge=()=>cdDue()?`<span class="nbadge nbemo" data-bk="cd" title="${ACCT.admin?"The countdown isn't set yet":"You host next week"}: set when Week ${TW_MAX} closes (Week close countdown, Host tab)">⏰</span>`:"";
 function closeSection(){const w=TW_MAX, r=closeFor(w), def=nyAt(weekAt(w)[1]), t=r?new Date(r.ends_at):new Date(def);
