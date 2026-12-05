@@ -7903,7 +7903,7 @@ function hmWelCov(P){const cov={}; Object.keys(P).forEach(k=>{const m=/^sent\|we
 function hmSentFn(w,P){const base=t=>hmIsSent(P,t), cov=hmWelCov(P), WT={}; hmWelcome(w).forEach(x=>WT[x.t]=x); return t=>base(t)||!!(WT[t]&&cov[WT[t].n.toLowerCase()])}
 // a follow-up for paths a player's sent welcome didn't name (they played another path later in the week)
 function hmAlso(w,P){const cov=hmWelCov(P); return hmWelcome(w).map(x=>{const S=x.c&&cov[x.n.toLowerCase()]; if(!S)return null; const nw=[0,1,2].filter(pi=>x.c[pi]&&!S.has(pi)); if(!nw.length)return null;
-  return {n:x.n,c:x.c,nw,t:`@${x.n}, you've also been placed in **${andList(nw.map(pi=>`${TIER_NAME[x.c[pi]]} ${PATHS[pi]}`))}**. Let us know if you prefer to be placed in a different difficulty bracket. 👋`}}).filter(Boolean)}
+  return {n:x.n,c:x.c,nw,t:`@${x.n}, you've also been placed in **${andList(nw.map(pi=>`${TIER_NAME[x.c[pi]]} ${PATHS[pi]}`))}**. Let us know if you prefer to be placed in a different difficulty bracket. ➕`}}).filter(Boolean)}
 // a player's PlayersList classes as the site knows them ("LRB" letters, ? or blank for none), or null if they're not in it
 const hmPlCls=n=>{const k=n.toLowerCase(), p=PLAYERS.find(q=>q[0].toLowerCase()===k); if(p&&p[8])return String(p[8]); const e=Object.entries(PL_NEW).find(([m])=>m.toLowerCase()===k); return e?String(e[1]):null};
 // Change starting class? A player in their first week, already in PlayersList (in the player list, or in PL_NEW while their
@@ -7952,8 +7952,9 @@ const HM_IMP_KEY="rsc-hm-improved", HM_IMP={st:undefined,t:0};   // st: undefine
 function hmImpLocal(){try{return JSON.parse(localStorage.getItem(HM_IMP_KEY)||"{}")}catch(e){return {}}}
 function hmImpPosted(){return HM_IMP.st&&typeof HM_IMP.st==="object"?HM_IMP.st:hmImpLocal()}
 const hmSentKey=t=>"sent|"+String(t).replace(/\*\*/g,"").toLowerCase().replace(/\s+/g," ").trim().slice(0,400);
-// a message marked sent before its emoji changed (👋 added to the welcomes, 😎 for 🎸 in the welcome backs) still counts as sent
-const hmSentOld=t=>hmSentKey(String(t).replace(/ ?👋/g,"").replace(/😎/g,"🎸")), hmIsSent=(P,t)=>!!(P[hmSentKey(t)]||P[hmSentOld(t)]);
+// a message marked sent before its emoji changed (👋 added to the welcomes, ➕ to the "also placed" follow-ups, 😎 for 🎸 in the
+// welcome backs) still counts as sent
+const hmSentOld=t=>hmSentKey(String(t).replace(/ ?(👋|➕)/g,"").replace(/😎/g,"🎸")), hmIsSent=(P,t)=>!!(P[hmSentKey(t)]||P[hmSentOld(t)]);
 document.addEventListener("click",e=>{const b=e.target.closest("[data-hmsent]"); if(!b||b.disabled)return; let parts=[]; try{parts=JSON.parse(b.dataset.hmparts||"[]")}catch(x){}
   hmImpMark(+b.dataset.hmsent,[b.dataset.hmt,...parts].map(hmSentKey)); hmRedraw()});   // a joined message marks each of its parts too
 // the Host tab's label with its badges (redrawn whole once the posted marks have loaded, whichever tab is open)
