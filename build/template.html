@@ -854,7 +854,7 @@ span.hrdn{color:var(--s-red)!important}small.eloin{color:var(--s-green)!importan
 .card tr.me{cursor:pointer}
 .card .empty{padding:14px;color:var(--dim);font-size:.85rem}
 .card .aka{display:block;font-size:.7rem;color:var(--dim)}
-.sbrec{color:var(--t-adv);display:inline-block;background:linear-gradient(90deg,var(--t-beg) 20%,var(--t-int) 40%,var(--t-adv) 60%,var(--t-mas) 80%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;cursor:help;margin-right:3px}.sbrec.cls{background:none;-webkit-text-fill-color:currentColor;color:var(--sc)}
+.sbrec{color:var(--t-adv);display:inline-block;background:linear-gradient(90deg,var(--t-beg) 20%,var(--t-int) 40%,var(--t-adv) 60%,var(--t-mas) 80%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;cursor:help;margin-right:3px}.recls{color:var(--sc);font-size:.78em;font-weight:700;border:1px solid var(--sc);border-radius:4px;padding:0 4px;margin-left:4px;white-space:nowrap}.sbrec.cls{background:none;-webkit-text-fill-color:currentColor;color:var(--sc)}
 .sbrec.site{background:none;-webkit-text-fill-color:currentColor;color:#ffd23f;font-size:1em;text-shadow:0 0 4px #ff9f1c,0 0 9px #ff6a00}
 #tw-rec .dt{order:3;flex-basis:100%}
 #tw-rec .recit{display:block;padding:1px 0}
@@ -4368,6 +4368,10 @@ function recIx(){if(REC_IX)return REC_IX; const M=new Map(), W={}, me={}, all={}
 function recWeek(w){const g={}; (recIx().W[w]||[]).forEach(r=>{const k=r.n.toLowerCase()+"|"+r.pi+"|"+r.t, x=g[k];
     if(!x)g[k]={...r}; else{if(r.v>x.v)Object.assign(x,{v:r.v,c:r.c,e:r.e,w:r.w}); x.site=x.site||r.site}});
   return Object.values(g)}
+// a week's bests in a class (not overall bests, which recWeek has): one per player, path, class and kind, the best of the week
+function recWeekCls(w){const g={}; recIx().M.forEach(m=>["csc","cst"].forEach(k=>{const r=m[k]; if(!r||r.w!==w)return; const key=r.n.toLowerCase()+"|"+r.pi+"|"+r.cl+"|"+r.t, x=g[key];
+    if(!x||r.v>x.v)g[key]={...r,prev:x&&x.prev<r.prev?x.prev:r.prev,prevW:x&&x.prev<r.prev?x.prevW:r.prevW}}));
+  return Object.values(g)}
 const recWhat=r=>`${PATHS[r.pi]} ${r.t==="sc"?"score":"note streak"}`, recNum=v=>(+v).toLocaleString("en-US");
 const SONGS_OLD=__SONGS_OLD__; // weeks before the scoreboards: [week, path, tier, bonus, song, difficulty]
 // ---------- win rates & rank-ups (from scoreboards, weeks 440+) ----------
@@ -7520,10 +7524,12 @@ function renderThisWeek(){try{twWrapTop()}catch(e){}
     return `<li${cls?` class="${cls}" data-tip="${tipL}"`:""}>${g?celCorners():""}${hb?`<span class="hosttag">YOUR HOST</span>`:""}${twName(x.n)}<span class="dt">${twPl(medalTotal(x.m),"new medal")}</span><div class="medals">${x.m.join("")}</div></li>`}).join(""):twEmpty("No new medals this week.");
   uniqBoxIds($("tw-med"));
   // new records this week: championship records and personal bests on score and note streak, one line per player
-  let recN=0; try{const by={}; recWeek(w).forEach(r=>(by[r.n]=by[r.n]||[]).push(r)); const P=Object.entries(by).map(([n,L])=>({n,L:L.sort((a,b)=>b.site-a.site||a.pi-b.pi||(a.t==="sc"?-1:1))}))
-      .sort((a,b)=>b.L.filter(r=>r.site).length-a.L.filter(r=>r.site).length||b.L.length-a.L.length||a.n.localeCompare(b.n)); recN=P.length;
-    $("tw-rec-sub").textContent=`Personal bests and championship records on score and note streak${live?" so far this week":" this week"}`;
-    $("tw-rec").innerHTML=P.length?P.map(x=>`<li>${twName(x.n)}<span class="dt">${x.L.map(r=>`<span class="recit" style="--pc:${PATH_C[r.pi]}" data-tip="${esc(`${r.c[3]} · ${r.c[2]} · Week ${r.w}`+(r.site&&r.sitePrev!=null?`\nChampionship record: beat ${recNum(r.sitePrev)} by ${r.siteBy}`:"")+(r.prev!=null?`\nTheir best before: ${recNum(r.prev)} (Week ${r.prevW})`:""))}"><b>${PATHS[r.pi]} ${r.t==="sc"?"score":"streak"}</b> ${recNum(r.v)}${r.site?`<span class="recsite">CHAMPIONSHIP RECORD</span>`:r.prev!=null?` <small>up from ${recNum(r.prev)}</small>`:""}</span>`).join("")}</span><span class="rt">⭐ ${x.L.length}</span></li>`).join(""):twEmpty(`No new records ${live?"yet ":""}this week.`)}
+  // (with each player's bests in a class too, after their overall ones; a score that's also an overall best shows once, as that)
+  let recN=0; try{const by={}; recWeek(w).forEach(r=>(by[r.n]=by[r.n]||[]).push(r)); recWeekCls(w).forEach(r=>{const k=Object.keys(by).find(x=>x.toLowerCase()===r.n.toLowerCase())||r.n; (by[k]=by[k]||[]).push(r)});
+    const P=Object.entries(by).map(([n,L])=>({n,L:L.sort((a,b)=>b.site-a.site||!!a.cl-!!b.cl||a.pi-b.pi||(a.t==="sc"?-1:1))}))
+      .sort((a,b)=>b.L.filter(r=>r.site).length-a.L.filter(r=>r.site).length||b.L.filter(r=>!r.cl).length-a.L.filter(r=>!r.cl).length||b.L.length-a.L.length||a.n.localeCompare(b.n)); recN=P.length;
+    $("tw-rec-sub").textContent=`Personal bests (overall and in each class) and championship records on score and note streak${live?" so far this week":" this week"}`;
+    $("tw-rec").innerHTML=P.length?P.map(x=>`<li>${twName(x.n)}<span class="dt">${x.L.map(r=>`<span class="recit" style="--pc:${PATH_C[r.pi]}" data-tip="${esc(`${r.c[3]} · ${r.c[2]} · Week ${r.w}`+(r.site&&r.sitePrev!=null?`\nChampionship record: beat ${recNum(r.sitePrev)} by ${r.siteBy}`:"")+(r.prev!=null?`\nTheir best ${r.cl?`in ${r.cl==="G"?"God of…":TIER_NAME[r.cl]} `:""}before: ${recNum(r.prev)} (Week ${r.prevW})`:""))}"><b>${PATHS[r.pi]} ${r.t==="sc"?"score":"streak"}</b>${r.cl?` <span class="recls" style="--sc:${TIER_C[r.cl]}">${r.cl==="G"?"God of…":TIER_NAME[r.cl]}</span>`:""} ${recNum(r.v)}${r.site?`<span class="recsite">CHAMPIONSHIP RECORD</span>`:r.prev!=null?` <small>up from ${recNum(r.prev)}</small>`:""}</span>`).join("")}</span><span class="rt">${x.L.some(r=>!r.cl)?`⭐ ${x.L.filter(r=>!r.cl).length}`:""}${x.L.some(r=>r.cl)?`${x.L.some(r=>!r.cl)?" ":""}<span class="recls" style="--sc:var(--muted)" title="Bests in a class">★ ${x.L.filter(r=>r.cl).length}</span>`:""}</span></li>`).join(""):twEmpty(`No new records ${live?"yet ":""}this week.`)}
   catch(e){console.error(e); $("tw-rec").innerHTML=twEmpty("No new records this week.")}
   try{const h=twMlChanges(w,live,med0); $("tw-mlchg").innerHTML=h; $("tw-mlchg").hidden=!h}catch(e){console.error(e); $("tw-mlchg").hidden=true}
   const lit=(id,on)=>$(id).closest("section").classList.toggle("lit",!!on);
