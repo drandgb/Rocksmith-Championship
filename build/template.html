@@ -9238,7 +9238,7 @@ function ywAlert(n){
   const L=ACCT.ywShown; if(!L.length)return "";
   const day=t=>new Date(t).toLocaleDateString(undefined,{weekday:"short"});
   const sc=(p,st,tie)=>`${p}%${tie?` (streak ${st})`:""}`;
-  return `<div class="ywalert"><button type="button" class="ywx" data-ywdismiss="${esc(n)}" title="Dismiss: mark these as seen" aria-label="Dismiss">✕</button><h4>⚠ You've been passed · ${L.length}</h4><ul>${L.map(e=>{const tie=e.bp===e.mp;
+  return `<div class="ywalert"><button type="button" class="ywx" data-ywdismiss="${esc(n)}" title="Dismiss: mark these as seen" aria-label="Dismiss">✕</button><h4>⬇️ You've been passed · ${L.length}</h4><ul>${L.map(e=>{const tie=e.bp===e.mp;
     return `<li><span class="dn" data-tip="${esc(`Ranked place in your class: ${ywOrd(e.from)} → ${ywOrd(e.to)}${e.fp&&e.tp?`\nPosition on the card: #${e.fp} → #${e.tp}`:""}`)}">${ywMed(e.from)} → ${ywMed(e.to)}${e.fp&&e.tp&&e.tp>e.fp?` <small>#${e.fp} → #${e.tp}</small>`:""}</span> · <span class="ywgo"${SB.weeks[e.w]?` data-sbw="${e.w}" data-sbp="${e.p}"${e.s!=null?` data-sbs="${e.s}"`:""} data-sbn="${esc(n)}" title="Open this challenge on the Scoreboard (Week ${e.w})"`:""}>${PATHS[e.p]} ${esc(e.lv)}</span> · <b>${esc(e.by)}</b> ${sc(e.bp,e.bs,tie)} passed your ${sc(e.mp,e.ms,tie)} <small>· ${day(e.t)}</small></li>`}).join("")}</ul></div>`;
 }
 // Your rival: the same as on This Week, the player in your own rank whose scores were closest to yours on each path.
