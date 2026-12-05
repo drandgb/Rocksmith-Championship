@@ -777,7 +777,7 @@ span.hrdn{color:var(--s-red)!important}small.eloin{color:var(--s-green)!importan
   .alist li:has(.ar1){display:grid;grid-template-columns:minmax(0,1fr);gap:6px}
   .alist .ar1{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
   .alist .ar3{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto auto;align-items:center;gap:8px}
-  .alist .ar3 .aplace{grid-column:4;margin-left:0;justify-self:end}
+  .alist .ar3 .aplace{grid-column:4;margin-left:0;justify-self:end}.aplace .arkd{color:var(--rc);font-weight:700}
   .alist .ar3 .apct{grid-column:5;min-width:0}
   .alist li.unpl .ar3 .aplace{grid-column:3/-1;text-align:right;white-space:normal;line-height:1.2}
   .alist .ar3 .srate{min-width:3.3em;justify-content:center}
@@ -2472,7 +2472,7 @@ const PL_NEW = __PLNEW__;   // PlayersList classes for names not in PLAYERS yet 
 const PARTS = __PARTS__; // players per week, starting week 2
 const PRES_START=2;
 const DATA_WEEK=PRES_START+PARTS.length-1;
-const byName={}; PLAYERS.forEach(p=>byName[p[0]]=p);
+const byName={}; PLAYERS.forEach(p=>byName[p[0]]=p); const BYLOW={}; PLAYERS.forEach(p=>BYLOW[String(p[0]).toLowerCase()]=p);
 // PL_ROWS: the player list with the week in progress counted (set once the live week's scores are read, further down)
 let PL_ROWS=null;
 const topBy=(f,n=20,filt=()=>true)=>(PL_ROWS||PLAYERS).filter(filt).map(p=>[p,f(p)]).sort((a,b)=>b[1]-a[1]||b[0][3]-a[0][3]).slice(0,n);
@@ -9470,7 +9470,9 @@ function acctThisWeek(n,part){ part=part||ACCT.twPart||"me";
     const L=cardLv(c[2]), id=SB.links&&SB.links[w]&&SB.links[w][c[0]*9+c[1]];
     const pl=me&&me.place&&me.place<=3?["🥇","🥈","🥉"][me.place-1]:"";
     const ranked=L&&L!=="G"&&L===rankOf(c[0]);
-    sb.push(`<li class="${me?"":"unpl"}${ranked?" myrank":""}" style="--pc:${PATH_C[c[0]]};--rc:${TIER_C[L]||"var(--fg)"}"${ranked?` data-tip="Your ranked challenge: you're ${TIER_NAME[L]} on ${PATHS[c[0]]}, so this one counts for Rodman's Rankings"`:""}><span class="ar1"><span class="apath">${PATHS[c[0]]}</span>${ranked?`<span class="rankedtag">RANKED</span>`:""}${L?`<span class="lvchip" style="--tc:${L==="G"?"var(--t-god)":TIER_C[L]}">${L==="G"?esc(c[2]):TIER_NAME[L]}</span>`:`<span class="lvchip">${esc(c[2])}</span>`}</span><span class="asong" data-sbw="${w}" data-sbp="${c[0]}"${me?` data-sbn="${esc(n)}"`:""} title="Open this challenge on the Scoreboard">${esc(c[3])}</span><span class="ar3">${arrTag(w,c[0],c[1])}${cardRateBox(arrP(w,c[0],c[1]),c[3],c[4])}${songPill(c[3],id)}${me?`<span class="aplace">${pl}#${me.i+1}<small> of ${c[6].length}</small></span><span class="apct">${me.e[1]!=null?me.e[1]+"%":"–"}</span>`:`<span class="aplace"><small>Not played yet<i class="npsep"> · </i><span class="npn">${c[6].length} played</span></small></span>`}</span></li>`)});
+    // on their ranked challenge: their place among the players ranked in this class on this path too ("(#4) #10 of 12")
+    let rp=0, rn=0; if(ranked&&me){const low=s=>String(s).replace(/[*~]+$/,"").toLowerCase(); c[6].forEach((e,i)=>{const p=BYLOW[low(SB.names[e[0]])]; if(String(((p||[])[8]||[])[c[0]]||"").toUpperCase()===L){rn++; if(i<=me.i)rp++}})}
+    sb.push(`<li class="${me?"":"unpl"}${ranked?" myrank":""}" style="--pc:${PATH_C[c[0]]};--rc:${TIER_C[L]||"var(--fg)"}"${ranked?` data-tip="Your ranked challenge: you're ${TIER_NAME[L]} on ${PATHS[c[0]]}, so this one counts for Rodman's Rankings"`:""}><span class="ar1"><span class="apath">${PATHS[c[0]]}</span>${ranked?`<span class="rankedtag">RANKED</span>`:""}${L?`<span class="lvchip" style="--tc:${L==="G"?"var(--t-god)":TIER_C[L]}">${L==="G"?esc(c[2]):TIER_NAME[L]}</span>`:`<span class="lvchip">${esc(c[2])}</span>`}</span><span class="asong" data-sbw="${w}" data-sbp="${c[0]}"${me?` data-sbn="${esc(n)}"`:""} title="Open this challenge on the Scoreboard">${esc(c[3])}</span><span class="ar3">${arrTag(w,c[0],c[1])}${cardRateBox(arrP(w,c[0],c[1]),c[3],c[4])}${songPill(c[3],id)}${me?`<span class="aplace">${pl}${rp?`<span class="arkd" data-tip="${esc(`#${rp} of ${rn} players ranked ${TIER_NAME[L]} on ${PATHS[c[0]]}`)}">(#${rp})</span> `:""}#${me.i+1}<small> of ${c[6].length}</small></span><span class="apct">${me.e[1]!=null?me.e[1]+"%":"–"}</span>`:`<span class="aplace"><small>Not played yet<i class="npsep"> · </i><span class="npn">${c[6].length} played</span></small></span>`}</span></li>`)});
   // rivals: the This Week page's rival boxes that include them (all levels), copied over
   let riv="";
   if(part==="week"&&cards.length){const saveW=twWeek, saveLv=twRivLv.slice(); twWeek=w; twRivLv.fill(""); renderThisWeek();
