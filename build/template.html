@@ -3760,7 +3760,7 @@ function hlLater(w){setTimeout(()=>{try{hlParts(w)}catch(e){console.error(e)} co
 // who marked it and when, newest first
 function hlPostLog(){const G=HM_IMP.log||{}, L=[];
   Object.keys(G).forEach(w=>(G[w]||[]).forEach(r=>{if(r.item==="hlposted"||r.item==="friposted")L.push({at:r.at,by:r.by_player,w:+w,what:r.item==="friposted"?"Friday post":"Weekly highlights"})}));
-  try{const P0=hmImpPosted(); hmWeeks().forEach(w=>{const P=P0[w]||{}, sent=t=>!!P[hmSentKey(t)];
+  try{const P0=hmImpPosted(); hmWeeks().forEach(w=>{const P=P0[w]||{}, sent=t=>hmIsSent(P,t);
     hmSentRows(w,[...hmJoin(hmWelcome(w),sent),...hmAlso(w,P),...hmUpClass(w,sent),...hmJoin(hmBack(w),sent),...hmImproveMsgs(w)]).forEach(x=>L.push({at:x.at,by:x.by,w,what:"Message",t:x.t.replace(/\*\*/g,"")}));
     ((HM_IMP.log||{})[w]||[]).filter(r=>/^upcls\|/.test(r.item)).forEach(r=>{const [,nm,pi,cur,to]=r.item.split("|"); L.push({at:r.at,by:r.by_player,w,what:"class change",t:`${nm} ${PATHS[+pi]}: ${TIER_NAME[cur]||cur} → ${TIER_NAME[to]||to}`,verb:"made a"})})})}catch(e){console.error(e)}
   L.sort((a,b)=>String(b.at).localeCompare(String(a.at)));
@@ -7894,16 +7894,16 @@ function hmClasses(w){const C={}; (SB.weeks[w]||[]).forEach(c=>{const L=cardLv(c
 const andList=xs=>xs.length<2?xs.join(""):xs.slice(0,-1).join(", ")+" and "+xs[xs.length-1];
 function hmWelcome(w){const byName=Object.fromEntries(PLAYERS.map(p=>[p[0].toLowerCase(),p])), C=hmClasses(w), live=w>DATA_WEEK;
   return Object.keys(C).filter(n=>{const p=byName[n.toLowerCase()]; return live?(!p||p[1]===w):(p&&p[1]===w)}).sort((a,b)=>a.localeCompare(b)).map(n=>{const x=C[n], cls=Object.entries(x.p).sort((a,b)=>a[0]-b[0]).map(([pi,L])=>`${TIER_NAME[L]} ${PATHS[pi]}`);
-    return {n,c:cls.length?[0,1,2].map(pi=>x.p[pi]||""):null,t:cls.length?`Welcome to the championship @${n}, you have been placed in **${andList(cls)}**. Let us know if you prefer to be placed in a different difficulty bracket.`
-      :`Welcome to the championship @${n}! You're playing as a FreeBird for now. Let us know which difficulty bracket you'd like to be placed in.`}})}
+    return {n,c:cls.length?[0,1,2].map(pi=>x.p[pi]||""):null,t:cls.length?`Welcome to the championship @${n}, you have been placed in **${andList(cls)}**. Let us know if you prefer to be placed in a different difficulty bracket. 👋`
+      :`Welcome to the championship @${n}! You're playing as a FreeBird for now. Let us know which difficulty bracket you'd like to be placed in. 👋`}})}
 // a player's welcome counts as sent once any version of it was (their classes can change during the week); the paths each
 // sent version named (from the saved sent marks): lowercased name -> Set of paths
 function hmWelCov(P){const cov={}; Object.keys(P).forEach(k=>{const m=/^sent\|welcome to the championship @(.+?), you have been placed in (.+?)\. let us/.exec(k); if(!m)return;
   const S=cov[m[1]]=cov[m[1]]||new Set(); m[2].split(/, | and /).forEach(x=>{const i=["lead","rhythm","bass"].indexOf(x.trim().split(" ").pop()); if(i>=0)S.add(i)})}); return cov}
-function hmSentFn(w,P){const base=t=>!!P[hmSentKey(t)], cov=hmWelCov(P), WT={}; hmWelcome(w).forEach(x=>WT[x.t]=x); return t=>base(t)||!!(WT[t]&&cov[WT[t].n.toLowerCase()])}
+function hmSentFn(w,P){const base=t=>hmIsSent(P,t), cov=hmWelCov(P), WT={}; hmWelcome(w).forEach(x=>WT[x.t]=x); return t=>base(t)||!!(WT[t]&&cov[WT[t].n.toLowerCase()])}
 // a follow-up for paths a player's sent welcome didn't name (they played another path later in the week)
 function hmAlso(w,P){const cov=hmWelCov(P); return hmWelcome(w).map(x=>{const S=x.c&&cov[x.n.toLowerCase()]; if(!S)return null; const nw=[0,1,2].filter(pi=>x.c[pi]&&!S.has(pi)); if(!nw.length)return null;
-  return {n:x.n,c:x.c,nw,t:`@${x.n}, you've also been placed in **${andList(nw.map(pi=>`${TIER_NAME[x.c[pi]]} ${PATHS[pi]}`))}**. Let us know if you prefer to be placed in a different difficulty bracket.`}}).filter(Boolean)}
+  return {n:x.n,c:x.c,nw,t:`@${x.n}, you've also been placed in **${andList(nw.map(pi=>`${TIER_NAME[x.c[pi]]} ${PATHS[pi]}`))}**. Let us know if you prefer to be placed in a different difficulty bracket. 👋`}}).filter(Boolean)}
 // a player's PlayersList classes as the site knows them ("LRB" letters, ? or blank for none), or null if they're not in it
 const hmPlCls=n=>{const k=n.toLowerCase(), p=PLAYERS.find(q=>q[0].toLowerCase()===k); if(p&&p[8])return String(p[8]); const e=Object.entries(PL_NEW).find(([m])=>m.toLowerCase()===k); return e?String(e[1]):null};
 // Change starting class? A player in their first week, already in PlayersList (in the player list, or in PL_NEW while their
@@ -7925,7 +7925,7 @@ function hmUpClass(w,isSent){const O="BIAM", byN=Object.fromEntries(PLAYERS.map(
 // (main challenges only: a week with only a God or bonus challenge doesn't count as played)
 function hmBack(w){const names=[...new Set(twEntries(w).map(x=>x.n))].filter(n=>twPlayed(n,w));
   return names.map(n=>{const prev=twPlayed(n,w-1)?null:twLastBefore(n,w); if(!prev)return null; const away=w-prev-1;
-    return {n,away,t:`Welcome back to the championship, @${n}! Great to see you again after ${away} week${away===1?"":"s"} away 🎸`}}).filter(Boolean).sort((a,b)=>a.n.localeCompare(b.n))}
+    return {n,away,t:`Welcome back to the championship, @${n}! Great to see you again after ${away} week${away===1?"":"s"} away 😎`}}).filter(Boolean).sort((a,b)=>a.n.localeCompare(b.n))}
 // lapsed players: played in week w-5, then missed the 4 weeks after it, and haven't played in week w yet, so they show once,
 // in the week after their 4th week away. A message to ask how they've been and invite them back (one for several players)
 const HM_LAPSED=4;
@@ -7952,6 +7952,8 @@ const HM_IMP_KEY="rsc-hm-improved", HM_IMP={st:undefined,t:0};   // st: undefine
 function hmImpLocal(){try{return JSON.parse(localStorage.getItem(HM_IMP_KEY)||"{}")}catch(e){return {}}}
 function hmImpPosted(){return HM_IMP.st&&typeof HM_IMP.st==="object"?HM_IMP.st:hmImpLocal()}
 const hmSentKey=t=>"sent|"+String(t).replace(/\*\*/g,"").toLowerCase().replace(/\s+/g," ").trim().slice(0,400);
+// a message marked sent before its emoji changed (👋 added to the welcomes, 😎 for 🎸 in the welcome backs) still counts as sent
+const hmSentOld=t=>hmSentKey(String(t).replace(/ ?👋/g,"").replace(/😎/g,"🎸")), hmIsSent=(P,t)=>!!(P[hmSentKey(t)]||P[hmSentOld(t)]);
 document.addEventListener("click",e=>{const b=e.target.closest("[data-hmsent]"); if(!b||b.disabled)return; let parts=[]; try{parts=JSON.parse(b.dataset.hmparts||"[]")}catch(x){}
   hmImpMark(+b.dataset.hmsent,[b.dataset.hmt,...parts].map(hmSentKey)); hmRedraw()});   // a joined message marks each of its parts too
 // the Host tab's label with its badges (redrawn whole once the posted marks have loaded, whichever tab is open)
@@ -8003,7 +8005,7 @@ function hmMilestones(w){const live=w>DATA_WEEK, names=[...new Set(twEntries(w).
   return out.sort((a,b)=>a.n.localeCompare(b.n))}
 // Messages for players marked sent, as rows for the Posted log: one press of Sent saves the message and its parts at the
 // same moment, so those show as one row with the message's own text
-function hmSentRows(w,msgs){const G=(HM_IMP.log||{})[w]||[], text={}; msgs.forEach(x=>{text[hmSentKey(x.t)]=x.t; (x.parts||[]).forEach(t=>{text[hmSentKey(t)]=text[hmSentKey(t)]||t})});
+function hmSentRows(w,msgs){const G=(HM_IMP.log||{})[w]||[], text={}; msgs.forEach(x=>{text[hmSentKey(x.t)]=x.t; text[hmSentOld(x.t)]=text[hmSentOld(x.t)]||x.t; (x.parts||[]).forEach(t=>{text[hmSentKey(t)]=text[hmSentKey(t)]||t; text[hmSentOld(t)]=text[hmSentOld(t)]||t})});
   const by={}; G.filter(r=>/^sent\|/.test(r.item)).forEach(r=>{const k=r.at+"|"+(r.by_player||""); (by[k]=by[k]||[]).push(r)});
   return Object.values(by).map(R=>{const r=R.slice().sort((a,b)=>b.item.length-a.item.length)[0]; return {at:r.at,by:r.by_player,t:text[r.item]||r.item.slice(5)}})}
 // joining messages: one player's path variants ("every Lead and Rhythm challenge"), then the same message for several
