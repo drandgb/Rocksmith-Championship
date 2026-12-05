@@ -8441,13 +8441,14 @@ function wmFill(pool,used,kind,open,loose,strict,side,bo){const out=[], O=new Se
   const pAll=!!(WM&&WM.opts&&WM.opts.playedAll), played=x=>!!(x.lp||x.old)&&!(x.sp&&x.sp.some(Boolean));
   const left=(x,f)=>[0,1,2].filter(pi=>x.r[pi]!=null&&!f.includes(pi)),
     toSide=(x,f)=>{const L=left(x,f); return !!(S&&pAll&&played(x)&&L.length&&L.every(pi=>S.has(pi+"|"+wmCls(x.r[pi]))&&!(x.no&&x.no.has(pi))&&wmBonusOk(bo,wmCls(x.r[pi]),pi,x)))};
+  const pr=(x,f)=>kind==="main"?f.filter(pi=>wmPromo(wmCls(x.r[pi]),x.r[pi])).length:0;   /* main spots: promotion opportunities first (wmPromo) */
   const fits=x=>[0,1,2].filter(pi=>O.has(pi+"|"+wmCls(x.r[pi]))&&!(x.no&&x.no.has(pi))), unused=(x,f)=>(!pAll&&played(x))||toSide(x,f)?0:left(x,f).length,
     gOpen=open.some(o=>o.cls==="G"), wasteG=(x,f)=>gOpen&&[0,1,2].some(pi=>x.r[pi]!=null&&!f.includes(pi)&&wmCls(x.r[pi])==="G"),   /* while God of… is proposed, a song is left out if it would leave a God of… arrangement unused */
     GW=open.some(o=>o.cls==="G")?wmGodW().W:null, gs=(x,f)=>GW?f.filter(pi=>wmCls(x.r[pi])==="G").reduce((t,pi)=>t+GW[pi],0):0,   /* God of… paths it fills, most played first */
     tP=wmTunes(), td=(x,f)=>tP.length?Math.max(...f.map(pi=>{let t=""; try{t=tuneOf(`${x.a} - ${x.t}`,pi)}catch(e){} return Math.min(...tP.map(q=>wmTuneDist(t,q)))})):0;   /* how far the paths it fills are from the prioritized tunings (0: in one of them) */
   for(;;){let best=null, bf=null;
     for(const x of pool){if(used.has(x.k))continue; const f=fits(x); if(!f.length||(((kind==="bonus"&&!loose)||strict||(pAll&&played(x)))&&unused(x,f))||wasteG(x,f))continue;   /* a bonus only goes to a song it leaves nothing unused for */
-      if(!best||((unused(x,f)>0)-(unused(best,bf)>0)||gs(best,bf)-gs(x,f)||x.tier-best.tier||td(x,f)-td(best,bf)||unused(x,f)-unused(best,bf)||bf.length-f.length||best.fav-x.fav||best.cf-x.cf||x.rn-best.rn)<0){best=x; bf=f}}
+      if(!best||((unused(x,f)>0)-(unused(best,bf)>0)||pr(best,bf)-pr(x,f)||gs(best,bf)-gs(x,f)||x.tier-best.tier||td(x,f)-td(best,bf)||unused(x,f)-unused(best,bf)||bf.length-f.length||best.fav-x.fav||best.cf-x.cf||x.rn-best.rn)<0){best=x; bf=f}}
     if(!best)break; used.add(best.k);
     [...new Set(bf.map(pi=>wmCls(best.r[pi])))].forEach(cls=>out.push({cls,kind,paths:bf.filter(pi=>wmCls(best.r[pi])===cls),a:best.a,t:best.t,au:best.au,r:best.r,...(best.ra?{ra:best.ra}:{}),te:best.te,te2:best.te2||"",ln:best.ln||"",lp:best.lp,sp:best.sp}));
     if(toSide(best,bf)){const L=left(best,bf); [...new Set(L.map(pi=>wmCls(best.r[pi])))].forEach(cls=>out.push({cls,kind:"bonus",paths:L.filter(pi=>wmCls(best.r[pi])===cls),a:best.a,t:best.t,au:best.au,r:best.r,...(best.ra?{ra:best.ra}:{}),te:best.te,te2:best.te2||"",ln:best.ln||"",lp:best.lp,sp:best.sp}));
