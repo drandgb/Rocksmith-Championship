@@ -854,7 +854,7 @@ span.hrdn{color:var(--s-red)!important}small.eloin{color:var(--s-green)!importan
 .card tr.me{cursor:pointer}
 .card .empty{padding:14px;color:var(--dim);font-size:.85rem}
 .card .aka{display:block;font-size:.7rem;color:var(--dim)}
-.sbrec{color:#f5c84a;cursor:help;margin-right:3px}
+.sbrec{color:#ff6fb5;cursor:help;margin-right:3px}.sbrec.cls{color:var(--sc)}
 .sbrec.site{color:#ffd23f;font-size:1em;text-shadow:0 0 4px #ff9f1c,0 0 9px #ff6a00}
 #tw-rec .dt{order:3;flex-basis:100%}
 #tw-rec .recit{display:block;padding:1px 0}
@@ -2385,7 +2385,7 @@ button.chcell:hover::after{content:"";width:60%;aspect-ratio:1;border-radius:50%
       <div class="sbstats" id="sbstats"></div>
     </section>
     <div class="cards" id="sbcards"></div>
-    <p class="legendline"><span class="mk">*</span> outside own class (faded = playing down, not counted for wins) · <span class="mk">~</span> FreeBird · <span class="pct100">100%</span> full score or Master Mode · <span class="sbrec">★</span> personal best · <span class="sbrec site">★</span> championship record (score or note streak) · click a name to open their profile</p>
+    <p class="legendline"><span class="mk">*</span> outside own class (faded = playing down, not counted for wins) · <span class="mk">~</span> FreeBird · <span class="pct100">100%</span> full score or Master Mode · <span class="sbrec">★</span> personal best · <span class="sbrec cls" style="--sc:var(--t-adv)">★</span> personal best in that class (in its color) · <span class="sbrec site">★</span> championship record (score or note streak) · click a name to open their profile</p>
   </div>
 
   <footer>Data: Rodman’s Rocksmith 2014 Championship Google Sheets (older attendance also from the Championship Metrics workbook). Player stats run through week __DATAWEEK__; scoreboards cover weeks __SBMIN__–__SBMAX__. Weeks 1–16 have no recorded host in the source.
@@ -4351,13 +4351,17 @@ const fakeScore=v=>{const t=String(v); if(!/^[1-9]{9}$/.test(t))return false; fo
 // Scoreboard flags (placeholders, years, over 5 million) are left out.
 // M: entry -> {sc, st}; W: week -> records set that week
 let REC_IX=null;
-function recIx(){if(REC_IX)return REC_IX; const M=new Map(), W={}, me={}, all={};
-  Object.keys(SB.weeks).map(Number).sort((a,b)=>a-b).forEach(w=>(SB.weeks[w]||[]).forEach(c=>{if(c[7])return; const pi=c[0];
+// Also each player's best in each class on a path (cb): a score above their best in that class before it, when it isn't an
+// overall personal best, is a class best (M only: the star in the class's color; the week's records lists stay overall).
+function recIx(){if(REC_IX)return REC_IX; const M=new Map(), W={}, me={}, all={}, cb={};
+  Object.keys(SB.weeks).map(Number).sort((a,b)=>a-b).forEach(w=>(SB.weeks[w]||[]).forEach(c=>{if(c[7])return; const pi=c[0], cl=cardLv(c[2]);
     c[6].forEach(e=>{const raw=SB.names[e[0]]||"", base=raw.replace(/[*~]+$/,"").trim(), k=base.toLowerCase(); if(!k||k==="#ref!"||k==="player name")return;
       [["sc",3],["st",2]].forEach(([t,j])=>{const v=e[j]; if(v==null||v===""||isNaN(+v)||(t==="sc"&&(fakeScore(v)||yearScore(v)||highScore(v))))return; const x=+v; if(!(x>0))return;
         const pk=k+"|"+pi+"|"+t, gk=pi+"|"+t, pb=me[pk], gb=all[gk], isPb=!!pb&&x>pb.v, site=!!gb&&x>gb.v;
         if(isPb||site){const r={t,pi,w,c,e,n:(typeof twCanon==="function"&&twCanon(raw))||base,v:x,prev:pb?pb.v:null,prevW:pb?pb.w:null,site,sitePrev:gb?gb.v:null,siteBy:gb?gb.n:null};
           const m=M.get(e)||{}; m[t]=r; M.set(e,m); (W[w]=W[w]||[]).push(r)}
+        else if(cl){const ck=pk+"|"+cl, cp=cb[ck]; if(cp&&x>cp.v){const m=M.get(e)||{}; m["c"+t]={t,pi,w,c,e,cl,n:(typeof twCanon==="function"&&twCanon(raw))||base,v:x,prev:cp.v,prevW:cp.w}; M.set(e,m)}}
+        if(cl){const ck=pk+"|"+cl; if(!cb[ck]||x>cb[ck].v)cb[ck]={v:x,w}}
         if(!pb||x>pb.v)me[pk]={v:x,w}; if(!gb||x>gb.v)all[gk]={v:x,w,n:base}})})}));
   return REC_IX={M,W}}
 // a week's records, one per player, path and kind (the best of the week, against the best before the week)
@@ -5697,8 +5701,11 @@ function sbRender(){
       const marks=(raw.includes("*")?`<span class="mk" data-tip="${MK[e[4]||0]}">*</span>`:"")+(raw.includes("~")?`<span class="mk" data-tip="FreeBird">~</span>`:"");
       const rk=elig&&place<=3?`<span class="rkb" style="--m:${["#f5c84a","#c9d0dc","#d8925a"][place-1]}" title="${["1st","2nd","3rd"][place-1]} among players who can claim the win (their own class)">${i+1}</span>`:(e[4]===1||e[4]===2||(e[4]>=0&&isFB(e)))&&openPlace<=3?`<span class="rkb rko" style="--m:${["#f5c84a","#c9d0dc","#d8925a"][openPlace-1]}" title="${["1st","2nd","3rd"][openPlace-1]} (uncrowned) ${isFB(e)?"as a FreeBird, who can't claim the place":"counting players playing up, who can't claim the place from a lower class"}">${i+1}</span>`:`<span class="rkn">${i+1}</span>`;
       const pct=e[1]==null?"":`<span class="${e[1]>=100?"pct100":""}">${e[1]}%</span>`;
-      // ★ on a score or note streak that set a new personal best (gold) or championship record (glowing)
-      const rx=recIx().M.get(e)||{}, recStar=t=>{const r=rx[t]; if(!r)return ""; const what=recWhat(r);
+      // ★ on a score or note streak that set a new personal best (pink), a best in that class only (in its color) or a championship record (glowing)
+      const rx=recIx().M.get(e)||{}, recStar=t=>{const r=rx[t];
+        if(!r){const q=rx["c"+t]; if(!q)return ""; const cn=q.cl==="G"?"God of…":TIER_NAME[q.cl];   // (a best in this class only: the class's color)
+          return `<span class="sbrec cls" style="--sc:${TIER_C[q.cl]}" data-tip="${esc(`Personal best in ${cn}: ${q.n}'s highest ${PATHS[q.pi]} ${q.t==="sc"?"score":"note streak"} in ${cn}, up from ${recNum(q.prev)} (Week ${q.prevW})`)}">★</span>`}
+        const what=recWhat(r);
         return `<span class="sbrec${r.site?" site":""}" data-tip="${esc(r.site?`Championship record: the highest ${what} anyone had posted${r.sitePrev!=null?`, beating ${recNum(r.sitePrev)} by ${r.siteBy}`:""}${r.prev!=null?`\nAlso a personal best, up from ${recNum(r.prev)} (Week ${r.prevW})`:""}`:`Personal best: ${r.n}'s highest ${what}, up from ${recNum(r.prev)} (Week ${r.prevW})`)}">★</span>`};
       const me=findLc&&base.toLowerCase()===findLc?" me":"";
       const lvLetter=/master/i.test(lvl)?"M":/^adv/i.test(lvl)?"A":/^int/i.test(lvl)?"I":/begin/i.test(lvl)?"B":"";
