@@ -10041,7 +10041,9 @@ function acctBtn(){const b=$("acctbtn"); b.hidden=!ACCT.on; try{twWrapTop()}catc
   const was={}; b.querySelectorAll(".nbadge[data-bk]").forEach(x=>was[x.dataset.bk]=x.outerHTML);
   // (a badge that can't be due without that data isn't kept: 📣 the Friday post on any day but Friday, 📢 the recruitment post from Monday
   // to Friday; nor is one kept 20 s after the page opened)
-  const could={fri:()=>new Date().getDay()===5, rp:()=>[6,0].includes(new Date().getDay()), cd:()=>new Date().getDay()===6};
+  // (badges that can't be due at this time aren't shown, not even one kept from the last visit while the data loads)
+  const could={fri:()=>new Date().getDay()===5, rp:()=>[6,0].includes(new Date().getDay()), cd:()=>{try{return new Date().getDay()===6&&nyAt(weekAt(TW_MAX)[1])-Date.now()<=36*36e5}catch(e){return true}},
+    hl:()=>{try{return hlRemind()&&!!SB.weeks[ELO_DONE]&&!!WPOSTS[ELO_DONE+1]}catch(e){return true}}};
   const held=(k,f)=>{try{if(could[k]&&!could[k]())return ""; const wait=performance.now()<20000&&(k==="lk"?!WL_LOADED:k==="rp"?ACCT.rposts===undefined||!!ACCT.rpLoading||!WL_LOADED||!WCLOSE_ON:k==="hl"||k==="hm"||k==="fri"?HM_IMP.st===undefined||HM_IMP.st===null:k==="iss"||k==="ty"?TY_DIS===undefined||TY_DIS===null:k==="cd"?!WCLOSE_ON:false); if(wait){try{f()}catch(e){} if(k==="ty")return "";   /* 🔍 isn't kept from the last visit: it only shows once this visit's checks are in, so it can't flash */
     if(!BTN_RETRY)BTN_RETRY=setTimeout(()=>{BTN_RETRY=0; try{acctBtn()}catch(e){}},Math.max(1000,20500-performance.now())); return was[k]||""} return f()}catch(e){return was[k]||""}};   /* while waiting, f() still runs once so the data it needs starts loading (the button is redrawn when it arrives); otherwise a badge kept from the last visit stayed until the profile was opened */
   b.title=ACCT.claim&&ACCT.claim.status==="approved"?"Opens your profile: your own stats page, last week's medals, your song ratings and your forum signature banner"
