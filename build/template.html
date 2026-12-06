@@ -8332,7 +8332,7 @@ const ZERO_FROM=650;
 function typoScan(){
   if(TYPO_CACHE)return TYPO_CACHE;
   const nm=i=>SB.names[i].replace(/[*~]+$/,""), weeks=Object.keys(SB.weeks).map(Number).filter(w=>w>=440).sort((a,b)=>a-b), NEW=weeks[weeks.length-1];   // the older scoreboards (before 440) aren't checked
-  const out={big:[],year:[],high:[],zero:[],noscore:[],nopct:[],streak:[],dup:[],order:[],band:[],song:[],player:[],ssl:[]};
+  const out={big:[],year:[],high:[],zero:[],noscore:[],nopct:[],streak:[],dup:[],order:[],beyond:[],band:[],song:[],player:[],ssl:[]};
   // a 0 score is probably a typo, unless the player puts 0 on most of their entries (some always do)
   const sc={}; weeks.forEach(w=>SB.weeks[w].forEach(c=>c[6].forEach(e=>{const n=nm(e[0]).toLowerCase(), x=sc[n]=sc[n]||[0,0]; x[1]++; if(e[3]===0)x[0]++})));
   const usual=n=>{const x=sc[n.toLowerCase()]; return !(x&&x[0]/x[1]>=.5)};
@@ -8358,6 +8358,12 @@ function typoScan(){
      const vals=Object.keys(cnt).map(Number); if(vals.length>1){const top=Math.max(...Object.values(cnt)), modes=vals.filter(v=>cnt[v]===top), mode=modes.length===1?modes[0]:null;
        full.forEach(e=>{if(+e[2]===mode)return; out.streak.push({...at,n:nm(e[0]),note:mode!=null?`streak ${e[2]} · the others at 100% have ${mode}`:`streak ${e[2]} · 100% streaks on this card: ${vals.sort((a,b)=>a-b).join(", ")}`})})}}
   }));
+  // far above their usual: a player's % on a song well above their best on songs about as hard or harder (rated no more than
+  // 1 lower), on the same path, from at least 2 other entries (any week since 440). Often a score entered on the wrong card
+  {const by={}; weeks.forEach(w=>SB.weeks[w].forEach(c=>{const r=+c[4]; if(!(r>0))return; c[6].forEach(e=>{if(e[1]==null)return; const k=nm(e[0]).toLowerCase()+"|"+c[0];
+      (by[k]=by[k]||[]).push({w,p:c[0],lv:c[2],song:String(c[3]||""),n:nm(e[0]),r,v:+e[1]})})}));
+    Object.values(by).forEach(L=>L.forEach(x=>{if(x.v<85)return; const O=L.filter(y=>y!==x&&y.r>=x.r-1); if(O.length<2)return; const best=Math.max(...O.map(y=>y.v));
+      if(x.v-best>=15)out.beyond.push({w:x.w,p:x.p,lv:x.lv,song:x.song,n:x.n,note:`${x.v}% on a ${x.r} · their best on ${PATHS[x.p]} songs rated ${x.r-1}+ is ${best}% (${O.length} other${O.length===1?"":"s"})`})}))}
   const variants=(map,kind)=>Object.values(map).forEach(v=>{const ks=Object.keys(v); if(ks.length<2)return;
     const top=ks.slice().sort((a,b)=>v[b].length-v[a].length);
     out[kind].push({w:Math.max(...ks.flatMap(x=>v[x])),forms:top.map(x=>({t:x,n:v[x].length,last:Math.max(...v[x])}))})});
@@ -9018,6 +9024,7 @@ function typoSection(H){
     ["streak","100% streaks differ","Everyone at 100% on a card hit every note, so their streaks should match (the song's note count)",x=>`${card(x)} · <b>${esc(x.n)}</b> · ${esc(x.note)} · ${esc(x.song)}`],
     ["dup","Same player twice on a card","",x=>`${card(x)} · <b>${esc(x.n)}</b> · ${esc(x.song)}`],
     ["order","Rows out of order","A higher % listed below a lower one",x=>`${card(x)} · <b>${esc(x.n)}</b> · ${esc(x.note)}`],
+    ["beyond","Far above their usual","A % at least 15 points above the player's best on songs about as hard or harder on that path: could be real, but often a score entered on the wrong card",x=>`${card(x)} · <b>${esc(x.n)}</b> · ${esc(x.note)} · ${esc(x.song)}`],
     ["band","Band name capitalization","The same band written differently",x=>forms(x)],
     ["song","Song title capitalization","The same song written differently",x=>forms(x)],
     ["player","Player name capitalization","The same player written differently",x=>forms(x)],
@@ -9035,7 +9042,7 @@ function typoSection(H){
 // ---------- Admin: scoreboard fix log (issues from the scoreboard checks that went away, found by each site update) ----------
 var FIXLOG=[]/*FIXLOG*/;
 function fixLogSection(){
-  const kinds={big:"Placeholder score",year:"Score looks like a year",high:"Score over 5 million",zero:"Score of 0",noscore:"Missing score",nopct:"Missing %",streak:"100% streak",dup:"Same player twice",order:"Row out of order",band:"Band name",song:"Song title",player:"Player name",ssl:"Differs from Songs Played"};
+  const kinds={big:"Placeholder score",year:"Score looks like a year",high:"Score over 5 million",zero:"Score of 0",noscore:"Missing score",nopct:"Missing %",streak:"100% streak",dup:"Same player twice",order:"Row out of order",beyond:"Far above their usual",band:"Band name",song:"Song title",player:"Player name",ssl:"Differs from Songs Played"};
   const fixed=FIXLOG.map(f=>({d:new Date(f.d).getTime(),h:`<li><small>${new Date(f.d).toLocaleDateString()}</small> · ${kinds[f.k]||f.k} · ${f.w?`<span class="tylink" data-sbw="${f.w}"${f.p!=null?` data-sbp="${f.p}" data-sbn="${esc(f.n||"")}"`:""} title="Open on the Scoreboard">Week ${f.w}${f.p!=null?` · ${PATHS[f.p]} ${esc(f.lv)}`:""}</span> · `:""}${esc(f.t)}</li>`}));
   // dismissed issues: who dismissed what and when
   const dis=TY_DIS?Object.values(TY_DIS).map(r=>({d:new Date(r.at).getTime(),h:`<li><small>${new Date(r.at).toLocaleDateString()}</small> · <b>Dismissed</b> by ${esc(r.by_player||"an admin")} · ${kinds[r.kind]||esc(r.kind)} · ${r.week?`<span class="tylink" data-sbw="${r.week}" title="Open on the Scoreboard">Week ${r.week}</span> · `:""}${esc(r.label||"")}</li>`})):[];
