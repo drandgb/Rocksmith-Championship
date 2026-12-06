@@ -9104,11 +9104,11 @@ function voteLogSection(){
   return `<div class="adm acctsec" id="admvotelog"><h3>Difficulty ratings log</h3>${L==null?`<p class="dim">The log isn't set up yet (run vote_log.sql in Supabase).</p>`:rows?`<ul class="ratelog">${rows}</ul>`:`<p class="dim">No ratings since the log started.</p>`}</div>`;
 }
 // ---------- Admin: fetch & update log (every Fetch scores / Update website run from the Host tab, with the sheet script's steps; host_runs.sql) ----------
-const RUN_NAME={fetch:"fetched the latest scores",add:"added fetched scores (no fetch)",update:"updated the website",rescan:"ran a full website update",correct:"corrected a score",manual:"added a score by hand",players:"added new players to PlayersList",setclass:"changed a player's class",ssl:"rated or commented in the Song Selection List"};
+const RUN_NAME={fetch:"fetched the latest scores",add:"added fetched scores (no fetch)",update:"updated the website",rescan:"ran a full website update",correct:"corrected or deleted a score",manual:"added a score by hand",players:"added new players to PlayersList",setclass:"changed a player's class",ssl:"rated or commented in the Song Selection List"};
 function runSummary(what,r){if(!r||!r.ok)return String(r&&r.error||"It didn't run.").slice(0,480);
   if(what==="fetch"||what==="add")return `Week ${r.week}: ${(r.added||[]).length} new, ${(r.updated||[]).length} updated, ${(r.skipped||[]).length} skipped${r.notMarked?`, ${r.notMarked} still to mark`:""}${(r.unmatched||[]).length?`, ${r.unmatched.length} not on the sheet (no table with that song and path)`:""}`;
-  if(what==="correct")return `Week ${r.week} ${r.path} ${r.level}, ${r.player}: ${(r.from||[]).join(" / ")} → ${(r.to||[]).join(" / ")}`;
-  if(what==="manual")return `Week ${r.week}: ${(r.added||[]).length} new, ${(r.updated||[]).length} updated, ${(r.skipped||[]).length} skipped`;
+  if(what==="correct")return `Week ${r.week} ${r.path} ${r.level}, ${r.player}: ${(r.from||[]).join(" / ")} ${r.deleted?"deleted (its entry was moved to another challenge)":`→ ${(r.to||[]).join(" / ")}`}${r.site==="full"?" · full website update":""}`;
+  if(what==="manual")return `Week ${r.week}: ${(r.added||[]).length} new, ${(r.updated||[]).length} updated, ${(r.skipped||[]).length} skipped${r.site==="full"?" · full website update":""}`;
   if(what==="players")return `${(r.added||[]).length?`added ${(r.added||[]).join(", ")}`:"nobody new"}${(r.already||[]).length?` (already there: ${r.already.join(", ")})`:""}`;
   if(what==="setclass")return `${r.player}${r.path!=null?` ${PATHS[r.path]}`:""}: ${r.from||"none"} → ${r.to||"?"}${r.already?" (already)":""}`;
   if(what==="ssl")return `row ${r.row}: ${(r.rated||[]).length?`rated ${(r.rated||[]).join(", ")}`:"no ratings"}${r.comment?", comment added":""}`;
