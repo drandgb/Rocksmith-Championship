@@ -9035,7 +9035,7 @@ function typoSection(H){
       return `<details data-tyk="h${H.w}|${k}"${tyOpen("h"+H.w+"|"+k,true)?" open":""}><summary>${t} <span class="tycount">${L.filter(x=>!tyDis(k,x)).length}</span>${d?` <small class="dim">${d}</small>`:""}</summary><ul class="tylist">${L.slice().sort((a,b)=>tyDis(k,a)-tyDis(k,b)).map(x=>row(k,x,f(x))).join("")}</ul></details>`}).join(""):`<p>No likely typos found. 👍</p>`}</div>`;
   // (the same count as the Admin tab's badge: new issues in the newest week)
   const nNew=tyNewN();
-  return `<div class="adm acctsec typos"><h3>Scoreboard checks${nNew?`<span class="nbadge nbemo" title="${nNew} likely typo${nNew===1?"":"s"} in this week's scoreboard">🔍</span>`:""}</h3><p class="dim">Likely typos in the scoreboard sheet, every week since 440. Click a week to open it on the Scoreboard; fix it in the sheet and it disappears after the next site update. <b>New</b> marks issues in the newest week (${NEW}).</p>
+  return `<div class="adm acctsec typos"><h3>Scoreboard checks${nNew?`<span class="nbadge nbemo" title="${nNew} likely typo${nNew===1?"":"s"} in this week's scoreboard">🔍</span>`:""}</h3><p class="dim">Likely typos in the scoreboard sheet, every week since 440. Click a week to open it on the Scoreboard; fix it in the sheet and it disappears after the next site update. <b>New</b> marks issues in the newest week (${NEW}). <button type="button" class="btn ghost small" data-gochk>Open Check scores against the Score Assistant</button></p>
     ${total?G.map(([k,t,d,f])=>{const L=out[k].slice().sort((a,b)=>(tyDis(k,a)-tyDis(k,b))||(isNew(b)-isNew(a))||b.w-a.w), nd=L.filter(x=>tyDis(k,x)).length, nn=L.filter(x=>isNew(x)&&!tyDis(k,x)).length; if(!L.length)return "";
       return `<details data-tyk="a|${k}"${tyOpen("a|"+k,!!nn)?" open":""}><summary>${t} <span class="tycount">${L.length-nd}</span>${nd?` <small class="dim">+${nd} dismissed</small>`:""}${nn?`<span class="nbadge tybadge">${nn} new</span>`:""}${d?` <small class="dim">${d}</small>`:""}</summary><ul class="tylist">${L.map(x=>row(k,x,f(x))).join("")}</ul></details>`}).join(""):`<p>No likely typos found.</p>`}${fixLogSection()}</div>`;
 }
@@ -10452,6 +10452,10 @@ $("acctbody").addEventListener("change",async e=>{const t=e.target.closest("[dat
   const {error}=await ACCT.sb.rpc("set_removed_claim",{p_player:n,p_hide:!show,p_carry:carry,p_keep:keep}); if(error){alert("Couldn't save: "+error.message)}
   await removedLoad(); ACCT.songs=null; acctDraw()});
 $("acctbody").addEventListener("click",async e=>{
+  // (Scoreboard checks: to the Host tab's "Check scores against the Score Assistant", opened and scrolled to)
+  if(e.target.closest("[data-gochk]")){const T="Check scores against the Score Assistant"; lsSet(ADM_FOLD,JSON.stringify(admFolds().filter(x=>x!==T))||null);
+    if(hostTab())ACCT.tab="host"; acctDraw();
+    setTimeout(()=>{const h=[...document.querySelectorAll("#acctbody .acctsec>h3")].find(x=>x.textContent.replace(/[▾▸]/g,"").trim()===T); if(h)h.scrollIntoView({behavior:"smooth",block:"start"})},60); return}
   const fh=e.target.closest("h3.admfoldh"); if(fh){const t=fh.dataset.fold, F=admFolds(), i=F.indexOf(t); if(i<0)F.push(t); else F.splice(i,1); lsSet(ADM_FOLD,F.length?JSON.stringify(F):null); admFold($("acctbody")); return}
   const tb=e.target.closest("[data-accttab]"); if(tb){ACCT.tab=tb.dataset.accttab; acctDraw(); if(ACCT.tab==="admin")runLogLoad(); return}   // (the Fetch & update log is fetched fresh each time the Admin tab opens)
   const cp=e.target.closest("[data-bncopy]"); if(cp&&ACCT.claim){const n=ACCT.claim.player, t=cp.dataset.bncopy==="img"?`${BN_SITE}cards/${bnSlug(n)}.png`:cp.dataset.bncopy==="share"?`${BN_SITE}cards/${bnSlug(n)}.html`:BN_SITE;
