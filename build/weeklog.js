@@ -40,8 +40,14 @@ for (const w of weeks) {
     // first and best (latest) score and place for everyone on the card
     for (const [n, cur] of Object.entries(now_)) {
       // [%, streak, place among players of the card's class (0 = other class), time, position on the card]
+      // a third item keeps every change of % or streak after the first score, [%, streak, time], for the Scoreboard's
+      // list of improvements (records from before it was added have only the first and latest score)
       const k = card + "|" + n, r = W.rec[k], x = [cur[0], cur[1], cur[2], now, cur[3]];
-      if (!r) W.rec[k] = [x, x]; else if (r[1][0] !== cur[0] || r[1][1] !== cur[1] || r[1][2] !== cur[2] || r[1][4] !== cur[3]) r[1] = x;
+      if (!r) W.rec[k] = [x, x];
+      else {
+        if (r[1][0] !== cur[0] || r[1][1] !== cur[1]) (r[2] = r[2] || []).push([cur[0], cur[1], now]);
+        if (r[1][0] !== cur[0] || r[1][1] !== cur[1] || r[1][2] !== cur[2] || r[1][4] !== cur[3]) r[1] = x;
+      }
     }
   }
 }
