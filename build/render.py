@@ -16,6 +16,17 @@ for key, f in [("__WEEKS__", "weeks.json"), ("__PLAYERS__", "players.json"), ("_
 out = os.environ.get("OUT", "../../index.html")
 now = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
 prev = open(out).read() if os.path.exists(out) else ""
+# medal leaders (ml_pre.json, counted by a first build of the page): the highlights and This Week parts stay in the page,
+# the leader lists (win, player, host) go in medal_leaders.json next to it, loaded when something shows them
+ml_inline, ml_v = "null", ""
+if os.path.exists("ml_pre.json"):
+    ml = json.load(open("ml_pre.json"))
+    if isinstance(ml, dict):
+        lists = {k: ml.pop(k) for k in ("win", "player", "host") if k in ml}
+        ml_inline = json.dumps(ml, separators=(",", ":")).replace("<", "\\u003c")
+        if lists:
+            body = json.dumps(lists, separators=(",", ":")).encode()
+            ml_v = h(body); open(os.path.join(os.path.dirname(out) or ".", "medal_leaders.json"), "wb").write(body)
 # the Week Maker's data goes in its own file next to the page, loaded only by hosts; the page gets its fingerprint
 wm_v = ""
 if os.path.exists("weekmaker.json"):
@@ -44,7 +55,7 @@ t = (t.replace("__SITE_ISO__", site_iso).replace("__SITE_DAY__", day(site_iso))
       .replace("__SBMAX__", str(max(map(int, sb["weeks"]))))
       .replace("__SBMIN__", str(min(map(int, sb["weeks"]))))
       # medal leaders worked out by a first build of the page in headless Chrome (build.sh); null if that step was skipped
-      .replace("__MLPRE__", open("ml_pre.json").read() if os.path.exists("ml_pre.json") else "null"))
+      .replace("__MLPRE__", ml_inline).replace("__MLLEADV__", ml_v))
 left = sorted(set(re.findall(r"__[A-Z][A-Z0-9_]*__", t)))
 assert not left, f"placeholders left unfilled in the page: {', '.join(left)}"
 open(out, "w").write(t)

@@ -46,7 +46,7 @@ jobs:
           cat check.log; cat check.log >> build.log
           if [ $code -ne 0 ]; then
             echo "::error::The new page has problems (listed above), so the site keeps its last good page."
-            git checkout -- index.html; git checkout -- weekmaker.json 2>/dev/null || true
+            git checkout -- index.html; git checkout -- weekmaker.json 2>/dev/null || true; git checkout -- medal_leaders.json 2>/dev/null || true
             echo "bad=true" >> "$GITHUB_OUTPUT"
           fi
 
@@ -78,7 +78,7 @@ jobs:
             git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
             grep -o 'id="builtat" data-iso="[^"]*"' index.html | head -1 | sed 's/.*data-iso="//;s/"$//' > version.txt   # the page checks this to offer a refresh
             grep -o 'data-sc="[^"]*" data-cv="[^"]*"' index.html | head -1 | sed 's/data-sc="//;s/" data-cv="/ /;s/"$//' >> version.txt   # score and page fingerprints: "new scores" or "site update"
-            git add index.html version.txt build/data/cache cards; [ -f ratings.json ] && git add ratings.json || true; [ -f weekposts.json ] && git add weekposts.json || true; [ -f weekmaker.json ] && git add weekmaker.json || true; [ -f fonts/fonts.css ] && git add fonts || true
+            git add index.html version.txt build/data/cache cards; [ -f ratings.json ] && git add ratings.json || true; [ -f weekposts.json ] && git add weekposts.json || true; [ -f weekmaker.json ] && git add weekmaker.json || true; [ -f medal_leaders.json ] && git add medal_leaders.json || true; [ -f fonts/fonts.css ] && git add fonts || true
             git commit -m "Quick update from the scoreboard sheet (week $(cat build/work/data_week.txt))"
             git pull --rebase -X theirs origin main
             git push
