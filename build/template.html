@@ -2,6 +2,9 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- what the page may load and contact: its own files, the login library, the accounts database and the sheet's script.
+     A fallback if a script ever got into the page: it couldn't load code or send data anywhere else. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://yeyzdxjqwdkswulrnver.supabase.co wss://yeyzdxjqwdkswulrnver.supabase.co https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'self'; form-action 'none'">
 <link rel="icon" type="image/png" sizes="64x64" href="favicon.png"><!-- same design as the Safari icon below -->
 <link rel="apple-touch-icon" href="apple-touch-icon.png"><!-- Safari bookmarks / home screen icon -->
 <title>Rocksmith 2014 Championship Leaderboard · Guitar &amp; Bass</title>
