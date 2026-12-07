@@ -405,7 +405,7 @@ button.clear:hover{border-color:var(--accent)}
 .tier b{font:800 1.2rem var(--f-display);color:var(--tc)}
 .brgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}.brcol h3{margin:0 0 4px;color:var(--pc);font:800 .8rem var(--f-display);letter-spacing:.08em;text-transform:uppercase}.brcol svg{width:100%;height:auto;display:block}.acctdlg .bracketsec .brcol h3{font:800 .8rem var(--f-display);letter-spacing:.08em;margin:0 0 4px;color:var(--pc)}.brnowrow{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.8rem;margin-bottom:4px}.brnow{display:inline-flex;align-items:center;gap:5px;color:var(--muted);cursor:help}.brnow i{width:10px;height:3px;border-radius:2px;background:var(--tc)}.brnow b{color:var(--fg)}.brnote{grid-column:1/-1;margin:0;font-size:.78rem}
 #lv-scale{margin-top:20px}.lvscale .lstrk{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}.lvscale .lstrkh{margin:0 0 4px;font:800 .95rem var(--f-display);letter-spacing:.06em;text-transform:uppercase}
-.lvscale .lstrk.m-reg .lstr[data-k]:not(.reg),.lvscale .lstrk.m-act .lstr[data-k]:not(.act){display:none}.lvscale .lstrkh{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.lstrkseg button{padding:4px 10px;font-size:.66rem}.lstrkseg button[aria-pressed="true"]{background:var(--accent)}
+.lvscale .lstrk.m-reg .lstr[data-k]:not(.reg),.lvscale .lstrk.m-act .lstr[data-k]:not(.act){display:none}.lvscale .lstrkh{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.lstrkseg button{padding:4px 10px;font-size:.66rem}@media (max-width:480px){.lstrkh .lstrkseg{display:flex;width:100%}.lstrkh .lstrkseg button{flex:1 1 auto;min-width:0;padding:4px 6px;letter-spacing:.02em}}   /* phones: the three choices share the width */.lstrkseg button[aria-pressed="true"]{background:var(--accent)}
 .lvscale .lstrkg{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
 .lvscale .lstr{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:6px;align-items:center;height:13px}
 .lvscale .lstr.off .lstn{opacity:.3}.lvscale .lstr.off .lsd{opacity:0}
@@ -1024,6 +1024,8 @@ html.acctwait body{visibility:hidden}html.acctwait{background:var(--bg)}html.acc
 .uctab th,.uctab td{padding:5px 8px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
 .uctab thead th{font:700 .7rem var(--f-display);letter-spacing:.08em;text-transform:uppercase}
 .uctab tbody th{text-align:left}
+/* phones: the God of… table scrolls sideways; its row labels stay in view */
+@media (max-width:560px){.uctab tbody th,.uctab thead th:first-child{position:sticky;left:0;z-index:1;background:var(--panel)}}
 .uctab td{background:linear-gradient(0deg,color-mix(in srgb,#ff4d6d calc(var(--uh,0%) * .55),transparent),color-mix(in srgb,#ff4d6d calc(var(--uh,0%) * .55),transparent))}
 .uctab td small{color:var(--muted)}
 @media(max-width:640px){.uctab{font-size:.74rem}.uctab th,.uctab td{padding:4px 5px}}
