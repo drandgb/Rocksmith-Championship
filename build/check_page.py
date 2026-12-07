@@ -66,7 +66,9 @@ def visit(br, path, width, errors_too=True):
 WMAX = max((int(x) for x in re.findall(r'"(\d{3,4})":\[\[\d', src)), default=0)
 
 with sync_playwright() as pw:
-    br = pw.chromium.launch(executable_path=chrome, args=["--no-sandbox"]) if chrome else pw.chromium.launch()
+    # file access: the page reads its side files (medal_leaders.json) next to it, as on the site
+    br = (pw.chromium.launch(executable_path=chrome, args=["--no-sandbox", "--allow-file-access-from-files"]) if chrome
+          else pw.chromium.launch(args=["--allow-file-access-from-files"]))
     new_secs = None
     # 5. a link straight to a tab or week (what a reload keeps in the address): the page must load without errors
     for h in ("#scoreboard/" + str(WMAX), "#thisweek/" + str(WMAX - 1), "#players", "#songs", "#hosts", "#winners") if WMAX else ():
