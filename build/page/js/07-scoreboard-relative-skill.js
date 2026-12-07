@@ -76,10 +76,28 @@ function sbAttempts(w,p,slot,n){const card=(SB.weeks[w]||[]).find(c=>c[0]===p&&c
   return L.join("\n")}
 function sbNewMark(w,p,slot,n){const W=typeof WEEKLOG!=="undefined"&&WEEKLOG[w]; if(!W||!W.rec)return ""; const r=W.rec[`${p}|${slot}|${n}`]; if(!r)return "";
   const t1=Date.parse(r[1][3]), t0=Date.parse(r[0][3]), since=SB_SEEN.first?"in the last 24 hours":"since your last visit";
-  if(t0>SB_SEEN.t)return `<span class="sbnew" data-tip="New on the board ${since} (${sbAgo(t1)})" aria-label="New"><i></i></span>`;
-  // (the log also updates when only the place changes, so it counts as improved only if the % or streak went up)
-  if(!(t1>SB_SEEN.t)||(r[0][0]===r[1][0]&&r[0][1]===r[1][1]))return "";
-  return `<span class="sbnew up" data-tip="Improved ${since} (${sbAgo(t1)}): ${r[0][0]}% → ${r[1][0]}%${r[0][1]!==r[1][1]?`, streak ${r[0][1]} → ${r[1][1]}`:""}">▲</span>`}
+  // every version of the score this week: the first, then each change of %, streak or score points ([%, streak, time,
+  // score]); records from before the log kept the changes have only the first and the latest
+  const first=[r[0][0],r[0][1],r[0][3],r[0][5]], lastRec=[r[1][0],r[1][1],r[1][3],r[1][5]];
+  const vs=[first,...(r[2]&&r[2].length?r[2]:r[0][0]!==r[1][0]||r[0][1]!==r[1][1]||(r[0][5]!=null&&r[0][5]!==r[1][5])?[lastRec]:[])];
+  // better: a higher %, or the same % with a longer streak or more score points (a host's correction down doesn't count)
+  const better=(a,b)=>+b[0]>+a[0]||(+b[0]===+a[0]&&(+b[1]>+a[1]||(+b[1]===+a[1]&&b[3]!=null&&a[3]!=null&&+b[3]>+a[3])));
+  const vTxt=(v,lead)=>`${lead}${v[0]}% · streak ${v[1]??"–"}${v[3]!=null?` · ${fmtNum(v[3])}`:""} (${sbAgo(Date.parse(v[2]))})`;
+  // only what changed: "99.58% → 99.83%, streak 505 → 665", or just "score 1,489,705 → 1,519,483"
+  const fromTo=(a,b)=>[a[0]!==b[0]?`${a[0]}% → ${b[0]}%`:"",a[1]!==b[1]?`streak ${a[1]} → ${b[1]}`:"",a[3]!=null&&b[3]!=null&&a[3]!==b[3]?`score ${fmtNum(a[3])} → ${fmtNum(b[3])}`:""].filter(Boolean).join(", ");
+  const list=xs=>xs.map((v,i)=>vTxt(v,i?"→ ":"First posted: ")).join("\n");
+  const last=vs[vs.length-1];
+  if(t0>SB_SEEN.t)return `<span class="sbnew" data-tip="${esc(`New on the board ${since} (${sbAgo(t1)})${vs.length>1?`\n\n${list(vs)}`:""}`)}" aria-label="New"><i></i></span>`;
+  if(!better(first,last))return "";
+  // (the log also updates when only the place changes, so it counts as improved only if the %, streak or score went up)
+  const seenAt=vs.filter(v=>Date.parse(v[2])<=SB_SEEN.t), before=seenAt[seenAt.length-1]||first;
+  if(Date.parse(last[2])>SB_SEEN.t&&better(before,last)){
+    // improved since your last visit (green): from the score you last saw; the earlier versions underneath
+    const earlier=vs.slice(0,vs.indexOf(before)+1);
+    return `<span class="sbnew up" data-tip="${esc(`Improved ${since} (${sbAgo(Date.parse(last[2]))}): ${fromTo(before,last)}${earlier.length>1?`\n\nEarlier this week:\n${list(earlier)}`:""}`)}" aria-label="Improved">▲</span>`}
+  // improved this week, before your last visit: the arrow in the challenge's class color, with every improvement
+  const card=(SB.weeks[w]||[]).find(c=>c[0]===p&&c[1]===slot);
+  return `<span class="sbnew up lvup" style="--uc:${tierColor(card?card[2]:"")}" data-tip="${esc(`Improved this week: ${fromTo(first,last)}\n\n${list(vs)}`)}" aria-label="Improved this week">▲</span>`}
 // Scoreboard: Your week, only on the current week and for a player with an approved claim (like on This Week)
 function sbYwShow(){try{const b=$("sbyw"); if(b)b.hidden=!(sbWeek===SB_HOME&&ACCT.claim&&ACCT.claim.status==="approved")}catch(e){}
   // and Forum post: that week's forum post, once it's been added
