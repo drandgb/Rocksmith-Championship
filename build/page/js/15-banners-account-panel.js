@@ -431,3 +431,7 @@ function kbMark(root){const L=root.querySelectorAll?[...root.querySelectorAll(KB
   kbMark(document.body)}
 document.addEventListener("keydown",e=>{if(e.key!=="Enter"||e.defaultPrevented)return; const t=e.target; if(!t.matches||!t.matches(KB_SEL)||t.tabIndex<0||/^(A|BUTTON|INPUT|SELECT|TEXTAREA)$/.test(t.tagName))return;
   e.preventDefault(); t.click()});
+// the site's saved copy between visits (sw.js, next to the page): only on the real site, not copies elsewhere or local files
+if("serviceWorker" in navigator&&/(^|\.)github\.io$/.test(location.hostname))navigator.serviceWorker.register("sw.js").catch(e=>console.warn("Couldn't keep a copy of the site:",e));
+// after "tap to refresh": take ?fresh back out of the address
+try{const u=new URL(location.href); if(u.searchParams.has("fresh")){u.searchParams.delete("fresh"); history.replaceState(history.state,"",u.pathname+u.search+u.hash)}}catch(e){}
