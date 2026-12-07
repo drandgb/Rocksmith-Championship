@@ -650,7 +650,9 @@ a.dl svg,.offpill svg{width:11px;height:11px}
 .acctdlg .tytag{font:800 .6rem var(--f-display);letter-spacing:.06em;text-transform:uppercase;background:#f59e0b;color:#1a1204;border-radius:999px;padding:1px 6px;margin-right:6px}
 .acctdlg .ratelog{list-style:none;margin:0;padding:0;max-height:320px;overflow:auto}
 .ywalert{border:1px solid color-mix(in srgb,var(--s-red) 55%,transparent);background:color-mix(in srgb,var(--s-red) 9%,transparent);border-radius:10px;padding:10px 12px;margin:12px 0 14px}
-.ywalert.ywrate{border-color:color-mix(in srgb,var(--s-yellow) 60%,transparent);background:color-mix(in srgb,var(--s-yellow) 9%,transparent)}.ywalert.ywrate h4{color:var(--s-yellow)}.ywalert.ywrate p{margin:0 0 6px;font-size:.86rem;color:var(--muted)}
+.ywalert.ywrate{border-color:color-mix(in srgb,var(--s-yellow) 60%,transparent);background:color-mix(in srgb,var(--s-yellow) 9%,transparent)}.ywalert.ywrate h4{color:var(--s-yellow)}
+.ywalert.ywrated{border-color:color-mix(in srgb,var(--s-green) 60%,transparent);background:color-mix(in srgb,var(--s-green) 9%,transparent)}
+.ywalert.ywrated h4{color:var(--s-green);margin:0}.ywalert.ywrate p{margin:0 0 6px;font-size:.86rem;color:var(--muted)}
 .ywrate li{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid color-mix(in srgb,var(--s-yellow) 18%,transparent)}.ywrate li:first-child{border-top:0}.ywrate .ywgo{min-width:0}
 .ywalert h4{margin:0 0 6px;font:800 .78rem var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--s-red)}
 .yw .ywp{margin:10px 0 0;font:800 .7rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--pc);border-left:3px solid var(--pc);padding-left:6px}
