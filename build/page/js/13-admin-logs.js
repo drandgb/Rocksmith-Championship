@@ -411,7 +411,8 @@ function rateTodo(n){if(!ACCT.songs||!acctCanRate())return null; const w=TW_MAX,
     const rp=arrP(w,c[0],c[1]), k=rp+"|"+acctSongKey(c[3]); if(seen.has(k))return; seen.add(k);
     if(songVotes(rp,c[3]).some(v=>v.p===me)||myHostRating(songRating(rp,c[3])))return; out.push({c,rp,w})});
   return out}
-function rateAlert(n){const L=rateTodo(n); if(L==null){if(!ACCT.songs)acctLoadWeek(); return ""}   // load the ratings once (not again for visitors who can't rate) ACCT.rateDrawn=false; if(!L.length)return "";
+// (the ratings are loaded once, not again for visitors who can't rate)
+function rateAlert(n){const L=rateTodo(n); if(L==null){if(!ACCT.songs)acctLoadWeek(); return ""} ACCT.rateDrawn=false; if(!L.length)return "";
   return `<div class="ywalert ywrate"><h4>★ Rate your arrangements · ${L.length}</h4><p>You posted a score on ${L.length===1?"this one":"these"} this week: click ${L.length===1?"its":"each"} rating number to say how hard it felt. Your ratings set the difficulty everyone sees.</p><ul>${L.map(x=>`<li><span class="ywgo" data-sbw="${x.w}" data-sbp="${x.c[0]}" data-sbs="${x.c[1]}" data-sbn="${esc(n)}" title="Open this challenge on the Scoreboard"><b style="color:${arrC(x.rp)}">${arrName(x.rp)}</b> · ${esc(x.c[2])} · ${esc(x.c[3])}</span>${(()=>{const Rt=songRating(x.rp,x.c[3]); return `<span class="srate canrate${Rt.players.length?" upd":""}" style="--pc:${arrC(x.rp)}" data-tip="${esc(`${arrName(x.rp)}\n`+Rt.tip+"\n\nClick to give your rating")}">${Rt.avg||(typeof x.c[4]==="number"?x.c[4]:"–")}${rateSelect(x.rp,x.c[3],null)}</span>`})()}</li>`).join("")}</ul></div>`}
 // rating from the reminder: the row goes as soon as a rating is picked (the change handler above saves it)
 document.addEventListener("change",e=>{const s=e.target.closest(".ywrate select[data-rate]"); if(!s||!s.value)return; const box=s.closest(".ywrate"), li=s.closest("li"); if(li)li.remove();
