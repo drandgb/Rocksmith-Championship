@@ -208,7 +208,8 @@ var LATER=[];
 function later(vs,fn){vs=[].concat(vs); if(vs.includes(curView()))return fn(); LATER.push([vs,fn]); if(LATER.length===1)requestAnimationFrame(()=>setTimeout(laterStep,0))}
 // (drawn as at startup: not counted as you picking someone, so the back button and the link don't change)
 const laterRun=fn=>{try{(window.navSilent||(f=>f()))(fn)}catch(e){console.error(e)}};
-function laterStep(){if(typeof TSX!=="undefined"&&!TSX)return tsBuildLater(laterStep);   // relative skill first (most tabs use it), in short bursts
+// (relative skill first, in short bursts: most tabs use it)
+function laterStep(){if(typeof TSX!=="undefined"&&!TSX)return tsBuildLater(laterStep);
   const x=LATER.shift(); if(!x)return; laterRun(x[1]); if(LATER.length)setTimeout(laterStep,0)}
 function runLater(v){for(let i=0;i<LATER.length;){if(v==null||LATER[i][0].includes(v))laterRun(LATER.splice(i,1)[0][1]); else i++}}
 function showView(v){
