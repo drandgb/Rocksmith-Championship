@@ -20,7 +20,7 @@ try:
     if os.environ.get("RATINGS_TEST_VOTES"):   # local testing without the database: a JSON file of rating rows
         votes = json.load(open(os.environ["RATINGS_TEST_VOTES"])); raise StopIteration
     while True:   # the database returns at most 1000 rows at a time
-        req = urllib.request.Request(f"{url}/rest/v1/votes?select=*", headers={"apikey": key, "Authorization": f"Bearer {key}", "Range": f"{start}-{start+999}"})
+        req = urllib.request.Request(f"{url}/rest/v1/votes_public?select=*", headers={"apikey": key, "Authorization": f"Bearer {key}", "Range": f"{start}-{start+999}"})
         part = json.load(urllib.request.urlopen(req, timeout=60)); votes += part
         if len(part) < 1000: break
         start += 1000
@@ -28,11 +28,11 @@ except StopIteration:
     pass
 except Exception as e:
     print("ratings: couldn't read the ratings, kept the previous file:", e); sys.exit(0)
-# the claims (player and login), so the page can tell a rating a player gave themselves from one given for them
+# the approved claims (each rating says itself whether the player gave it, in its "own" column; login ids stay private)
 claims = None
 if not os.environ.get("RATINGS_TEST_VOTES"):
     try:
-        req = urllib.request.Request(f"{url}/rest/v1/claims?select=user_id,player,status", headers={"apikey": key, "Authorization": f"Bearer {key}"})
+        req = urllib.request.Request(f"{url}/rest/v1/claims_public?select=player,status", headers={"apikey": key, "Authorization": f"Bearer {key}"})
         claims = json.load(urllib.request.urlopen(req, timeout=60))
     except Exception as e:
         print("ratings: couldn't read the claims, ratings given for players count as their own:", e)

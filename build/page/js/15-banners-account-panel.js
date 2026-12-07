@@ -296,7 +296,7 @@ $("acctbody").addEventListener("click",async e=>{
       const {error}=await sb.rpc("set_admin",{p_player:n,p_on:false}); if(error){alert("Couldn't remove: "+error.message);return}
       if(me){await acctRefresh();return} await adminsLoad(); await claimLogLoad(); acctDraw(); return}
     if(a==="removeask"){ACCT.removing=b.dataset.player; ACCT.removeCount=null; acctDraw(); $("acctbody").scrollTop=0; $("acct").scrollTop=0;
-      sb.from("votes").select("player",{count:"exact",head:true}).eq("player",ACCT.removing).then(({count})=>{if(ACCT.removing&&count!=null){ACCT.removeCount=count; acctDraw()}}); return}
+      sb.from("votes_public").select("player",{count:"exact",head:true}).eq("player",ACCT.removing).then(({count})=>{if(ACCT.removing&&count!=null){ACCT.removeCount=count; acctDraw()}}); return}
     if(a==="removecancel"){ACCT.removing=null; acctDraw(); return}
     if(a==="editclaims"){ACCT.editClaims=!ACCT.editClaims; acctDraw(); return}
     if(a==="editadmins"){ACCT.editAdmins=!ACCT.editAdmins; acctDraw(); return}   // Remove / Step down only show while editing, like Claims

@@ -361,7 +361,7 @@ function hostRatingsOf(p,song){
 // and a host who also rated the song as a player only counts with that player rating (their latest).
 // A host's initial rating and a rating for the same player: the player's rating counts if they gave it themselves on the
 // site; one a host or admin gave for them ("Add ratings for a player") counts only if it's newer than that host rating
-function voteOwn(v){if(v.u==null||!ACCT.claimsLoaded)return true; const c=(ACCT.claims||[]).find(x=>x.status==="approved"&&x.player.toLowerCase()===v.p.toLowerCase()); return !!c&&c.user_id===v.u}
+function voteOwn(v){return v.o!==false}   // o: the database's "own" (the player's own login, or one since deleted), so login ids stay private
 function songRating(p,song){
   let players=acctOn()&&ACCT.songs?songVotes(p,song):[]; const pv={}; players.forEach(v=>pv[v.p.toLowerCase()]=v);
   const seen=new Set(), hosts=[], drop=new Set();
@@ -430,7 +430,7 @@ function songAt(w,p,slot){const c=(SB.weeks[w]||[]).find(c=>c[0]===p&&c[1]===slo
   const o=SONGS_OLD.find(o=>o[0]===w&&o[1]===p&&TIER_ORDER.indexOf(o[2])===slot); return o?o[4]:null}
 async function acctLoadWeek(){
   if(ACCT.weekLoading||!ACCT.sb)return; ACCT.weekLoading=true;   // one read at a time (each player card asks for them)
-  const {data,error}=await ACCT.sb.from("votes").select("*"); // hidden ratings (removed claims) only reach admins, and never count
+  const {data,error}=await ACCT.sb.from("votes_public").select("*"); // hidden ratings (removed claims) only reach admins, and never count
   ACCT.weekLoading=false; if(error)return;
   const best={}, mine={}, rows={}, me=ACCT.claim&&ACCT.claim.player, voters={};
   (data||[]).forEach(v=>{
@@ -440,9 +440,9 @@ async function acctLoadWeek(){
     const k=arrP(v.week,v.path,v.slot)+"|"+acctSongKey(song), id=k+"|"+v.player;
     (rows[k+"|"+v.player]=rows[k+"|"+v.player]||[]).push({week:v.week,path:v.path,slot:v.slot});
     if(v.player===me)(mine[k]=mine[k]||[]).push({week:v.week,path:v.path,slot:v.slot});
-    if(!best[id]||String(v.updated_at)>String(best[id].t))best[id]={k,p:v.player,r:+v.rating,t:v.updated_at,u:v.user_id};
+    if(!best[id]||String(v.updated_at)>String(best[id].t))best[id]={k,p:v.player,r:+v.rating,t:v.updated_at,o:v.own};
   });
-  const S={}; Object.values(best).forEach(x=>(S[x.k]=S[x.k]||[]).push({p:x.p,r:x.r,u:x.u,t:x.t}));
+  const S={}; Object.values(best).forEach(x=>(S[x.k]=S[x.k]||[]).push({p:x.p,r:x.r,o:x.o,t:x.t}));
   ACCT.songs=S; ACCT.mine=mine; ACCT.rows=rows; ACCT.voters=voters; sbRender();
   {const t=document.querySelector(".acctdlg #hltext"), h=t&&t.closest(".hlbox"); if(h)h.outerHTML=hlSection()}   // the highlights thank the voters (only the Weekly highlights box: other boxes share its look, like the Friday post)
   if($("acct").open&&(ACCT.tab==="host"||ACCT.tab==="admin"))admRateRedraw();
@@ -513,7 +513,7 @@ const reactOk=()=>{try{return acctOn()&&(ACCT.admin||hostVerified())}catch(e){re
 function reactBtn(){return reactOk()?`<p class="reactrow"><a class="btn" href="${reactUrl()}" target="_blank" rel="noopener">Open React App ↗</a> <span class="dim">Week ${Math.max(DATA_WEEK,cur[0])} in the Score Assistant</span></p>`:""}
 function hostOpenWeeks(){const out=[];for(let i=0;i<=hostAhead();i++){const w=weekAt(curIdx+i);if(!w[2])out.push([w,i])}return out}
 async function hostLoad(){if(!ACCT.sb)return;
-  const {data,error}=await ACCT.sb.from("host_signups").select("week,player,user_id,created_at").gte("week",WEEKS[curIdx][0]);
+  const {data,error}=await ACCT.sb.from("host_signups_public").select("week,player,created_at,mine,by_player").gte("week",WEEKS[curIdx][0]);
   closeLoad(); postsLoad();
   hostReady=true; if(error){renderHostWarn();return} ACCT.hostSign={}; (data||[]).forEach(r=>ACCT.hostSign[r.week]=r); hsSave(data); renderUpcoming(); renderNow(); renderHostWarn(); renderLog(); renderTL(); if(twWeek===TW_NEXT)renderThisWeek(); if(hName&&hosts[hName])showHost(hName);
 }

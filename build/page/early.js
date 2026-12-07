@@ -16,6 +16,6 @@ try{if(SUPA_URL&&SUPA_KEY&&/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(l
   document.documentElement.classList.add("acctwait"); ACCT_WAIT=setTimeout(acctShow,4000)}}catch(e){}
 try{HS_PRE=JSON.parse(localStorage.getItem("rsc-hostsign")||"null")}catch(e){}
 if(SUPA_URL&&SUPA_KEY&&/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname))
-  {HS_EARLY=fetch(SUPA_URL+"/rest/v1/host_signups?select=week,player&order=week.desc&limit=60",{headers:{apikey:SUPA_KEY,Authorization:"Bearer "+SUPA_KEY}}).then(r=>r.ok?r.json():null).catch(()=>null);
+  {HS_EARLY=fetch(SUPA_URL+"/rest/v1/host_signups_public?select=week,player&order=week.desc&limit=60",{headers:{apikey:SUPA_KEY,Authorization:"Bearer "+SUPA_KEY}}).then(r=>r.ok?r.json():null).catch(()=>null);
    TUNE_EARLY=fetch(SUPA_URL+"/rest/v1/song_tunings?select=*",{headers:{apikey:SUPA_KEY,Authorization:"Bearer "+SUPA_KEY}}).then(r=>r.ok?r.json():null).catch(()=>null);
    THEMES_EARLY=fetch(SUPA_URL+"/rest/v1/site_themes?select=id,theme,starts,ends,set_by,created_at&order=id",{headers:{apikey:SUPA_KEY,Authorization:"Bearer "+SUPA_KEY}}).then(r=>r.ok?r.json():null).catch(()=>null);}

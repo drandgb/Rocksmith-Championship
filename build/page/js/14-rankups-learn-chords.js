@@ -547,8 +547,9 @@ function lookupsToMe(){try{if(LOOKUP_DEF.me||!ACCT.claim||ACCT.claim.status!=="a
   window.navQuiet?navQuiet(go):go()}catch(e){}}
 async function acctRefresh(){ACCT.loading=(ACCT.loading||0)+1; try{
   const {data:{session}}=await ACCT.sb.auth.getSession(); ACCT.user=session?session.user:null; if(ACCT.user)prefPull();
-  const {data:cl}=await ACCT.sb.from("claims").select("user_id,player,status,created_at"); ACCT.claims=cl||[]; ACCT.claimsLoaded=!!cl;
-  ACCT.claim=ACCT.user?ACCT.claims.find(c=>c.user_id===ACCT.user.id)||null:null;
+  // claims_public: approved claims plus your own (admins: all, with login ids); login ids are hidden from everyone else
+  const {data:cl}=await ACCT.sb.from("claims_public").select("player,status,created_at,mine,user_id"); ACCT.claims=cl||[]; ACCT.claimsLoaded=!!cl;
+  ACCT.claim=ACCT.user?ACCT.claims.find(c=>c.mine)||null:null;
   lookupsToMe();
   if(document.documentElement.classList.contains("acctwait")){try{sbRender()}catch(e){console.error(e)} acctShow()}   // who you are is known: show the page
   ACCT.admin=false; if(ACCT.user){const {data:ad}=await ACCT.sb.from("admins").select("user_id").eq("user_id",ACCT.user.id); ACCT.admin=!!(ad&&ad.length)}

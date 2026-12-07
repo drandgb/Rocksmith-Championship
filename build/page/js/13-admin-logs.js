@@ -157,7 +157,7 @@ function adminsSection(){
 }
 // a rating the player gave themselves (their own login, or a login since deleted): only they can change it
 function ownRating(as,cur){if(!cur)return false; const me=ACCT.claim&&ACCT.claim.player; if(me&&me.toLowerCase()===as.toLowerCase())return false;
-  if(cur.u==null)return true; const own=(ACCT.claims||[]).find(c=>c.player.toLowerCase()===as.toLowerCase()&&c.status==="approved"); return !!(own&&cur.u===own.user_id)}
+  return cur.o!==false}
 // Admin tab: give or change ratings on behalf of a player (e.g. one who sent their ratings by message)
 function adminRateSection(){
   if(acctOn()&&!ACCT.songs)acctLoadWeek();

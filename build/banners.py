@@ -52,7 +52,7 @@ try:
     if os.environ.get("BANNER_TEST_PLAYERS"):  # local testing without the database: comma-separated names
         rows = [{"player": n} for n in os.environ["BANNER_TEST_PLAYERS"].split(",")]
     else:
-      req = urllib.request.Request(f"{url}/rest/v1/claims?select=player&status=eq.approved",
+      req = urllib.request.Request(f"{url}/rest/v1/claims_public?select=player&status=eq.approved",
                                    headers={"apikey": key, "Authorization": f"Bearer {key}"})
       rows = json.load(urllib.request.urlopen(req, timeout=30))
 except Exception as e:

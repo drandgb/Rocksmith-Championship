@@ -235,7 +235,7 @@ function renderSongLookup(){const el=$("sqres"); if(!el)return;
 let SONG_TAGS=null, tagsLoading=false;
 const tagNorm=t=>String(t||"").replace(/\s+/g," ").trim().toLowerCase().slice(0,24), tagShow=t=>t.charAt(0).toUpperCase()+t.slice(1);
 async function tagsLoad(force){if(tagsLoading||(SONG_TAGS&&!force)||!ACCT.sb)return; tagsLoading=true;
-  try{const {data,error}=await ACCT.sb.from("song_tags").select("id,song,path,tag,player,user_id,created_at").limit(20000); if(!error){SONG_TAGS=tagsLegacy(data||[]); if(!$("view-songs").hidden){renderSongLookup(); try{if(!document.activeElement||!document.activeElement.matches("[data-rectag]"))renderRecent()}catch(e){}} tagRedraw(); tagIcoRefresh()}}finally{tagsLoading=false}}
+  try{const {data,error}=await ACCT.sb.from("song_tags_public").select("id,song,path,tag,player,created_at,mine").limit(20000); if(!error){SONG_TAGS=tagsLegacy(data||[]); if(!$("view-songs").hidden){renderSongLookup(); try{if(!document.activeElement||!document.activeElement.matches("[data-rectag]"))renderRecent()}catch(e){}} tagRedraw(); tagIcoRefresh()}}finally{tagsLoading=false}}
 // Tags made before they were kept for each arrangement (Nov 15, 2026) were saved under the path of the card they were made
 // on. Where every card of the song on that path plays one other arrangement (a Rhythm card on the Lead arrangement, an
 // Alternate Lead), they belong to that arrangement and are shown there. (Only how they're read: the saved rows stay as they are.)
@@ -248,9 +248,9 @@ function tagsLegacy(rows){try{const C=tagCodes(), ix={};
 // path: one arrangement, or a list of them (an empty list or nothing: every arrangement)
 function tagsOf(song,path){const k=acctSongKey(song), me=ACCT.user&&ACCT.user.id, m={};
   if(Array.isArray(path)){const ps=path.map(String); if(!ps.length)path=null; else{const all=[]; ps.forEach(p=>(SONG_TAGS||[]).forEach(r=>{if(r.song===k&&String(r.path)===p)all.push(r)}));
-    all.forEach(r=>{const x=m[r.tag]=m[r.tag]||{tag:r.tag,n:0,mine:false,who:new Set()}; if(!x.who.has(r.player+"|"+r.path)){x.who.add(r.player+"|"+r.path); x.n++} if(me&&r.user_id===me)x.mine=true});
+    all.forEach(r=>{const x=m[r.tag]=m[r.tag]||{tag:r.tag,n:0,mine:false,who:new Set()}; if(!x.who.has(r.player+"|"+r.path)){x.who.add(r.player+"|"+r.path); x.n++} if(me&&r.mine)x.mine=true});
     return Object.values(m).sort((a,b)=>b.n-a.n||a.tag.localeCompare(b.tag))}}
-  (SONG_TAGS||[]).forEach(r=>{if(r.song!==k||(path!=null&&r.path!==path))return; const x=m[r.tag]=m[r.tag]||{tag:r.tag,n:0,mine:false,who:new Set()}; if(!x.who.has(r.player+"|"+r.path)){x.who.add(r.player+"|"+r.path); x.n++} if(me&&r.user_id===me&&(path==null||r.path===path))x.mine=true});
+  (SONG_TAGS||[]).forEach(r=>{if(r.song!==k||(path!=null&&r.path!==path))return; const x=m[r.tag]=m[r.tag]||{tag:r.tag,n:0,mine:false,who:new Set()}; if(!x.who.has(r.player+"|"+r.path)){x.who.add(r.player+"|"+r.path); x.n++} if(me&&r.mine&&(path==null||r.path===path))x.mine=true});
   return Object.values(m).sort((a,b)=>b.n-a.n||a.tag.localeCompare(b.tag))}
 function tagChips(song,ps){const T=tagsOf(song,ps||[]).slice(0,4);
   return T.length?`<span class="tagrow">${T.map(t=>`<span class="tagchip" data-tagsong="${esc(song)}" data-tagps="${ps.join(",")}">${esc(tagShow(t.tag))}</span>`).join("")}</span>`:""}
@@ -285,7 +285,7 @@ const TAG_TECH={g:["Bends","Pre-bends","Slides","Hammer-ons","Pull-offs","Legato
 function tagCanEdit(){return !!(ACCT.user&&ACCT.claim&&ACCT.claim.status==="approved")}
 function tagRedraw(){const d=$("tagdlg"); if(!TAGDLG||!d||!d.open)return; const {song,ps,path}=TAGDLG, k=acctSongKey(song), me=ACCT.user&&ACCT.user.id;
   const pop=tagsOf(song,path), mine=pop.filter(t=>t.mine), edit=tagCanEdit();
-  const used={}; (SONG_TAGS||[]).forEach(r=>{if(me&&r.user_id===me&&!(r.song===k&&r.path===path))used[r.tag]=(used[r.tag]||0)+1});
+  const used={}; (SONG_TAGS||[]).forEach(r=>{if(me&&r.mine&&!(r.song===k&&r.path===path))used[r.tag]=(used[r.tag]||0)+1});
   const other=Object.entries(used).filter(([t])=>!mine.some(m=>m.tag===t)).sort((a,b)=>b[1]-a[1]).slice(0,16).map(x=>x[0]);
   const row=(t,act)=>`<li class="${t.mine?"mine":""}"><span class="tagchip">${esc(tagShow(t.tag))}</span>${t.n>1||act==="pop"?`<small class="tagn" title="${t.n} player${t.n===1?"":"s"}">${t.n}</small>`:""}${edit?`<button type="button" class="tagtog${t.mine?" on":""}" data-tagtoggle="${esc(t.tag)}" title="${t.mine?"Remove your tag":"Add this tag too"}">${t.mine?"✔":"+"}</button>`:t.mine?"<span class=\"tagtog on\">✔</span>":""}</li>`;
   $("tagbody").style.setProperty("--pc",PATH_C[tagAPath(path)]);
@@ -301,7 +301,7 @@ function tagRedraw(){const d=$("tagdlg"); if(!TAGDLG||!d||!d.open)return; const 
 // path: the path to open on, when the song has an arrangement of it there
 function tagOpen(song,ps,path){const d=$("tagdlg"); if(!d)return; const P=ps.length?ps:[0,1,2], on=q=>P.find(a=>tagAPath(a)===q); TAGDLG={song,ps:P,path:on(path)!=null?on(path):(on(sPath)!=null?on(sPath):P[0])}; if(!d.open)d.showModal(); tagRedraw(); tagsLoad(true)}
 async function tagToggle(tag){if(!tagCanEdit()||!TAGDLG)return; tag=tagNorm(tag); if(!tag)return; const {song,path}=TAGDLG, k=acctSongKey(song), me=ACCT.user.id;
-  const have=(SONG_TAGS||[]).find(r=>r.song===k&&r.path===path&&r.tag===tag&&r.user_id===me);
+  const have=(SONG_TAGS||[]).find(r=>r.song===k&&r.path===path&&r.tag===tag&&r.mine);
   const {error}=have?await ACCT.sb.from("song_tags").delete().eq("id",have.id)
     :await ACCT.sb.from("song_tags").insert({song:k,path,tag,player:ACCT.claim.player,user_id:me});
   if(error){alert(/relation|does not exist|schema cache/i.test(error.message)?"Song tags aren't set up yet: run build/supabase/song_tags.sql once in Supabase.":/check constraint/i.test(error.message)?"Tags for bonus and alternate arrangements need the newer build/supabase/song_tags.sql run once in Supabase.":"Couldn't save the tag: "+error.message);return}
@@ -314,7 +314,7 @@ document.addEventListener("click",e=>{const o=e.target.closest("[data-tagsong]")
   const tg=e.target.closest("[data-tagtoggle]"); if(tg){tagToggle(tg.dataset.tagtoggle); return}
   const ab=e.target.closest("[data-tagaddbtn]"); if(ab){const i=$("tagbody").querySelector("[data-tagnew]"); if(i&&i.value.trim())tagToggleNew(i.value)}});
 async function tagToggleNew(v){const t=tagNorm(v), k=TAGDLG&&acctSongKey(TAGDLG.song), me=ACCT.user&&ACCT.user.id;
-  if((SONG_TAGS||[]).some(r=>r.song===k&&r.path===TAGDLG.path&&r.tag===t&&r.user_id===me))return; await tagToggle(t)}
+  if((SONG_TAGS||[]).some(r=>r.song===k&&r.path===TAGDLG.path&&r.tag===t&&r.mine))return; await tagToggle(t)}
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches&&e.target.matches("[data-tagnew]")&&e.target.value.trim()){e.preventDefault(); tagToggleNew(e.target.value)}});
 document.addEventListener("input",e=>{if(e.target.id!=="sq")return; sqQ=e.target.value.trim(); renderSongLookup(); try{markCrowdFav($("sqres"))}catch(err){}});
 document.addEventListener("change",e=>{if(e.target.id!=="stun")return; recTun=e.target.value; recPage=0; renderRecent()});
