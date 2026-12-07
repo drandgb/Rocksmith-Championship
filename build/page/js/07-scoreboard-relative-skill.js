@@ -162,6 +162,8 @@ function sbRender(){
     const tc=tierColor(lvl), dash=song.indexOf(" - ");
     const songHtml=song&&song!=="n/a"?(dash>0?`<b class="golink" data-goband="${esc(song.slice(0,dash).trim())}" data-gosong="${esc(song.slice(dash+3).trim())}" title="Show this song in Band lookup">${esc(song.slice(dash+3))}${tagIco(song,tagAs([{w:sbWeek,p,slot}]))}</b><small class="golink" data-goband="${esc(song.slice(0,dash).trim())}" title="Show this band in Band lookup">${esc(song.slice(0,dash))}</small>`:`<b>${esc(song)}${tagIco(song,tagAs([{w:sbWeek,p,slot}]))}</b>`):`<small>No song this week</small>`;
     let place=0, openPlace=0; // openPlace: place among everyone not playing down (own class and playing up)
+    // ↺ by a name: that player has played this song on this path in an earlier week (the same ↺ as the "Played before" bars)
+    const pastBy={}; try{pastPlays(sbWeek,p,slot,song).forEach(x=>x.c[6].forEach((e,i)=>{const k=pvName(e).toLowerCase(); (pastBy[k]=pastBy[k]||[]).push({w:x.w,c:x.c,pct:e[1],place:i+1,of:x.c[6].length})}))}catch(err){}
     const rows=ents.map((e,i)=>{
       const elig=canWin(e); if(elig)place++; if(e[4]>=0)openPlace++;
       const raw=SB.names[e[0]]; const base=raw.replace(/[*~]+$/,"");
@@ -177,7 +179,7 @@ function sbRender(){
         return `<span class="sbrec${r.site?" site":""}" data-tip="${esc(r.site?`Championship record: the highest ${what} anyone had posted${r.sitePrev!=null?`, beating ${recNum(r.sitePrev)} by ${r.siteBy}`:""}${r.prev!=null?`\nAlso a personal best, up from ${recNum(r.prev)} (Week ${r.prevW})`:""}`:`Personal best: ${r.n}'s highest ${what}, up from ${recNum(r.prev)} (Week ${r.prevW})`)}">★</span>`};
       const me=findLc&&base.toLowerCase()===findLc?" me":"";
       const lvLetter=/master/i.test(lvl)?"M":/^adv/i.test(lvl)?"A":/^int/i.test(lvl)?"I":/begin/i.test(lvl)?"B":"";
-      const nw=sbNewMark(sbWeek,p,slot,base);
+      const nw=sbNewMark(sbWeek,p,slot,base)+sbReplayMark(pastBy[base.toLowerCase()]);
       // hover the %: their first score this week, when they've improved on it since (the site's update log)
       const fr=typeof WEEKLOG!=="undefined"&&WEEKLOG[sbWeek]&&WEEKLOG[sbWeek].rec&&WEEKLOG[sbWeek].rec[`${p}|${slot}|${base}`],
         ftip=fr&&(fr[0][0]!==fr[1][0]||fr[0][1]!==fr[1][1])?`First score this week: ${fr[0][0]}% · streak ${fr[0][1]} (${sbAgo(Date.parse(fr[0][3]))})\nNow: ${e[1]}% · streak ${e[2]??"–"}`:"";
@@ -208,6 +210,12 @@ function sbRender(){
   try{localStorage.setItem("rsc-sb",JSON.stringify({w:sbWeek,p:sbWant3?3:sbPath,lv:sbLv}))}catch(e){}
 }
 
+// ↺ by a name on a card: the earlier weeks this player played the same song on the same path, newest first
+function sbReplayMark(list){if(!list||!list.length)return "";
+  const line=x=>`Week ${x.w} · ${/^god/i.test(x.c[2])?"":PATHS[x.c[0]]+" "}${x.c[2]}: ${x.pct==null?"no %":x.pct+"%"} (${lbPlace(x.place)} of ${x.of})`;
+  const tip=`Played this arrangement before\n${list.slice(0,6).map(line).join("\n")}${list.length>6?`\n…and ${list.length-6} more`:""}`;
+  return `<span class="sbrep" data-tip="${esc(tip)}" aria-label="Played before">↺</span>`}
+function lbPlace(n){const t=n%100; return n+(t>=11&&t<=13?"th":({1:"st",2:"nd",3:"rd"}[n%10]||"th"))}
 // "Played before" strip under a scoreboard card: one pill per earlier week (newest first); a pill opens that week's results
 var SHEET_URL="https://docs.google.com/spreadsheets/d/1WN-m8wF0lVkQ4cLWHBa009SkqDoPk0xN-C4-llcrXXs/edit";
 var SCHED_URL="https://docs.google.com/spreadsheets/d/1WN-m8wF0lVkQ4cLWHBa009SkqDoPk0xN-C4-llcrXXs/edit?gid=760975442#gid=760975442";   // the Schedule tab
@@ -229,9 +237,11 @@ function pvStrip(w,p,slot,song,ents){const past=pastPlays(w,p,slot,song), old=pa
       body=`<div class="pvbody"><div class="pvhd">Week ${x.w} · ${/^god/i.test(x.c[2])?"":PATHS[x.c[0]]+" "}${esc(x.c[2])}${arr?` · ${esc(arr)} arrangement`:""} · ${es.length} player${es.length===1?"":"s"}</div><table class="pvt">${keep.map(r=>{const gap=r.i>last+1?`<tr class="pvgap"><td colspan="3">…</td></tr>`:""; last=r.i;
         const k=r.n.toLowerCase(), n=now[k], d=n!=null&&r.e[1]!=null?+(n-r.e[1]).toFixed(2):null;
         const cls=(k===me?" mine":"")+(hl&&k===hl?" me":"");
-        return gap+`<tr class="${cls.trim()}${r.e[4]<0?" down":""}" data-tip="${hl&&k===hl?`Click the row to clear the highlight`:`Click the row to highlight ${esc(r.n)} on every card · click the name to open their profile`}"><td>${r.i+1}</td><td class="n"><span data-player="${esc(r.n)}">${esc(r.n)}</span>${n!=null?`<span class="pvnow">now ${n}%${d?` <b class="${d>0?"up":"dn"}">${d>0?"▲":"▼"}${Math.abs(d)}</b>`:""}</span>`:""}</td><td>${r.e[1]==null?"":r.e[1]+"%"}</td></tr>`}).join("")}${es.length>last+1?`<tr class="pvgap"><td colspan="3">…</td></tr>`:""}</table>
+        return gap+`<tr class="${cls.trim()}${r.e[4]<0?" down":""}" data-tip="${hl&&k===hl?`Click the row to clear the highlight`:`Click the row to highlight ${esc(r.n)} on every card · click the name to open their profile`}"><td>${r.i+1}</td><td class="n"><span data-player="${esc(r.n)}">${esc(r.n)}</span>${n!=null?`<span class="sbrep" data-tip="${esc(`${r.n} is on this week's card too (↺ there)`)}">↺</span><span class="pvnow">now ${n}%${d?` <b class="${d>0?"up":"dn"}">${d>0?"▲":"▼"}${Math.abs(d)}</b>`:""}</span>`:""}</td><td>${r.e[1]==null?"":r.e[1]+"%"}</td></tr>`}).join("")}${es.length>last+1?`<tr class="pvgap"><td colspan="3">…</td></tr>`:""}</table>
         <button type="button" class="pvopen" data-pvgo="${x.w}" data-pvpath="${x.c[0]}">Open Week ${x.w} ›</button></div>`}
-    return `<div class="pvbar"><span class="pvlab">↺ Played before in <b>Week ${x.w}</b>${dup(x.w)?` <small>(${esc(x.c[2])})</small>`:""}</span><button type="button" class="pvw${on?" on":""}" data-pvw="${xk(x)}" aria-expanded="${on}" title="${on?"Hide":"Show"} Week ${x.w}'s results">${on?"Hide":"Show"} <i>${on?"▾":"▸"}</i></button></div>${body}`}).join("")+(old.length?(()=>{const lab=o=>`${TIER_NAME[o.t]||(o.t==="G"?"God":o.t)}${o.b?" Bonus":""}`, ws=old.map(o=>o.w);
+    // this week's players who played that week, beside it with the same ↺ as by their names above (up to 3 names)
+    const who=[...new Set(x.c[6].map(e=>pvName(e)).filter(n=>n.toLowerCase() in now))], whoTxt=who.slice(0,3).join(", ")+(who.length>3?` +${who.length-3}`:"");
+    return `<div class="pvbar"><span class="pvlab">↺ Played before in <b>Week ${x.w}</b>${dup(x.w)?` <small>(${esc(x.c[2])})</small>`:""}${who.length?`<span class="pvwho" data-tip="${esc(`On this week's card and in Week ${x.w}: ${who.join(", ")}`)}"><span class="sbrep">↺</span> ${esc(whoTxt)}</span>`:""}</span><button type="button" class="pvw${on?" on":""}" data-pvw="${xk(x)}" aria-expanded="${on}" title="${on?"Hide":"Show"} Week ${x.w}'s results">${on?"Hide":"Show"} <i>${on?"▾":"▸"}</i></button></div>${body}`}).join("")+(old.length?(()=>{const lab=o=>`${TIER_NAME[o.t]||(o.t==="G"?"God":o.t)}${o.b?" Bonus":""}`, ws=old.map(o=>o.w);
     const list=ws.length===1?`Week ${ws[0]}`:`Weeks ${ws.slice(0,-1).join(", ")} and ${ws[ws.length-1]}`;
     const tipT=`Older than Week 440: the site has no scores for these, so open the scoreboard sheet to see them · ${old.map(o=>`Week ${o.w} (${lab(o)})`).join(", ")}. The arrangement played back then isn't recorded.`;
     return `<div class="pvbar pvold" data-tip="${esc(tipT)}"><span class="pvlab">↺ Played before in <b>${list}</b></span><a class="pvw" href="${SHEET_URL}" target="_blank" rel="noopener">Sheet ↗</a></div>`})():"")+"</div>"}
