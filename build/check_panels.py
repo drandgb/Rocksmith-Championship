@@ -66,7 +66,7 @@ def main():
     open(os.path.join(tmp, "_panels.html"), "w", encoding="utf-8").write(html)
     srv = serve(tmp)
     url = f"http://127.0.0.1:{srv.server_address[1]}/_panels.html"
-    chrome = os.environ.get("CHROME_PATH")
+    chrome = os.environ.get("CHROME") or next((shutil.which(c) for c in ("google-chrome", "google-chrome-stable", "chromium", "chromium-browser") if shutil.which(c)), None)   # as check_page.py
     problems, notes = [], []
     with sync_playwright() as pw:
         br = pw.chromium.launch(executable_path=chrome, args=["--no-sandbox"]) if chrome else pw.chromium.launch()
