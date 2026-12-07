@@ -333,7 +333,10 @@ if(SUPA_URL&&SUPA_KEY&&/(^|\.)github\.io$|^localhost$|^127\.0\.0\.1$/.test(locat
   // the library's fingerprint: the browser refuses a copy that's been changed (a new version needs a new fingerprint)
   s.integrity="sha384-2zrRDgDHSYB/GN3nFW3fsZXoxEhKIr3N2h63Tc6DEOB9JJdFIu8xMJT2Cph/gBil"; s.crossOrigin="anonymous"; s.onerror=()=>{acctShow();hostReady=true;renderHostWarn();$("acctbtn").hidden=true};
   // show the button right away with what it said last visit, so it doesn't flash "Log in" before the login loads
-  {const b=$("acctbtn"); let last=null; try{last=localStorage.getItem("rsc-acctbtn")}catch(e){} if(last)b.innerHTML=last; b.hidden=false;}
+  // its badges only if that was in the last 10 minutes (a reload): older ones may not be due anymore, and would show for a
+  // moment and then disappear; the ones still due appear once the data has loaded
+  {const b=$("acctbtn"); let last=null, at=0; try{last=localStorage.getItem("rsc-acctbtn"); at=+localStorage.getItem("rsc-acctbtn-t")||0}catch(e){}
+   if(last){b.innerHTML=last; if(!(Date.now()-at<6e5))b.querySelectorAll(".nbadge").forEach(x=>x.remove())} b.hidden=false;}
   s.onload=()=>{ACCT.sb=window.supabase.createClient(SUPA_URL,SUPA_KEY); ACCT.on=true; acctRefresh();
     ACCT.sb.auth.onAuthStateChange((ev)=>{if(ev==="SIGNED_IN"||ev==="SIGNED_OUT")acctRefresh()})};
   document.head.appendChild(s);

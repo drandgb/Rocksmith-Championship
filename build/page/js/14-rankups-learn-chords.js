@@ -532,7 +532,7 @@ function acctBtn(){const b=$("acctbtn"); b.hidden=!ACCT.on; try{twWrapTop()}catc
   b.insertAdjacentHTML("beforeend",held("fri",friBadge)+held("rp",rpBadge)+held("hm",hmBadge)+held("cd",cdBadge)+held("hl",hlBadge));   // Friday post (this week's host and admins), recruitment post (admins)
   try{const hb=$("twhostbar"); if(hb)hb.hidden=!isCurHost()}catch(e){}   // This Week: Open host settings, for this week's host
   try{const yb=$("twywbar"); if(yb)yb.hidden=!(ACCT.claim&&ACCT.claim.status==="approved")}catch(e){} sbYwShow();   // This Week: Your week, for a player with an approved claim
-  try{localStorage.setItem("rsc-acctbtn",b.innerHTML)}catch(e){} // shown straight away on the next visit while the login loads
+  try{localStorage.setItem("rsc-acctbtn",b.innerHTML); localStorage.setItem("rsc-acctbtn-t",String(Date.now()))}catch(e){} // shown straight away on the next visit while the login loads
   try{if(!$("view-season").hidden)renderSeason()}catch(e){}   // the Season tab's Your classes box
   try{if(!$("view-rankings").hidden)renderRankings()}catch(e){}   // and the Rankings tab's
   if(typeof renderDownloads==="function"){try{renderNewWeekNote();renderTwPast();renderDownloads()}catch(e){}}
