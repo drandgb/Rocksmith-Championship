@@ -218,7 +218,9 @@ function activitySection(){const A=ACTIVITY; if(!A||!A.n)return "";
      if(sc&&cv&&mine.sc&&mine.cv&&sc===mine.sc&&cv===mine.cv)return;
      const scores=!sc||!mine.sc||sc!==mine.sc;
      shown=true; const b=document.createElement("button"); b.type="button"; b.className="freshbar"; b.textContent=scores?"🎸 New scores are in · tap to refresh":"✨ Site update · tap to refresh";
-     b.addEventListener("click",()=>{try{sessionStorage.setItem("rsc-refresh-y",JSON.stringify({h:location.hash,y:scrollY}))}catch(e){} location.reload()}); document.body.appendChild(b); freshTop()}).catch(()=>{})};
+     // (with the saved copy from sw.js, ?fresh asks for the live page; the address is tidied once it opens)
+     b.addEventListener("click",()=>{try{sessionStorage.setItem("rsc-refresh-y",JSON.stringify({h:location.hash,y:scrollY}))}catch(e){}
+       if(SW_ON){const u=new URL(location.href); u.searchParams.set("fresh",Date.now()); location.replace(u.href)} else location.reload()}); document.body.appendChild(b); freshTop()}).catch(()=>{})};
   // the pill sits in the top layer (a popover), so it shows above an open profile or other dialog; re-raised whenever a dialog opens after it.
   // An open dialog makes everything outside it unclickable, so the pill moves inside the topmost open dialog (and back out when it closes)
   function freshTop(){const b=document.querySelector(".freshbar"); if(!b)return; const D=[...document.querySelectorAll("dialog[open]")].filter(d=>{try{return d.matches(":modal")}catch(e){return true}}), host=D.length?D[D.length-1]:document.body;
@@ -229,7 +231,8 @@ function activitySection(){const A=ACTIVITY; if(!A||!A.n)return "";
  try{const st=JSON.parse(sessionStorage.getItem("rsc-refresh-y")||"null"); sessionStorage.removeItem("rsc-refresh-y");
    if(st&&st.h===location.hash&&st.y>0){if("scrollRestoration" in history)history.scrollRestoration="manual"; let moved=false; ["wheel","touchstart","keydown"].forEach(ev=>addEventListener(ev,()=>moved=true,{once:true,passive:true}));
      [300,1200,2500].forEach(t=>setTimeout(()=>{if(!moved&&Math.abs(scrollY-st.y)>40)scrollTo(0,st.y)},t))}}catch(e){}
- setInterval(check,60000); document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()});}
+ setInterval(check,60000); document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()});
+ if(SW_ON)setTimeout(check,2000);}   // opened from the saved copy: look for anything newer straight away
 try{sbRender()}catch(e){console.error(e)}   // draw the Scoreboard again now the week log is here, for the NEW tags
 const ywKey=n=>"rsc-passed-seen-"+n.toLowerCase();
 function ywSeen(n){try{return +localStorage.getItem(ywKey(n))||0}catch(e){return 0}}

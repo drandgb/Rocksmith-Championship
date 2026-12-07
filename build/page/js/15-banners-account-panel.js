@@ -420,3 +420,7 @@ if(!/[?&](banner|mlpre)\b/.test(location.search)&&history.pushState){
   document.head.appendChild(st); const d=document.createElement("div"); d.id="bnshot"; d.dataset.n=bn; d.innerHTML=bannerHtml(bn)||"<p style='color:red'>no such player</p>"; document.body.appendChild(d); bnFit(d)}}
 // a tab that couldn't open at the start (see the early hash routing): open it now that everything is set up
 if(window.__pendingView){const v=window.__pendingView; window.__pendingView=null; setTimeout(()=>{try{showView(v)}catch(e){console.error(e)}},0)}
+// the site's saved copy between visits (sw.js, next to the page): only on the real site, not copies elsewhere or local files
+if("serviceWorker" in navigator&&/(^|\.)github\.io$/.test(location.hostname))navigator.serviceWorker.register("sw.js").catch(e=>console.warn("Couldn't keep a copy of the site:",e));
+// after "tap to refresh": take ?fresh back out of the address
+try{const u=new URL(location.href); if(u.searchParams.has("fresh")){u.searchParams.delete("fresh"); history.replaceState(history.state,"",u.pathname+u.search+u.hash)}}catch(e){}

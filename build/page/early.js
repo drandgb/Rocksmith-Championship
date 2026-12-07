@@ -1,5 +1,7 @@
 // accounts database (Supabase; both values are public by design). Leave them empty to hide accounts.
 var SUPA_URL="https://yeyzdxjqwdkswulrnver.supabase.co", SUPA_KEY="sb_publishable_pxGhrlKyONzLc1fomC2vsw_EoNlhCeG";
+// the page came from the site's saved copy (sw.js): it checks for newer scores straight away
+var SW_ON=!!(navigator.serviceWorker&&navigator.serviceWorker.controller);
 // host sign-ups made on the site, fetched straight away (and remembered from the last visit) so the
 // "Host still needed" banner on This Week appears with the rest of the page instead of after the login loads
 var HS_PRE=null, HS_EARLY=null, THEMES_DB=null, THEMES_EARLY=null, TUNE_FIX={}, TUNE_EARLY=null;

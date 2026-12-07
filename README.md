@@ -196,6 +196,8 @@ Anyone who can edit the script can see the token, but it can only start Actions 
 
 To build by hand: `./build/build.sh` (downloads the sheet) or `./build/build.sh path/to/scoreboard.xlsx`; add `MODE=quick` in front for a quick update. You need Python 3 with `openpyxl`.
 
+Browsers keep a copy of the site between visits (`sw.js`, a service worker), so it opens straight away: the saved page shows at once while the live one loads in the background, and the page checks `version.txt` (never saved) a couple of seconds after opening, offering *New scores are in · tap to refresh* when there's something newer. To turn it off for everyone, replace `sw.js` with the one-line version at its end.
+
 The page's code is in `build/page`: `head.html` and `body.html` (the markup), `style.css`, `early.js` (runs before the page draws) and `js/` (the rest, joined in name order). `build/join.py` joins them into the template that `render.py` fills with the data.
 
 ---
