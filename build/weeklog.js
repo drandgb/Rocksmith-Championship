@@ -23,7 +23,7 @@ for (const w of weeks) {
     if (!c[3] || /^n\/a$/i.test(c[3])) continue;
     const card = c[0] + "|" + c[1];
     let place = 0; const now_ = {};
-    c[6].forEach((e, i) => { const n = nm(e[0]); const pl = canWin(e) ? ++place : 0; if (!(n in now_)) now_[n] = [e[1], e[2], pl, i + 1]; });
+    c[6].forEach((e, i) => { const n = nm(e[0]); const pl = canWin(e) ? ++place : 0; if (!(n in now_)) now_[n] = [e[1], e[2], pl, i + 1, e[3] == null || e[3] === "" ? null : e[3]]; });
     // passed: a player's place got worse because someone else is now above them
     for (const [n, cur] of Object.entries(now_)) {
       const r = W.rec[card + "|" + n]; if (!r || first) continue;
@@ -39,14 +39,16 @@ for (const w of weeks) {
     }
     // first and best (latest) score and place for everyone on the card
     for (const [n, cur] of Object.entries(now_)) {
-      // [%, streak, place among players of the card's class (0 = other class), time, position on the card]
-      // a third item keeps every change of % or streak after the first score, [%, streak, time], for the Scoreboard's
-      // list of improvements (records from before it was added have only the first and latest score)
-      const k = card + "|" + n, r = W.rec[k], x = [cur[0], cur[1], cur[2], now, cur[3]];
+      // [%, streak, place among players of the card's class (0 = other class), time, position on the card, score points]
+      // a third item keeps every change of %, streak or score points after the first score, [%, streak, time, score],
+      // for the Scoreboard's list of improvements (records from before it was added have only the first and latest score)
+      const k = card + "|" + n, r = W.rec[k], x = [cur[0], cur[1], cur[2], now, cur[3], cur[4]];
       if (!r) W.rec[k] = [x, x];
       else {
-        if (r[1][0] !== cur[0] || r[1][1] !== cur[1]) (r[2] = r[2] || []).push([cur[0], cur[1], now]);
-        if (r[1][0] !== cur[0] || r[1][1] !== cur[1] || r[1][2] !== cur[2] || r[1][4] !== cur[3]) r[1] = x;
+        // (score points: only a change from one known score to another; a record from before scores were kept has none)
+        const scoreUp = r[1].length > 5 && r[1][5] !== cur[4];
+        if (r[1][0] !== cur[0] || r[1][1] !== cur[1] || scoreUp) (r[2] = r[2] || []).push([cur[0], cur[1], now, cur[4]]);
+        if (r[1][0] !== cur[0] || r[1][1] !== cur[1] || r[1][2] !== cur[2] || r[1][4] !== cur[3] || r[1][5] !== cur[4]) r[1] = x;
       }
     }
   }
