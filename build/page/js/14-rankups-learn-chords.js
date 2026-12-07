@@ -90,7 +90,7 @@ const CHORD_SHAPES={A:["x02220","--123-"],C:["x32010","-32-1-"],D:["xx0232","---
   "Gm triad":["x,x,x,12,11,10","---321"],"Gm triad 1st":["xxx333","---111"],"Gm triad 2nd":["xxx786","---231"],
   "Gdim triad":["x,x,x,12,11,9","---431"],"Gdim triad 1st":["xxx323","---213"],"Gdim triad 2nd":["xxx686","---132"],
   "Gaug triad":["x,x,x,12,12,11","---231"],"Gaug triad 1st":["xxx443","---231"],"Gaug triad 2nd":["xxx887","---231"],Dsus4:["xx0233","---134"],Esus4:["022200","-234--"]};
-const CH_COL=["#ef4a55","#f5c84a","#3fa0ff","#ff9a2e","#45d17a","#b277ff"];
+const CH_COL=["#ef4e59","#f5c84a","#3fa0ff","#ff9a2e","#45d17a","#b277ff"];
 // admins' chord fixes (chord_shapes.sql): remembered from the last visit, then refreshed
 let CHORD_FIX={}; try{CHORD_FIX=JSON.parse(localStorage.getItem("rsc-chordfix")||"{}")||{}}catch(e){}
 function chordFixLoad(){if(chordFixLoad.done||!ACCT.sb)return; chordFixLoad.done=1;
@@ -110,7 +110,7 @@ function chordBoxSvg(c,S){S=S||chordShape(c); if(!S)return ""; const gx=12,gy=22
   for(let j=0;j<=F;j++)h+=`<rect x="${x0}" y="${y0+j*gy-.6}" width="${gx*5}" height="1.2" fill="#3a4256"/>`;
   for(let i=0;i<6;i++){const x=x0+i*gx,v=S.f[i]; h+=`<rect x="${x-(1.5-i*.18)/2}" y="${y0}" width="${1.5-i*.18}" height="${gy*F}" fill="#c9cfdb"/>`;
     if(v===0)h+=`<circle cx="${x}" cy="${y0-12}" r="5" fill="none" stroke="${CH_COL[i]}" stroke-width="1.6"/>${I[i]?`<text x="${x}" y="${y0-9.6}" text-anchor="middle" font-size="${I[i].length>1?5.4:6.6}" font-weight="800" fill="${CH_COL[i]}">${I[i]}</text>`:""}`;
-    if(v<0)h+=`<path d="M${x-3.5} ${y0-15.5}l7 7m0-7l-7 7" stroke="#ef4a55" stroke-width="1.7" stroke-linecap="round"/>`;
+    if(v<0)h+=`<path d="M${x-3.5} ${y0-15.5}l7 7m0-7l-7 7" stroke="#ef4e59" stroke-width="1.7" stroke-linecap="round"/>`;
     if(v>0){const y=y0+(v-S.start+.5)*gy; h+=`<circle cx="${x}" cy="${y}" r="5.8" fill="${CH_COL[i]}"/>${I[i]?`<text x="${x}" y="${y+(I[i].length>1?2.6:3.1)}" text-anchor="middle" font-size="${I[i].length>1?6.6:8.5}" font-weight="800" fill="#0d0f14">${I[i]}</text>`:""}`;
       if(S.n[i]&&S.n[i]!=="-")h+=`<text x="${x}" y="${y0+gy*F+12}" text-anchor="middle" font-size="8" font-weight="700" fill="#8c94a8">${S.n[i]}</text>`}}
   return `<svg class="lgbox" viewBox="0 0 100 ${y0+gy*F+16}" role="img" aria-label="${esc(c)} chord chart: each dot shows its interval from the root, with the fingers below">${h}</svg>`}
@@ -196,7 +196,7 @@ const TECH_TAB={
   "Accent":{n:[[60,3,"5"]],d:[["above",60,">"]]},
   "Tapping":{n:[[42,4,"12"],[78,4,"5"],[110,4,"8"]],d:[["arc",42,110,4,"T"]]},
   "Strumming":{n:[34,62,90,104,118,132].flatMap(x=>[[x,5,"x"],[x,4,"x"],[x,3,"x"],[x,2,"5"],[x,1,"5"],[x,0,"3"]]),d:[["down",34],["down",62],["down",90],["up",104],["down",118],["up",132]]}};
-function techTabSvg(t,bass){const T=(bass&&TECH_TAB["Bass "+t])||TECH_TAB[t];   /* (bass: its own version when there is one) */ if(!T)return ""; const ns=bass?4:6, W=148,x0=18,x1=142,y0=30,gy=10.5, ys=s=>y0+(ns-1-Math.min(s,ns-1))*gy, RED="#ef4a55", FG="#e7eaf2"; let h="";
+function techTabSvg(t,bass){const T=(bass&&TECH_TAB["Bass "+t])||TECH_TAB[t];   /* (bass: its own version when there is one) */ if(!T)return ""; const ns=bass?4:6, W=148,x0=18,x1=142,y0=30,gy=10.5, ys=s=>y0+(ns-1-Math.min(s,ns-1))*gy, RED="#ef4e59", FG="#e7eaf2"; let h="";
   ["E","A","D","G","B","e"].slice(0,ns).forEach((s,i)=>{h+=`<text x="${x0-5}" y="${ys(i)+3}" text-anchor="end" font-size="8" font-weight="800" fill="${CH_COL[i]}">${s}</text><rect x="${x0}" y="${ys(i)-.55}" width="${x1-x0}" height="1.1" fill="#6b768c"/>`});
   h+=`<rect x="${x0-1.6}" y="${ys(ns-1)-.6}" width="3.2" height="${gy*(ns-1)+1.2}" fill="#c9cfdb"/><rect x="${x1-.6}" y="${ys(ns-1)-.6}" width="1.2" height="${gy*(ns-1)+1.2}" fill="#c9cfdb"/>`;
   const top=ys(ns-1)-6, arrow=(x,y)=>`<path d="M${x-3} ${y+5}L${x} ${y}L${x+3} ${y+5}z" fill="${FG}"/>`;

@@ -2,11 +2,11 @@
 :root{
   color-scheme:dark;
   --bg:#0d0f14; --panel:#151922; --panel2:#1c2130; --line:#2a3142;
-  --fg:#e7eaf2; --muted:#8c94a8; --dim:#5d6578;
+  --fg:#e7eaf2; --muted:#8c94a8; --dim:#7f889c;
   --accent:#ff9a2e; --accent-ink:#1a0f02;
-  --s-red:#ef4a55; --s-yellow:#f5c84a; --s-blue:#3fa0ff; --s-orange:#ff9a2e; --s-green:#45d17a; --s-purple:#b277ff;
+  --s-red:#ef4e59; --s-yellow:#f5c84a; --s-blue:#3fa0ff; --s-orange:#ff9a2e; --s-green:#45d17a; --s-purple:#b277ff;
   /* class colors: Rocksmith string colors that aren't path colors (yellow, purple, red), plus cyan and white */
-  --t-beg:#f5c84a; --t-int:#3fd6e0; --t-adv:#b277ff; --t-mas:#ef4a55; --t-god:#f4f6fb; --t-free:#9aa3b5;
+  --t-beg:#f5c84a; --t-int:#3fd6e0; --t-adv:#b277ff; --t-mas:#ef4e59; --t-god:#f4f6fb; --t-free:#9aa3b5;
   --open:#ff9a2e; --lost:#2b2f3a;
   --f-display:"Oxanium","Segoe UI",system-ui,sans-serif;
   --f-body:"IBM Plex Sans",system-ui,-apple-system,sans-serif;
@@ -193,6 +193,8 @@ button.pill.hostbtn:hover,.pill.hostbtn:hover{background:color-mix(in srgb,var(-
 .controls input,.controls select{background:var(--panel2);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:7px 10px;font:inherit;font-size:.88rem;min-width:0}
 .controls input{flex:1 1 200px}
 .controls input:focus-visible,.controls select:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+/* keyboard: whatever has focus shows it (links, details, and the clickable names, weeks and bands) */
+a:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
 .log{max-height:440px;overflow:auto;border-top:1px solid var(--line);margin-top:12px}
 .log table{width:100%;border-collapse:collapse;font-size:.86rem}
 .log th{position:sticky;top:0;z-index:2;background:var(--panel);text-align:left;font-weight:500;color:var(--muted);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;padding:8px 8px 8px 0;border-bottom:1px solid var(--line)}
@@ -832,7 +834,7 @@ span.hrdn{color:var(--s-red)!important}small.eloin{color:var(--s-green)!importan
 @media (max-width:400px){#annmode button{padding:4px 7px;font-size:.62rem;letter-spacing:.04em}.panel-head:has(#annmode){column-gap:8px}.panel-head:has(#annmode) h2{font-size:.92rem;letter-spacing:.05em;white-space:nowrap}}
 .tabs{align-items:center;flex-wrap:wrap}
 /* Level tab */
-.lvhead .lvtitle,.tshead .lvtitle{margin:0;font:900 clamp(2rem,7vw,3.4rem)/1.05 var(--f-display);letter-spacing:.02em;text-transform:uppercase;background:linear-gradient(90deg,#f5c84a,#3fd6e0,#b277ff,#ef4a55);-webkit-background-clip:text;background-clip:text;color:transparent}.lvhead #lv-sub,.tshead #ts-sub{display:block;max-width:760px;margin:6px auto 0;line-height:1.6}.lvhead #lv-sub .dim{display:block;font-size:.8rem;color:var(--muted);margin-top:4px}
+.lvhead .lvtitle,.tshead .lvtitle{margin:0;font:900 clamp(2rem,7vw,3.4rem)/1.05 var(--f-display);letter-spacing:.02em;text-transform:uppercase;background:linear-gradient(90deg,#f5c84a,#3fd6e0,#b277ff,#ef4e59);-webkit-background-clip:text;background-clip:text;color:transparent}.lvhead #lv-sub,.tshead #ts-sub{display:block;max-width:760px;margin:6px auto 0;line-height:1.6}.lvhead #lv-sub .dim{display:block;font-size:.8rem;color:var(--muted);margin-top:4px}
 .lvbands{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:12px 0 2px}.lvband{border:1px solid color-mix(in srgb,var(--tc) 55%,transparent);border-radius:999px;padding:3px 10px;font-size:.8rem;color:var(--muted)}.lvband b{color:var(--tc);margin-right:4px}
 .lvlist{list-style:none;margin:0;padding:0}.lvlist li{display:grid;grid-template-columns:28px minmax(0,8.5em) minmax(40px,1fr) 3.2em 14px 62px;gap:8px;align-items:center;padding:4px 0;border-top:1px solid var(--line);font-size:.9rem;cursor:default}
 .lvlist li:first-child{border-top:0}.lvlist .rr{color:var(--muted);font:600 .8rem var(--f-mono);text-align:center}.lvlist li.p1 .rr{--m:#f5c542}.lvlist li.p2 .rr{--m:#c9d0dc}.lvlist li.p3 .rr{--m:#d8925a}
@@ -1654,7 +1656,7 @@ footer{color:var(--dim);font-size:.78rem;border-top:1px solid var(--line);paddin
   background:radial-gradient(ellipse 70% 60% at 50% 38%,#232a3c 0%,#0d0f14 70%);font-family:var(--f-body)}
 .og-cups{display:flex;align-items:flex-end;gap:34px;margin-bottom:10px}.og-cups svg{display:block;width:100%;height:auto;overflow:visible}
 .og-t{font:900 64px/1.05 var(--f-display);letter-spacing:.02em;text-transform:uppercase;white-space:nowrap;   /* like the Player Level title */
-  background:linear-gradient(90deg,#f5c84a,#3fd6e0,#b277ff,#ef4a55);-webkit-background-clip:text;background-clip:text;color:transparent}.og-s{font:500 32px var(--f-body);color:#b9c1d3}
+  background:linear-gradient(90deg,#f5c84a,#3fd6e0,#b277ff,#ef4e59);-webkit-background-clip:text;background-clip:text;color:transparent}.og-s{font:500 32px var(--f-body);color:#b9c1d3}
 .og-n{font:600 26px var(--f-mono);color:#8b93a7;margin-top:6px}
 .og{position:relative;gap:12px}
 .og-seas{font:900 40px/1 var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:#ffd36e;text-shadow:0 0 12px rgba(255,211,110,.75),0 0 30px rgba(255,180,60,.45);margin-top:10px}

@@ -420,3 +420,14 @@ if(!/[?&](banner|mlpre)\b/.test(location.search)&&history.pushState){
   document.head.appendChild(st); const d=document.createElement("div"); d.id="bnshot"; d.dataset.n=bn; d.innerHTML=bannerHtml(bn)||"<p style='color:red'>no such player</p>"; document.body.appendChild(d); bnFit(d)}}
 // a tab that couldn't open at the start (see the early hash routing): open it now that everything is set up
 if(window.__pendingView){const v=window.__pendingView; window.__pendingView=null; setTimeout(()=>{try{showView(v)}catch(e){console.error(e)}},0)}
+// keyboard and screen readers: the clickable names, weeks, bands and host rows (opened by click handlers on the page) can be
+// reached with Tab, are announced as links and open with Enter; ones drawn later are marked as they appear
+const KB_SEL="[data-player],[data-sbw],[data-goband],[data-gosong],.golink,tr[data-host]";
+function kbMark(root){const L=root.querySelectorAll?[...root.querySelectorAll(KB_SEL)]:[]; if(root.matches&&root.matches(KB_SEL))L.push(root);
+  L.forEach(e=>{if(e.hasAttribute("tabindex")||/^(A|BUTTON|SELECT|INPUT|TEXTAREA|SUMMARY|OPTION)$/.test(e.tagName)||e.closest("a,button,label"))return;
+    e.tabIndex=0; if(!e.hasAttribute("role")&&e.tagName!=="TR")e.setAttribute("role","link")})}   // (a row keeps its row role)
+{let kbQ=[], kbT=0; const kbRun=()=>{kbT=0; const q=kbQ; kbQ=[]; q.forEach(n=>{try{if(n.isConnected)kbMark(n)}catch(e){}})};
+  new MutationObserver(M=>{M.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1)kbQ.push(n)})); if(kbQ.length&&!kbT)kbT=requestAnimationFrame(kbRun)}).observe(document.body,{childList:true,subtree:true});
+  kbMark(document.body)}
+document.addEventListener("keydown",e=>{if(e.key!=="Enter"||e.defaultPrevented)return; const t=e.target; if(!t.matches||!t.matches(KB_SEL)||t.tabIndex<0||/^(A|BUTTON|INPUT|SELECT|TEXTAREA)$/.test(t.tagName))return;
+  e.preventDefault(); t.click()});
