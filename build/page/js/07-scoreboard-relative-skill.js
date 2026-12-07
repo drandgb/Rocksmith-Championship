@@ -281,22 +281,14 @@ function offPill(){return `<span class="dl offpill" data-tip="Official Rocksmith
 // Ratings follow the arrangement played, so a Lead challenge played on the Rhythm arrangement is rated as the song's Rhythm,
 // and a bonus or alternate arrangement has a rating of its own.
 const ARR_CODES=["L","R","B","BL","BR","BB","AL","AR","AB"];
-// ---------- the older head-to-head rating (players on the same challenge, like chess): its ratings are no longer shown; the site
-// still uses its bookkeeping: ELO_DONE (the latest finished week) and each player's weeks, games and class on each path ----------
-// every pair of players on a challenge is a game: the higher % wins, then the longer note streak, then the higher score;
-// equal on all three is a draw. FIDE-style: a new player starts at their class's base (ELO_BASE), a game moves a rating by
-// at most 40 points for the first 30 games, then 20, then 10 from 2400 up (ELO_K). Games between players from different
-// classes (each player's own class that week, whatever card they're on) count at quarter stakes, so trying another class costs little. Below Masterclass, own-class wins can't lift a rating past the next
-// class's base (ELO_CAP), so nobody out-rates a higher class just by beating their own; a rank change doesn't move it. Weeks are
-// played in order from the first scoreboard; a multi-week God challenge counts at the end of its run (the week in
-// progress counts provisionally). Ratings with fewer than 20 games are provisional ("new").
+// ---------- week bookkeeping (what's left of the older head-to-head rating): ELO_DONE, the latest finished week, and for each
+// player on each path the weeks they played, their games and their class (eloBuild). Weeks are counted in order from the
+// first scoreboard; a multi-week God challenge counts at the end of its run (the week in progress counts provisionally). ----------
 // a player's own class that week: from the card and their flag (own class or playing up), or, when they're playing down
 // (the flag doesn't say how far), from their rank history
 function eloOwn(e,c,w,pi,li){if(li<0)return null; const f=+e[4]||0; if(f>=0)return "BIAM"[Math.max(0,li-f)];
   try{const k=classAt(pvName(e),pi,w,e,c[2]); if(k&&"BIAM".includes(k)&&"BIAM".indexOf(k)>li)return k}catch(x){} return "BIAM"[Math.min(3,li+1)]}
-var ELO=null, ELO_MIN=20, ELO_LIVE=null, ELO_DONE=null;
-const ELO_BASE={B:900,I:1200,A:1500,M:1900}, ELO_CAP={B:1200,I:1500,A:1900};   // each class's average is held here (anchoring); new players start at it; the ceiling is the next class's average
-function ELO_K(r,g){return g<30?40:r>=2400?10:20}
+var ELO=null, ELO_LIVE=null, ELO_DONE=null;
 // rating levels, named for a guitarist's career from the bedroom to legend; shown beside ratings and as bands on the rating chart
 const ELO_BANDS=[[2300,"Legend","#f5192b"],[2200,"Superstar","#f62821"],[2000,"Arena Act","#f64829"],[1800,"Headliner","#f66731"],[1600,"Session Player","#f78339"],[1400,"Opening Act","#f79e41"],[1200,"Open Mic","#f7b749"],[1000,"Busker","#f8ce51"],[-1e9,"Bedroom Player","#f8e359"]];   // the rating levels, colored yellow (lowest) to red (highest)   // (same rating steps as the chess ladder they replaced)
 // a level's color on a path: white for the lowest, the path's own color in the middle (Session Player), then deeper,
@@ -317,38 +309,23 @@ function eloBandTip(v){const i=ELO_BANDS.indexOf(eloBand(v)), b=ELO_BANDS[i], up
 function eloBandTag(v,pi){const b=eloBand(v,pi); return `<span class="eloband" style="--bc:${b[2]}" data-tip="${esc(eloBandTip(v))}">${b[1]}</span>`}
 function eloBuild(){if(ELO)return ELO; const ws=Object.keys(SB.weeks).map(Number).sort((a,b)=>a-b), mx=ws[ws.length-1];
   ELO_LIVE=mx>DATA_WEEK?mx:null; ELO_DONE=ELO_LIVE?ELO_LIVE-1:mx;
-  
-  ELO=[0,1,2].map(pi=>{const r={}, g={}, hist={}, start={}, lc={}, last={}, cls={}, CS={B:0,I:0,A:0,M:0}, cs={};
+  // the bookkeeping only (the ratings themselves are gone): for each player on each path, every week they played, their games
+  // so far (each other player on the same challenge is one game, as in chess) and their class that week.
+  // hist[name]: [week, (unused), games, class]
+  ELO=[0,1,2].map(pi=>{const g={}, hist={}, cls={};
     ws.forEach(w=>{const touched=new Set();
       (SB.weeks[w]||[]).forEach(c=>{if(c[0]!==pi||(c[7]&&w!==ELO_LIVE))return;
         // a God challenge that runs several weeks counts once, in its final week: skip its earlier weeks, including the week
         // being played when the card says so ("Week 2/4")
         {const gw=/Week\s*(\d+)\s*\/\s*(\d+)/i.exec(c[5]||""); if(gw&&+gw[1]<+gw[2])return}
         const li=Math.min(3,"BIAMG".indexOf(cardLv(c[2])));
-        const es=c[6].filter(e=>e[1]!=null).map(e=>({n:pvName(e),p:e[1],s:e[2],c:e[3],up:e[4]===1||e[4]===2,dn:e[4]===-1,own:eloOwn(e,c,w,pi,li)}));
-        const dv=Math.sqrt(Math.max(1,new Set(es.map(e=>e.n)).size-1));   // a card with more players is more games: each one counts K ÷ √(opponents), so a big card doesn't swing ratings much more than a small one
-        es.forEach(e=>{if(r[e.n]==null){r[e.n]=start[e.n]=ELO_BASE[e.own]||1500; lc[e.n.toLowerCase()]=e.n} last[e.n]=w; if(e.own)cls[e.n]=e.own});   // first game: start at their class's average
+        const es=c[6].filter(e=>e[1]!=null).map(e=>({n:pvName(e),p:e[1],own:eloOwn(e,c,w,pi,li)}));
+        es.forEach(e=>{if(e.own)cls[e.n]=e.own});
         for(let i=0;i<es.length;i++)for(let j=i+1;j<es.length;j++){const a=es[i], b=es[j]; if(a.n===b.n)continue;
-          const ra=r[a.n], rb=r[b.n];
-          if(a.p>=100&&b.p>=100)continue;   // two 100% scores aren't a game, whatever the streak or score: nobody could have done better, and a later chart update can change those numbers
-          let sa=a.p>b.p?1:a.p<b.p?0:null;
-          if(sa==null&&a.s!=null&&b.s!=null&&a.s!==b.s)sa=a.s>b.s?1:0;
-          if(sa==null&&a.c!=null&&b.c!=null&&a.c!==b.c)sa=a.c>b.c?1:0;
-          if(sa==null)sa=.5;
-          const half=a.own!==b.own?.25:1;   // players from different classes (by each one's own class that week): quarter stakes
-          const ea=1/(1+10**((rb-ra)/400)), ka=ELO_K(ra,g[a.n]||0)*half/dv, kb=ELO_K(rb,g[b.n]||0)*half/dv; let na=ra+ka*(sa-ea), nb=rb-kb*(sa-ea);
-          // class ceiling: a gain can't take a player past the next class's base (losses always count)
-          const ca=ELO_CAP[a.own], cb=ELO_CAP[b.own]; if(ca&&na>ra&&na>ca)na=Math.max(ra,ca); if(cb&&nb>rb&&nb>cb)nb=Math.max(rb,cb);
-          r[a.n]=na; r[b.n]=nb;
+          if(a.p>=100&&b.p>=100)continue;   // two 100% scores aren't a game
           g[a.n]=(g[a.n]||0)+1; g[b.n]=(g[b.n]||0)+1; touched.add(a.n); touched.add(b.n)}});
-      // anchoring: nudge each class (everyone whose latest class it is) a quarter of the way back to its average, so ratings
-      // don't drift as players are promoted in with lower ratings or leave; it moves a whole class together, so order within it stays
-      const grp={}; Object.keys(r).forEach(n=>{if(last[n]>w-26&&(g[n]||0)>=ELO_MIN&&cls[n])(grp[cls[n]]=grp[cls[n]]||[]).push(r[n])});
-      const D={}; Object.entries(grp).forEach(([c,v])=>{if(v.length<3)return; const d=(ELO_BASE[c]-v.reduce((a,x)=>a+x,0)/v.length)*.25; if(!d)return; CS[c]+=d; D[c]=d});
-      Object.keys(r).forEach(n=>{const d=D[cls[n]]; if(d&&last[n]>w-26)r[n]+=d});   // only players active on this path (last 6 months); one pass for every class
-      cs[w]={...CS};
-      touched.forEach(n=>(hist[n]=hist[n]||[]).push([w,r[n],g[n]||0,cls[n],cls[n]?CS[cls[n]]:0]))});
-    return {hist,start,cs,ws}});
+      touched.forEach(n=>(hist[n]=hist[n]||[]).push([w,0,g[n]||0,cls[n]]))});
+    return {hist,ws}});
   return ELO}
 const eloKeep=n=>isActivePlayer(n)?isActivePlayer:null;
 const eloD=d=>d>0?`<span class="up">▲${d}</span>`:"";   // rating losses are never shown
