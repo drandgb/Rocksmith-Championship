@@ -202,14 +202,28 @@ $("tl").addEventListener("click",e=>{
 function tabEdges(){const r=$("tabrow"); if(!r)return; r.classList.toggle("more-l",r.scrollLeft>4); r.classList.toggle("more-r",r.scrollLeft+r.clientWidth<r.scrollWidth-4)}
 function tabReveal(v){const r=$("tabrow"), b=$("tab-"+v); if(!r||!b||r.scrollWidth<=r.clientWidth)return tabEdges();
   const L=b.getBoundingClientRect().left-r.getBoundingClientRect().left+r.scrollLeft, R=L+b.offsetWidth; if(L<r.scrollLeft+24||R>r.scrollLeft+r.clientWidth-24)r.scrollTo({left:Math.max(0,L-(r.clientWidth-b.offsetWidth)/2),behavior:"smooth"}); setTimeout(tabEdges,350)}
+// warm-up: what the tabs drawn in the background need the first time (each week's rivals, the profile charts' comparison
+// lines, each season's standings and most improved), worked out in short bursts first, so no single step freezes a slow phone. They're kept as they're
+// worked out (rivalCache, SEAS_TAB), so the results are the same as working them out when first needed.
+var WARM=null, WARM_WAIT=[];
+function warmJobs(){const J=[], ws=Object.keys(SB.weeks).map(Number).filter(w=>w<=DATA_WEEK).sort((a,b)=>a-b);
+  ws.forEach(w=>[0,1,2].forEach(pi=>J.push(()=>rivalsOfWeek(w,pi))));
+  J.push(hrBuild,...[0,1,2].flatMap(pi=>[()=>hrPool(pi),()=>skPool(pi)]));   // the profile charts' comparison lines
+  J.push(()=>{J.push(...seasonList().filter(id=>seasonRange(id)[1]<=ELO_DONE).flatMap(id=>[0,1,2].map(pi=>()=>{seasonF1(pi,id); seasonImproved(pi,id)})),seasonChamps,seasonMIChamps)});
+  return J}
+function warmLater(done){if(WARM&&WARM.done)return done&&done(); if(done)WARM_WAIT.push(done); if(WARM)return; WARM={J:null,i:0};
+  const go=()=>{if(!WARM.J)WARM.J=warmJobs(); const until=performance.now()+8;
+    while(WARM.i<WARM.J.length){try{WARM.J[WARM.i]()}catch(e){console.error(e)} WARM.i++; if(performance.now()>until)return setTimeout(go,0)}
+    WARM.done=true; const W=WARM_WAIT; WARM_WAIT=[]; W.forEach(f=>{try{f()}catch(e){console.error(e)}})};
+  setTimeout(go,0)}
 // Tabs that aren't open are drawn just after the page first shows (or straight away when you open one), so the
 // page appears sooner, most of all on phones. later(tabs, fn): run fn now if one of those tabs is open, else queue it.
 var LATER=[];
 function later(vs,fn){vs=[].concat(vs); if(vs.includes(curView()))return fn(); LATER.push([vs,fn]); if(LATER.length===1)requestAnimationFrame(()=>setTimeout(laterStep,0))}
 // (drawn as at startup: not counted as you picking someone, so the back button and the link don't change)
 const laterRun=fn=>{try{(window.navSilent||(f=>f()))(fn)}catch(e){console.error(e)}};
-// (relative skill first, in short bursts: most tabs use it)
-function laterStep(){if(typeof TSX!=="undefined"&&!TSX)return tsBuildLater(laterStep);
+// (relative skill first, then the warm-up, in short bursts: most tabs use them)
+function laterStep(){if(typeof TSX!=="undefined"&&!TSX)return tsBuildLater(laterStep); if(!(WARM&&WARM.done))return warmLater(laterStep);
   const x=LATER.shift(); if(!x)return; laterRun(x[1]); if(LATER.length)setTimeout(laterStep,0)}
 function runLater(v){for(let i=0;i<LATER.length;){if(v==null||LATER[i][0].includes(v))laterRun(LATER.splice(i,1)[0][1]); else i++}}
 function showView(v){
