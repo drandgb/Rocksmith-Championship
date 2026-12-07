@@ -332,7 +332,7 @@ const FLAME_HEAT=["#ffe45c","#ffc93c","#ffa630","#ff8030","#ff5a3a","#f0446e","#
 // lunar (Chinese) new year dates, used to color each year gem by that year's element
 const LNY=[["2013-02-10","Snake","Water"],["2014-01-31","Horse","Wood"],["2015-02-19","Goat","Wood"],["2016-02-08","Monkey","Fire"],["2017-01-28","Rooster","Fire"],["2018-02-16","Dog","Earth"],["2019-02-05","Pig","Earth"],["2020-01-25","Rat","Metal"],["2021-02-12","Ox","Metal"],["2022-02-01","Tiger","Water"],["2023-01-22","Rabbit","Water"],["2024-02-10","Dragon","Wood"],["2025-01-29","Snake","Wood"],["2026-02-17","Horse","Fire"],["2027-02-06","Goat","Fire"],["2028-01-26","Monkey","Earth"]];
 const ANIMAL_EMOJI={Rat:"🐀",Ox:"🐂",Tiger:"🐅",Rabbit:"🐇",Dragon:"🐉",Snake:"🐍",Horse:"🐎",Goat:"🐐",Monkey:"🐒",Rooster:"🐓",Dog:"🐕",Pig:"🐖"};
-const ELEMENT_COL={Wood:"#3fcf7a",Fire:"#ef4a55",Earth:"#e0a94a",Metal:"#dfe4ec",Water:"#4f7dff"};
+const ELEMENT_COL={Wood:"#3fcf7a",Fire:"#ef4e59",Earth:"#e0a94a",Metal:"#dfe4ec",Water:"#4f7dff"};
 function lunarYear(d){let r=null;for(const [ds,animal,element] of LNY){if(new Date(ds+"T00:00:00")<=d)r={animal,element};else break}return r}
 
 // class gem: highest class the player has reached on any path (player list or rank history)

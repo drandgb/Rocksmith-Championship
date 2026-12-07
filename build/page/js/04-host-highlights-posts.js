@@ -469,7 +469,7 @@ function titleDeco(){const h=$("sitetitle"); if(!h)return;
   if(!pick)return;
   const T="Rocksmith Championship", css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
   const balloon=c=>`<svg viewBox="0 0 20 44" aria-hidden="true"><path d="M10 26c1 6-3 9 0 17" stroke="#c9ced8" stroke-width=".8" fill="none"/><ellipse cx="10" cy="12" rx="8.4" ry="10.6" fill="${c}"/><path d="M8.6 22.4h2.8l-1.4 2.6z" fill="${c}"/><ellipse cx="7" cy="8" rx="2.2" ry="3.4" fill="#fff" opacity=".35"/></svg>`;
-  const balloons=t=>`<span class="balloons" title="${esc(t)}">${["--s-red","--s-yellow","--s-blue"].map(v=>balloon(css(v)||"#ef4a55")).join("")}</span>`;
+  const balloons=t=>`<span class="balloons" title="${esc(t)}">${["--s-red","--s-yellow","--s-blue"].map(v=>balloon(css(v)||"#ef4e59")).join("")}</span>`;
   const D={
     ann:()=>{const yrs=(/(\d+)\s*Year/i.exec(cur[3]||"")||[])[1]; return [T+balloons((cur[3]||"Anniversary").replace(/\bRS ?2014\b/,"Rocksmith 2014").replace(/\bChamp\b/,"Championship")),`Happy ${yrs?yrs+"th ":""}anniversary, Rocksmith Championship!`]},
     mile:()=>[T+`<span class="goldnum" title="Week ${cur[0]} of the championship!">${cur[0]}</span>`,`Week ${cur[0]} of the championship!`],
