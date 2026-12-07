@@ -9,7 +9,8 @@ cd "$(dirname "$0")"
 SHEET_ID="${SHEET_ID:-1WN-m8wF0lVkQ4cLWHBa009SkqDoPk0xN-C4-llcrXXs}"
 export MODE="${MODE:-full}"
 rm -rf work && mkdir -p work data/cache
-cp *.py *.js template.html data/*.json work/
+cp *.py *.js data/*.json work/
+python3 join.py work/template.html   # the page's source files (page/) joined into one template
 cp -r data/cache work/cache
 if [ "${1:-}" != "" ]; then
   cp "$1" work/board.xlsx

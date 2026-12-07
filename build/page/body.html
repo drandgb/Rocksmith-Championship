@@ -1,0 +1,574 @@
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="eyebrow">CustomsForge · Weekly CDLC challenge</div>
+      <h1 id="sitetitle">Rocksmith Championship</h1>
+      <div class="strings" aria-hidden="true"><i style="--sc:var(--s-red);background:var(--sc)"></i><i style="--sc:var(--s-yellow);background:var(--sc)"></i><i style="--sc:var(--s-blue);background:var(--sc)"></i><i style="--sc:var(--s-orange);background:var(--sc)"></i><i style="--sc:var(--s-green);background:var(--sc)"></i><i style="--sc:var(--s-purple);background:var(--sc)"></i></div>
+    </div>
+    <nav class="links">
+      <button type="button" class="forum acctbtn" id="acctbtn" hidden title="Log in with your email to claim your player profile, see your own stats page, rate songs and sign up to host">👤 Log in</button>
+      <a class="forum" href="https://docs.google.com/spreadsheets/d/1WN-m8wF0lVkQ4cLWHBa009SkqDoPk0xN-C4-llcrXXs/edit?gid=871655614#gid=871655614" target="_blank" rel="noopener" title="Opens the championship's scoreboard Google Sheet, where every week's challenges, scores and results are recorded. This site's stats come from it">Scoreboard sheet ↗</a>
+      <a class="forum" href="https://script.google.com/macros/s/AKfycbwy6vF3XYDZ_s1WeqiHTgBcVgbF8cr2AUQjKH3aRSZYuh32Erc-IstP5Gos-1i_evkm/exec" target="_blank" rel="noopener" title="Opens a form to suggest a song you'd like to see as a future championship challenge">Request a song ↗</a>
+      <a class="forum playhere" href="https://customsforge.com/forum/38-rocksmith-championship/" target="_blank" rel="noopener" title="Opens the Rocksmith 2014 Championship forum on CustomsForge, where the weekly challenges are posted and scores are submitted">Play here ↗</a>
+      <a class="forum donate" href="https://www.patreon.com/cw/CustomsForge" target="_blank" rel="noopener" title="Support CustomsForge, home of the championship, on Patreon">Donate ↗</a>
+    </nav>
+  </header>
+  <div class="newhere" id="newhere" hidden>
+    <button type="button" class="nhx" id="newherex" title="Close (it stays closed on this device)" aria-label="Close">✕</button>
+    <p><b>👋 New here? Welcome!</b> This is the companion stats site for the <b>Rocksmith 2014 Championship</b>, a friendly weekly guitar and bass challenge on the CustomsForge forum. Come for the fun, the friendly competition and the new songs, and watch yourself improve week by week. Players of every level take part, and it's easy to jump in:</p>
+    <ol><li>Sign up for a CustomsForge account if you don't have one yet. You'll need it to download the songs and post your scores</li><li>Grab this week's songs from the weekly post on the forum (<a href="https://customsforge.com/forum/38-rocksmith-championship/" target="_blank" rel="noopener">Play here ↗</a>). First time using custom songs? Here's <a href="https://customsforge.com/topic/901-how-to-use-custom-dlcs-in-rs2014-remastered-updated-for-2023/" target="_blank" rel="noopener">how to set them up ↗</a></li><li>Play them in Rocksmith 2014 on <b>Score Attack (Hard)</b>, or in <b>Learn a Song</b> with every section at max difficulty (all purple bars: in Riff Repeater, select all sections and set them to 100%). Snap a screenshot showing <b>both</b> your accuracy % and streak. Winners are decided by accuracy, then streak, then score. Learn a Song shows accuracy to a whole percent (99%) and Score Attack to two decimals (99.02%), so Score Attack can edge out a tie</li><li>Share it as a <b>new reply</b> in that week's forum post (a new post rather than an edit, so it shows up on the scoreboard). You can post as many tries as you like during the week, and your best one counts. Post before the new week starts on Saturday</li></ol>
+    <p><b>Which class?</b> Each path (Lead, Rhythm and Bass) has four classes, by song difficulty: Beginner (songs rated 1–3.5), Intermediate (4–5.5), Advanced (6–7.5) and Masterclass (8–9.5). Songs rated 10 are the God tier bonus challenge. You pick your class on each path when you start, or play as a FreeBird with no class until you're ready, and move up as you improve.</p>
+    <p><b>How fast will I move up?</b> Everyone goes at their own pace. Beginners often move up within a few months; Intermediate to Advanced usually takes from several months to a year or more of regular play, and Masterclass is the big one that only some players reach. Every week you play counts towards it.</p>
+    <details class="nhd"><summary>How to post a screenshot</summary><ul><li><b>On Steam:</b> press <b>F12</b> in the game, then find it in <b>Steam → View → Recordings &amp; Screenshots</b></li><li>Click the image, choose <b>Share → Share on Steam</b>, select <b>Unlisted</b> and click <b>Upload</b></li><li>Click <b>View on my Profile</b> once it opens on the community page</li><li>Right-click the image, choose <b>Copy link address</b> and paste it into your forum reply, or drag and drop it</li><li><b>Other image hosting sites:</b> drag and drop works best to get the image to load</li></ul></details>
+    <p><b>Just starting out?</b> If Beginner Lead and Rhythm feel tricky, give the bass arrangement a go! Bass lines are mostly single notes, so there are no chords to wrestle with and you can just enjoy the groove of the song. No bass needed either: play it on your guitar with Rocksmith's bass emulation and it still counts.</p>
+    <p><b>Already playing with us?</b> Claim your player profile: tap <b>👤 Log in</b> at the top, sign in with your email and pick your player name. An admin will check it's you with a quick forum message, and then you'll have your own stats page, can rate songs and get a forum banner.</p>
+    <p class="nhl">See you on the scoreboard! 🎸 &nbsp;<a href="https://customsforge.com/index.php?/topic/2055-how-and-why-to-join-the-championships/" target="_blank" rel="noopener">How to join ↗</a> · <a href="https://customsforge.com/index.php?/topic/6569-rocksmith-2014-championship-rules-read-this-first-updated-31082015/" target="_blank" rel="noopener">Rules ↗</a></p>
+  </div>
+
+  <nav class="tabs" role="tablist" aria-label="Pages">
+    <div class="tabrow" id="tabrow">
+    <button type="button" role="tab" id="tab-thisweek" data-view="thisweek" aria-selected="false">This Week</button>
+    <button type="button" role="tab" id="tab-scores" data-view="scores" aria-selected="false">Scoreboard</button>
+    <button type="button" role="tab" id="tab-season" data-view="season" aria-selected="false">Season</button>
+    <button type="button" role="tab" id="tab-level" data-view="level" aria-selected="false">Level</button>
+    <button type="button" role="tab" id="tab-skill" data-view="skill" aria-selected="false">Skill</button>
+    <button type="button" role="tab" id="tab-rankings" data-view="rankings" aria-selected="false">Rankings</button>
+    <button type="button" role="tab" id="tab-winners" data-view="winners" aria-selected="true">Winners</button>
+    <button type="button" role="tab" id="tab-players" data-view="players" aria-selected="false">Players</button>
+    <button type="button" role="tab" id="tab-hosting" data-view="hosting" aria-selected="false">Hosts</button>
+    <button type="button" role="tab" id="tab-songs" data-view="songs" aria-selected="false">Songs</button>
+    <button type="button" role="tab" id="tab-faq" data-view="faq" aria-selected="false">FAQ</button>
+    </div>
+    <div class="navopts" id="navopts"><div class="navyear" id="navyear">
+      <label class="shostpick" data-yv="players" hidden><span>Year</span><select id="plyear" aria-label="Calendar year"></select></label>
+      <label class="shostpick" data-yv="hosting" hidden><span>Year</span><select id="hostyear" aria-label="Calendar year"></select></label>
+      <label class="shostpick" data-yv="winners" hidden><span>Year</span><select id="wseason" aria-label="Calendar year"></select></label>
+      <label class="shostpick" data-yv="songs" hidden><span>Year</span><select id="syear" aria-label="Calendar year"><option value="">All years</option></select></label>
+</div>
+    <div class="navpath" id="navpath">   <!-- Winners and Songs: the path picker, in the same row as the year and the toggle -->
+      <div class="seg" data-yv="winners" hidden role="radiogroup" aria-label="Show winners for" id="wpath">
+    <button type="button" data-rp="-1" class="s-all" aria-pressed="true" title="All paths">All</button>
+    <button type="button" data-rp="0" class="s-lead" aria-pressed="false">Lead</button>
+    <button type="button" data-rp="1" class="s-rhy" aria-pressed="false">Rhythm</button>
+    <button type="button" data-rp="2" class="s-bass" aria-pressed="false">Bass</button>
+  </div>
+      <div class="seg" data-yv="songs" hidden role="radiogroup" aria-label="Arrangement" id="spath">
+    <button type="button" data-sp="-1" class="s-all" aria-pressed="true" title="All paths">All</button>
+    <button type="button" data-sp="0" class="s-lead" aria-pressed="false">Lead</button>
+    <button type="button" data-sp="1" class="s-rhy" aria-pressed="false">Rhythm</button>
+    <button type="button" data-sp="2" class="s-bass" aria-pressed="false">Bass</button>
+  </div>
+    </div>
+    <div class="navright" id="navright">   <!-- Songs: Selected by, on the right of the row (the Year picker on the left) -->
+      <label class="shostpick" data-yv="songs" hidden><span>Selected by</span><select id="shost" aria-label="Only songs selected by this host"><option value="">All hosts</option></select></label></div>
+    <div class="seg actfilter" role="radiogroup" aria-label="Show everyone or active only" id="pfilter">
+      <button type="button" data-af="0" class="s-all" aria-pressed="false">All</button>
+      <button type="button" data-af="1" class="s-act" aria-pressed="true" title="Active players only">Active</button>
+    </div></div>
+  </nav>
+
+  <div class="view" id="view-hosting" role="tabpanel" aria-labelledby="tab-hosting" hidden>
+  <section class="now" id="now" aria-label="This week"></section>
+
+  <section class="panel hof">
+    <div class="panel-head"><h2>Hall of fame</h2><span class="sub">Most weeks hosted, all time</span></div>
+    <div class="podium" id="hpodium"></div>
+    <div class="podium-base" aria-hidden="true"></div>
+  </section>
+
+  <div class="filterbar" id="filterbar" hidden>
+    <span>Highlighting: <b id="fhost"></b></span>
+    <button class="clear" id="fclear" type="button">Show all hosts</button>
+    <div id="hmedals" class="hmedals"></div>
+  </div>
+
+  <div class="grid2 upgrid">
+    <section class="panel">
+      <div class="panel-head"><h2>Coming up</h2><span class="sub" id="upsub">Next 10 weeks</span></div>
+      <ul class="up" id="upcoming"></ul>
+    </section>
+    <section class="panel logsec" id="logsec">
+    <div class="panel-head"><h2>Week log</h2><span class="sub" id="logcount"></span></div>
+    <div class="controls">
+      <input id="q" type="search" placeholder="Search host, holiday or week number" aria-label="Search weeks">
+      <select id="yr" aria-label="Year"></select>
+      <select id="show" aria-label="Which weeks">
+        <option value="all">All weeks</option>
+        <option value="hosted">Hosted weeks</option>
+        <option value="open">Open slots</option>
+        <option value="hol">Holiday weeks</option>
+      </select>
+    </div>
+    <div class="holbar" id="holbar" hidden><span>Only weeks with <b id="holname"></b></span><button type="button" class="clear" id="holclear">Show all holidays</button></div>
+    <div class="log"><table><thead><tr><th>Wk</th><th>Starts</th><th>Host</th><th>Holidays</th></tr></thead><tbody id="logbody"></tbody></table></div>
+    </section>
+  </div>
+
+  <div class="grid2 lbgrid" id="lbs">
+    <section class="panel">
+      <div class="panel-head"><h2 data-tip="How many weeks each host has hosted in total, this week included.">Weeks hosted</h2><span class="sub">Click a host to trace their weeks</span></div>
+      <div class="scroll"><table class="lb" id="lb"></table></div>
+    </section>
+    <section class="panel">
+      <div class="panel-head"><h2 data-tip="Weeks from a host's first hosted week to their latest one, counting the weeks in between whether they hosted them or not. Shows how long someone has been part of hosting.">Longest career span</h2><span class="sub">First to latest week hosted</span></div>
+      <div class="scroll"><table class="lb" id="lbspan"></table></div>
+    </section>
+  </div>
+
+
+  <section class="panel">
+    <div class="panel-head"><h2>Hosting timeline</h2><span class="sub">One square per week. Click a name below to highlight it</span></div>
+    <div class="scroll"><div class="tl" id="tl"></div></div>
+    <div class="legend" id="legend"></div>
+  </section>
+
+
+  <section class="panel profile">
+    <div class="panel-head"><h2>Host lookup</h2><span class="sub">Click a host in the leaderboard, or search</span></div>
+    <div class="controls"><input id="hq" list="hlist" type="search" placeholder="Type a host name" aria-label="Find a host" autocomplete="off"><datalist id="hlist"></datalist></div>
+    <div id="hcard"></div>
+  </section>
+
+  <section class="panel" id="ml-host">
+    <div class="panel-head"><h2>🏅 Host medal leaders</h2><span class="sub">Who leads each kind of host medal · hover for second and third · click a name to look them up</span></div>
+    <div class="mlgrid" id="ml-host-g"><p class="dimtxt">Counting medals…</p></div>
+  </section>
+  </div>
+
+  <div class="view" id="view-players" role="tabpanel" aria-labelledby="tab-players" hidden>
+  <section class="panel">
+    <div class="panel-head pphead"><h2>Players per week</h2><button type="button" class="clear pptbtn" id="ppopen">See table</button><span class="sub" id="parts-sub"></span></div>
+    <div class="chartbox" id="parts"></div>
+  </section>
+
+  <section class="panel hof">
+    <div class="panel-head"><h2>Hall of fame</h2><span class="sub">Most weeks played, all time</span></div>
+    <div class="podium" id="podium"></div>
+  </section>
+
+  <section class="panel glowrim starry lit" style="--rc:#ffd36e">
+    <div class="panel-head"><h2>Perfect attendance</h2><span class="sub">Never missed a week since joining</span></div>
+    <div class="badges" id="perfect"></div>
+  </section>
+
+  <section data-allonly class="panel" id="ml-player">
+    <div class="panel-head"><h2>🏅 Player medal leaders</h2><span class="sub">Who leads each kind of player medal · hover for second and third · click a name to look them up</span></div>
+    <div class="mlgrid" id="ml-player-g"><p class="dimtxt">Counting medals…</p></div>
+  </section>
+
+
+  <div class="grid2 even">
+    <section data-allonly class="panel">
+      <div class="panel-head"><h2>Active play streaks</h2><span class="sub">Top 20 · still going</span></div>
+      <div class="bars flame" id="streaks"></div>
+    </section>
+    <section class="panel">
+      <div class="panel-head"><h2>Most weeks played</h2><span class="sub">Top 20</span></div>
+      <div class="bars" id="b-played"></div>
+    </section>
+  </div>
+
+  <section data-allonly class="panel">
+    <div class="panel-head"><h2>Most active in past year</h2><span class="sub" id="yr-sub"></span></div>
+    <div class="rings" id="yrings"></div>
+  </section>
+
+
+
+
+
+  <div class="grid2 even">
+    <section class="panel">
+      <div class="panel-head"><h2>Longest all-time play streaks</h2><span class="sub">Top 20 · any era</span></div>
+      <div class="bars" id="b-alltime"></div>
+    </section>
+    <section data-allonly class="panel">
+      <div class="panel-head"><h2>Longest playing careers</h2><span class="sub">Top 20 · first week to latest week</span></div>
+      <div class="bars" id="b-careers"></div>
+    </section>
+  </div>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Highest play rates</h2><span class="sub">Top 20 · share of weeks played since a player's first week</span></div>
+    <div class="rings" id="rings"></div>
+  </section>
+  <section class="panel">
+    <div class="panel-head"><h2 id="new-h">New this year</h2><span class="sub" id="new-sub"></span></div>
+    <div class="newlist" id="newlist"></div>
+  </section>
+
+  <section class="panel">
+      <div class="panel-head"><h2>Rank changes</h2><span class="sub" id="ru-sub"></span></div>
+      <div class="ruf seg" role="radiogroup" aria-label="Filter rank-ups by path" id="rufilter">
+        <button type="button" data-rp="-1" class="s-all" aria-pressed="true">All</button>
+        <button type="button" data-rp="0" class="s-lead" aria-pressed="false">Lead</button>
+        <button type="button" data-rp="1" class="s-rhy" aria-pressed="false">Rhythm</button>
+        <button type="button" data-rp="2" class="s-bass" aria-pressed="false">Bass</button>
+      </div>
+      <ol class="rulist" id="rulist"></ol>
+    </section>
+
+  <section class="panel profile">
+    <div class="panel-head"><h2>Player lookup</h2><span class="sub">Click any name on this page, or search</span></div>
+    <div class="controls"><input id="pq" list="plist" type="search" placeholder="Type a player name" aria-label="Find a player" autocomplete="off"><datalist id="plist"></datalist></div>
+    <div id="pcard"></div>
+  </section>
+  <section class="panel" id="h2hsec">
+    <div class="panel-head"><h2>⚔️ Head-to-head</h2><span class="sub">Every challenge both players played: who finished higher</span></div>
+    <div class="controls h2hctl"><input id="h2a" list="plist" type="search" placeholder="Player" aria-label="First player" autocomplete="off"><span class="h2hvs">vs</span><select id="h2b" aria-label="Second player" disabled><option value="">Pick the first player</option></select></div>
+    <div id="h2hbody"></div>
+  </section>
+
+  </div>
+
+  <div class="view" id="view-thisweek" role="tabpanel" aria-labelledby="tab-thisweek" hidden>
+  <div class="twwarn" id="twwarn" role="alert" hidden></div>
+  <div class="twwarn" id="twsbempty" role="status" hidden></div>
+  <div class="cdbanner" id="cdbanner" hidden></div>
+  <details class="twwrapd" id="twwrap" hidden><summary></summary><div id="twwrapb"></div></details>
+  <section class="panel nwnote" id="twnote" hidden></section>
+  <section class="panel goalsec" id="tw-goals" hidden></section>
+  <section class="panel twhead">
+    <div class="twnav">
+      <button type="button" class="twarrow" id="twprev" aria-label="Previous week">‹</button>
+      <div class="twtitle"><h2 id="tw-title"></h2><div class="sub" id="tw-meta"></div></div>
+      <div class="twbtns"><button type="button" class="clear" id="twsb">Scoreboard ›</button>
+        <div class="twhostrow" id="twywbar" hidden><button type="button" class="clear" id="twyw" data-openyw>Your week ›</button></div>
+        <div class="twhostrow" id="twforumbar" hidden><a class="clear" id="twforum" target="_blank" rel="noopener">Forum post ›</a></div>
+        <div class="twhostrow" id="twsheetbar" hidden><a class="clear" id="twsheet" target="_blank" rel="noopener">Scoreboard sheet ›</a></div>
+        <div class="twhostrow" id="twhostbar" hidden><button type="button" class="clear" id="twhost" data-openhost>Host settings ›</button></div></div>
+      <button type="button" class="twarrow" id="twnext" aria-label="Next week">›</button>
+      <button type="button" class="clear sblatest" id="twnow" hidden></button>
+    </div>
+    <div class="twcalrow"><div class="twcal" id="twcal"></div><div class="twcalside"><div class="twseas twlead" id="twlead" hidden></div></div></div>
+    <div class="twstatrow"><div class="twstats" id="tw-stats"></div></div>
+  </section>
+  <section class="panel dlsec pvsec" id="twpast" hidden></section>
+  <section class="panel dlsec" id="twdl" hidden></section>
+  <section class="panel twpreview" id="twpreview" hidden></section>
+  <section class="panel glowrim" style="--rc:#f5c84a" id="tw-winsec" hidden>
+    <div class="panel-head"><h2>🏆 Week winners</h2></div>
+    <div class="twwin" id="tw-winpost"></div>
+  </section>
+  <section class="panel glowrim twtheme" style="--rc:#b48cff" id="tw-theme" hidden></section>
+  <section class="panel glowrim" style="--rc:#f5c84a">
+    <div class="panel-head"><h2>🏅 New medals</h2><span class="sub" id="tw-med-sub"></span></div>
+    <div class="twmlchg" id="tw-mlchg" hidden></div>
+    <ul class="twl cols" id="tw-med"></ul>
+  </section>
+  <section class="panel">
+    <div class="panel-head"><h2>⭐ New records</h2><span class="sub" id="tw-rec-sub"></span></div>
+    <ul class="twl cols" id="tw-rec"></ul>
+  </section>
+  <section class="panel twseas" id="tw-seas" hidden></section>
+  <section class="panel elosec" hidden>
+    <div class="panel-head"><h2 id="tw-elo-h">🎯 Relative skill gains this week</h2><span class="sub" id="tw-elo-sub"></span></div>
+    <div class="tsgo"><span class="golink" data-goskill role="button" tabindex="0" title="Open the Skill tab">All skills ›</span></div>
+    <div class="elogrid" id="tw-elo"></div>
+  </section>
+  <section class="panel glowrim" style="--rc:#ff4f5e">
+    <div class="panel-head"><h2>⚔️ Rivals</h2><span class="sub" id="tw-riv-sub"></span></div>
+    <div class="twpaths" id="tw-riv"></div>
+  </section>
+  <section class="panel twseas twrksec" id="tw-rksec" hidden></section>
+  <div class="twgrid4">
+    <div class="twstack">
+    <section class="panel vacation">
+      <div class="panel-head"><h2>🎟️ Back from a break</h2><span class="sub" id="tw-back-sub"></span></div>
+      <ul class="twl" id="tw-back"></ul>
+    </section>
+    <section class="panel glowrim waving" style="--rc:#3fcf7a">
+      <div class="panel-head"><h2>🐣 New this week</h2><span class="sub" id="tw-new-sub"></span></div>
+      <ul class="twl" id="tw-new"></ul>
+    </section>
+    <section class="panel glowrim starry" style="--rc:#c9b8ff"><span class="trimemo" aria-hidden="true">🎊</span>
+      <div class="panel-head"><h2>🎂 Anniversaries</h2><div class="seg annmode" role="radiogroup" aria-label="Everyone or active players only" id="annmode"><button type="button" data-ann="1" class="s-all" aria-pressed="false" title="Everyone who first played this week in an earlier year">All</button><button type="button" data-ann="0" class="s-act" aria-pressed="true" title="Only players who played in the past year">Active</button></div><span class="sub" id="tw-ann-sub" style="flex-basis:100%"></span></div>
+      <ul class="twl" id="tw-ann"></ul>
+    </section>
+    </div>
+    <section class="panel amber">
+      <div class="panel-head"><h2 id="tw-dng-h">⏳ Streaks at stake</h2><span class="sub" id="tw-dng-sub"></span></div>
+      <ul class="twl" id="tw-dng"></ul>
+    </section>
+  </div>
+  </div>
+
+  <div class="view" id="view-season" role="tabpanel" aria-labelledby="tab-season" hidden>
+  <section class="panel elosec seas">
+    <div class="seashero"><div class="sh-eye">🏁 Rocksmith Championship</div><h2 class="sh-big" id="season-num">Season</h2><div class="sh-pick"><select id="season-pick" aria-label="Season"></select></div><p class="sub" id="season-sub"></p></div>
+    <div class="seasbar" id="season-bar"></div>
+    <div class="wpathbar seaspathbar"><div class="tiers rktiers" id="seaspath" aria-label="Level shown for each path"></div><button type="button" class="clear" id="seasall" hidden>Show all levels</button></div>
+    <div class="elogrid" id="season-box"></div>
+  </section>
+  <section class="panel elosec seas">
+    <div class="panel-head"><h2>🏆 Season champions</h2><span class="sub" id="season-tsub"></span></div>
+    <div id="season-titles"></div>
+  </section>
+  </div>
+
+  <div class="view" id="view-level" role="tabpanel" aria-labelledby="tab-level" hidden>
+  <section class="panel lvhead">
+    <div class="panel-head rkhero"><div class="sh-eye">📈 Rocksmith Championship</div><h2 class="lvtitle">Rodman’s Player Level</h2><span class="sub" id="lv-sub"></span></div>
+    <div class="lvbands" id="lv-bands"></div>
+    <div class="wpathbar rkpathin"><div class="seg" role="radiogroup" aria-label="Show" id="lvmode"><button type="button" data-lvm="m6" class="s-all" aria-pressed="true">Last 6 months</button><button type="button" data-lvm="year" class="s-all" aria-pressed="false">By year</button></div><label class="shostpick" id="lvyrl" hidden><span>Year</span><select id="lvyear" aria-label="Year"></select></label></div>
+  </section>
+  <div class="lvextra" id="lv-extra"></div>
+  <div class="tswk lvwk" id="lv-wk"></div>
+  <div id="lv-body" class="rkbody"></div>
+  <section class="panel lvscale" id="lv-scale" hidden></section>
+  </div>
+
+  <div class="view" id="view-skill" role="tabpanel" aria-labelledby="tab-skill" hidden>
+  <section class="panel tshead">
+    <div class="panel-head rkhero"><div class="sh-eye">🎯 Rocksmith Championship</div><h2 class="lvtitle">Relative Skill Level</h2><span class="sub" id="ts-sub"></span></div>
+    <p class="dim tsabout" id="ts-about"></p>
+    <div class="tswk" id="ts-wk"></div>
+    <div class="wpathbar rkpathin"><div class="seg" role="radiogroup" aria-label="Path" id="tspath"><button type="button" class="s-lead" data-tsp="0" aria-pressed="true">Lead</button><button type="button" class="s-rhy" data-tsp="1" aria-pressed="false">Rhythm</button><button type="button" class="s-bass" data-tsp="2" aria-pressed="false">Bass</button></div></div>
+  </section>
+  <div id="ts-body" class="rkbody"></div>
+  </div>
+  <div class="view" id="view-rankings" role="tabpanel" aria-labelledby="tab-rankings" hidden>
+  <section class="panel rkhead">
+    <div class="panel-head rkhero"><div class="sh-eye">🏆 Rocksmith Championship</div><h2 class="rkinfo" data-tip="How Rodman’s Rankings work&#10;&#10;Each path (Lead, Rhythm, Bass) and level (Beginner to Masterclass) has its own leaderboard covering the last 10 weeks.&#10;&#10;Points: on each challenge the top 4 earn 10, 5, 3 and 1 points, and anyone who counts gets 1 more point for a 100% score or a Master Mode score (played from memory), added up over the 10 weeks. Players with the same points share a rank.&#10;&#10;Who counts: only the main challenges (bonus and God challenges don’t count). Places go to players in that class or playing one class up, using the class they were in that week, so after a rank-up their points start counting in the new class. Players playing down, two or more classes up, or marked on the sheet as a new player or with no class on that path are skipped, and the next player takes the place.&#10;&#10;Arrows show how many places a player’s own rank moved since last week; New means they just entered the list, and Out means they have no points left in the last 10 weeks. With ties, one player can move without another moving the other way: if two players shared 1st last week and one pulls ahead, that one stays 1st (no change) and the other drops to 2nd (↓1).&#10;&#10;Rodman’s official table is kept in the scoreboard sheet. Tap the weeks pill for the latest 10 weeks, worked out by the site with the same rules. Players’ profiles and forum banners use whichever is more recent.">Rodman’s Rankings <span class="infoi" aria-hidden="true">ⓘ</span></h2><span class="sub" id="rk-sub"></span></div>
+    <div class="twstats" id="rk-stats"></div>
+    <div class="wpathbar rkpathin"><div class="tiers rktiers" id="rkpath" aria-label="Level shown for each path"></div><button type="button" class="clear" id="rkall" hidden>Show all levels</button></div>
+  </section>
+  <div id="rk-body" class="rkbody"></div>
+  <section class="panel yebox" id="rk-year" hidden></section>
+  </div>
+
+  <div class="view" id="view-winners" role="tabpanel" aria-labelledby="tab-winners">
+  <section class="panel hof">
+    <div class="panel-head"><h2>Hall of fame</h2><span class="sub" id="whof-sub"></span></div>
+    <div class="podium" id="wpodium"></div>
+    <div class="podium-base" aria-hidden="true"></div>
+  </section>
+
+  <section class="panel amber">
+    <div class="panel-head"><h2>🔥 Hot streaks</h2><span class="sub" id="hot-sub"></span></div>
+    <div class="bars" id="b-hot"></div>
+  </section>
+  <section class="panel elosec">
+    <div class="panel-head"><h2>🎯 Relative skill</h2><span class="sub" id="elo-sub"></span></div>
+    <div class="elogrid" id="elo-box"></div>
+  </section>
+
+
+  <div class="grid2 even">
+    <section class="panel">
+      <div class="panel-head"><h2>Most wins</h2><span class="sub" id="wmost-sub">Top 20 · 1st-place finishes</span></div>
+      <div class="bars" id="b-mostwins"></div>
+    </section>
+    <section class="panel">
+      <div class="panel-head"><h2>Win rates</h2><span class="sub" id="wrate-sub"></span></div>
+      <div class="bars" id="b-wins"></div>
+    </section>
+  </div>
+
+
+
+
+  <section class="panel">
+    <div class="panel-head"><h2>Winner lookup</h2><span class="sub">Click any name on this page, or search</span></div>
+    <div class="controls"><input id="wq" list="wqlist" type="search" placeholder="Type a player name" aria-label="Find a winner" autocomplete="off"><datalist id="wqlist"></datalist></div>
+    <div id="wcard"></div>
+  </section>
+
+  <section class="panel" id="ml-win">
+    <div class="panel-head"><h2>🏅 Win medal leaders</h2><span class="sub">Who leads each kind of win medal · hover for second and third · click a name to look them up</span></div>
+    <div class="mlgrid" id="ml-win-g"><p class="dimtxt">Counting medals…</p></div>
+  </section>
+  </div>
+
+  <div class="view" id="view-songs" role="tabpanel" aria-labelledby="tab-songs" hidden>
+  <section class="now" id="songstats" aria-label="Song totals"></section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Recently played</h2><span class="sub" id="recsub">Every song by the last week it was played · latest week first</span></div>
+    <section id="sqsec" class="sqin" aria-label="Song lookup">
+      <div class="controls sqctl"><input id="sq" type="search" placeholder="Type a song title or a tag" aria-label="Find a song" autocomplete="off"></div>
+      <div id="sqres"></div>
+    </section>
+    <div class="recsegs"><div class="seg recseg" role="radiogroup" aria-label="Path" id="recpath"></div><div class="seg recseg" role="radiogroup" aria-label="Difficulty" id="reclv"></div><span id="rectagw" class="recsel"></span><select id="stun" class="recsel" aria-label="Tuning"><option value="">Any tuning</option></select></div>
+    <div class="lvfilter" id="rectun"></div>
+    <ol class="songlist" id="recentlist"></ol>
+    <div class="recpg" id="recpg"></div>
+  </section>
+
+  <div class="grid2 even">
+    <section class="panel">
+      <div class="panel-head"><h2>Most featured bands</h2><span class="sub">Top 20 · challenges using their songs</span></div>
+      <div class="bars" id="b-featured"></div>
+    </section>
+    <section class="panel">
+      <div class="panel-head"><h2>Most popular bands</h2><div class="seg bpmode" role="radiogroup" aria-label="Total or per challenge" id="bpmode"><button type="button" data-bp="0" aria-pressed="true">Total</button><button type="button" data-bp="1" aria-pressed="false">Per challenge</button></div><span class="sub" id="bpsub">Top 20 · scores posted on their songs since week __SBMIN__</span></div>
+      <div class="bars" id="b-playedbands"></div>
+    </section>
+  </div>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Most popular songs</h2><div class="seg bpmode" role="radiogroup" aria-label="Total or per challenge" id="spmode"><button type="button" data-sp="0" aria-pressed="true">Total</button><button type="button" data-sp="1" aria-pressed="false">Per challenge</button></div><span class="sub" id="spsub">Top 20 · different players who posted a score on the song since week __SBMIN__</span></div>
+    <div class="lvfilter" id="sl-f"></div>
+    <ol class="songlist" id="songlist"></ol>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Most replayed songs</h2><span class="sub">Top 20 · songs brought back the most times · a multi-week god challenge counts once</span></div>
+    <div class="lvfilter" id="rl-f"></div>
+    <ol class="songlist" id="replaylist"></ol>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head t5head"><h2>Bands by difficulty</h2><div class="tiers rktiers tiers5bar" id="tiers5bar" aria-label="Level shown"></div></div>
+    <p class="sub t5sub">Click a band to look it up · most featured bands at each level · each song counted once per path, at the level of its current average rating (host and player ratings): under 4 Beginner, 4–5.9 Intermediate, 6–7.9 Advanced, 8–9.9 Masterclass, 10 God tier</p>
+    <div class="tiers5" id="tiers5"></div>
+  </section>
+
+
+  <div class="grid2 even">
+    <section class="panel">
+      <div class="panel-head"><h2>Easiest bands</h2><span class="sub">Top 20 · lowest average difficulty rating · <span class="minc">min 5 challenges</span></span></div>
+      <div class="bars" id="b-easy"></div>
+    </section>
+    <section class="panel">
+      <div class="panel-head"><h2>Toughest bands</h2><span class="sub">Top 20 · average difficulty rating · <span class="minc">min 5 challenges</span></span></div>
+      <div class="bars" id="b-tough"></div>
+    </section>
+  </div>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Band lookup</h2><span class="sub">Click any band on this page, or search</span></div>
+    <div class="controls"><input id="bq" list="bqlist" type="search" placeholder="Type a band name" aria-label="Find a band" autocomplete="off"><datalist id="bqlist"></datalist></div>
+    <div id="bcard"></div>
+  </section>
+
+  </div>
+
+  <div class="view" id="view-faq" role="tabpanel" aria-labelledby="tab-faq" hidden>
+  <section class="panel faqhero">
+    <div class="sh-eye">❓ Rocksmith Championship</div>
+    <h2 class="faqbig">FAQ</h2>
+    <p class="faqlead">How to play, the rules, and how to find your way around this site and its stats. Tap a question to open it.</p>
+    <div class="faqjump"><a href="#faq-play">How to play</a><a href="#faq-rules">Rules</a><a href="#faq-site">Using the site</a><a href="#faq-stats">The stats</a><a href="#faq-you">Your profile</a></div>
+  </section>
+
+  <section class="panel faq" id="faq-play">
+    <div class="panel-head"><h2>🎸 How to play</h2></div>
+    <details open><summary>What is the Rocksmith Championship?</summary><p>A friendly weekly challenge on the CustomsForge forum: everyone plays the same new custom songs and competes on accuracy, in their own class. Come for the fun, the new songs and the friendly competition, and watch yourself improve week by week.</p></details>
+    <details><summary>How do I join?</summary><ol>
+      <li>Make a <b>CustomsForge account</b> if you don't have one. You need it to download songs and post scores.</li>
+      <li>Set up custom songs (CDLC) if you haven't yet: <a href="https://customsforge.com/topic/901-how-to-use-custom-dlcs-in-rs2014-remastered-updated-for-2023/" target="_blank" rel="noopener">How to use custom DLCs in RS2014 Remastered ↗</a></li>
+      <li><b>Pick your class</b> for each path you want to play (Lead, Rhythm or Bass). You don't have to play them all: if you only play bass, just pick a Bass class, and you can try the other paths later. You can also start as a FreeBird with no class.</li>
+      <li><b>Download this week's songs</b> from the weekly thread.</li>
+      <li><b>Play</b> on Score Attack (Hard), or Learn a Song with every section maxed (all purple bars: in Riff Repeater, select all sections and set them to 100%).</li>
+      <li><b>Take a screenshot</b> showing both your accuracy % and streak.</li>
+      <li><b>Post it as a new reply</b> in that week's thread, not as an edit, or it won't reach the scoreboard.</li></ol></details>
+    <details><summary>How many times can I post a score?</summary><p>As many as you like during the week. Your best one counts.</p></details>
+    <details><summary>When does the week end?</summary><p>On <b>Saturday evening, around 7–9 pm CET</b>, when the host closes it and posts the new week, which announces the winners and reveals the next week's songs. Get your scores in before then. When a host sets a countdown, it shows on This Week and the Scoreboard.</p></details>
+    <details><summary>How do I post a screenshot from Steam?</summary><p>Press <b>F12</b> in the game, then open <b>Steam → View → Recordings &amp; Screenshots</b>. Click the image and choose <b>Share → Share on Steam → Unlisted → Upload</b>, click <b>View on my Profile</b>, then right-click the image, choose <b>Copy link address</b> and paste it into your reply. With other image hosts, drag and drop the image into your reply.</p></details>
+    <details><summary>Beginner Lead and Rhythm feel too hard. Any tips?</summary><p>Try the <b>bass</b> arrangement. It's mostly single notes, so there are no chords to wrestle with and you can enjoy the groove. You don't need a bass: play it on your guitar with Rocksmith's bass emulation and it still counts.</p></details>
+  </section>
+
+  <section class="panel faq" id="faq-rules">
+    <div class="panel-head"><h2>📜 Rules</h2><span class="sub"><a href="https://customsforge.com/index.php?/topic/6569-rocksmith-2014-championship-rules-read-this-first-updated-31082015/" target="_blank" rel="noopener">Full rules on the forum ↗</a></span></div>
+    <details><summary>What are the classes?</summary><p>Each path (Lead, Rhythm, Bass) has its own class, so you can be in different classes on different paths. Songs are rated in steps of 0.5, and classes go by song difficulty:</p>
+      <ul class="faqcls"><li><b style="color:var(--t-beg)">Beginner</b> 1–3.5</li><li><b style="color:var(--t-int)">Intermediate</b> 4–5.5</li><li><b style="color:var(--t-adv)">Advanced</b> 6–7.5</li><li><b style="color:var(--t-mas)">Masterclass</b> 8–9.5</li><li><b style="color:var(--t-god)">God</b> 10 (bonus)</li></ul>
+      <p>You choose your class on each path you play when you start, and can add other paths later. Masterclass is the highest class.</p></details>
+    <details><summary>How do I move up or down a class?</summary><ul>
+      <li><b>Up automatically:</b> score 99%+ (Bass: 99.5%+) on a song rated 3 or higher as a Beginner, 5 or higher as an Intermediate, or 7 or higher as an Advanced player.</li>
+      <li><b>Up whenever you feel ready:</b> post in the thread and message an organizer.</li>
+      <li><b>Ranking up from a win:</b> if you play up a class and finish above everyone in that class, you'll be asked whether you want to rank up. If you do, you take the win in your new class and give up any wins you got that week in your old class.</li>
+      <li><b>Down:</b> score 79% or less two weeks in a row and you move down one class. You can also ask to move down.</li>
+      <li><b>Away 3+ weeks:</b> you can come back in your old class, or any class below it if you're feeling rusty.</li>
+      <li><b>Easy songs don't push you up:</b> if a song is easier than its rating, scoring well on it won't move you up unless you want it to (the "Pour Some Sugar On Me" rule).</li>
+      <li>Organizers can hold back a move if it keeps the competition fair.</li></ul></details>
+    <details><summary>Can I play songs from other classes?</summary><p>Yes, you can play any class's song, but only your own class counts for you; scores in a lower class don't count. You get one entry per path.</p></details>
+    <details><summary>How are winners decided?</summary><p>Accuracy first, then streak, then score. Only Score Attack gives a score, and it shows accuracy to two decimals (99.02%) where Learn a Song shows whole percentages (99%), so if you're tied on accuracy and streak, the Score Attack play comes out ahead. If everything is the same, the score posted first stays ahead.</p></details>
+    <details><summary>My score is missing or wrong. What do I do?</summary><p>Hosts enter scores into the scoreboard spreadsheet, and this site updates from it. If yours is missing or wrong, let a host know so they can fix it. Edited forum posts aren't picked up, so always post a new reply.</p></details>
+    <details><summary>How are the songs picked?</summary><p>Anyone can suggest songs with the <b>Request a song</b> button at the top of this site; every request goes onto the Song Selection List. Each week's host picks the songs from that list and tests each one for playability issues. Only custom songs on CustomsForge are used. Some songs only have a guitar or only a bass arrangement, but every class on every path always has at least one song, and a challenge may use a bonus or alternate arrangement (the weekly post will say so). Songs might still change until Monday to fix any issues.</p></details>
+    <details><summary>What is a FreeBird?</summary><p>A player without a class, marked with <b>~</b> in gray. A FreeBird can't win weekly, can't earn Rodman's Rankings crowns or Die Hard Member. You get the FreeBird Award after 2 weeks in a row and lose it if you miss 2 weeks in a row. You can switch to FreeBird at any time (your awards are removed) and rejoin your class, or a higher one, at any time.</p></details>
+  </section>
+
+  <section class="panel faq" id="faq-site">
+    <div class="panel-head"><h2>🧭 Using the site</h2></div>
+    <details><summary>What's on each tab?</summary><dl class="faqtabs">
+      <dt><a href="#thisweek" data-faqgo="thisweek">This Week</a></dt><dd>The current week: this week's songs to download, the week's winners, new medals, rivals, relative skill gains, who's new or back, anniversaries and play streaks at stake. Use the arrows to look at earlier weeks.</dd>
+      <dt><a href="#scoreboard" data-faqgo="scores">Scoreboard</a></dt><dd>Every challenge card for any week, with everyone's accuracy, streak and score in order. Pick a path and class, highlight a player, or open <b>Your cards</b> to see all your ranked cards at once.</dd>
+      <dt><a href="#season" data-faqgo="season">Season</a></dt><dd>The 13-week season standings for each class on each path, the projected most improved, and past season champions.</dd>
+      <dt><a href="#level" data-faqgo="level">Level</a></dt><dd>Player levels for each path over the last 6 months and year by year, plus the biggest climbers. Roughly song rating × accuracy.</dd>
+      <dt><a href="#rankings" data-faqgo="rankings">Rankings</a></dt><dd>Rodman's Rankings for each path and class, and the year-end standings.</dd>
+      <dt><a href="#skill" data-faqgo="skill">Skill</a></dt><dd>Relative skill level for each path: a rating from who finished ahead of whom on every challenge, with its level (Bedroom Player to Legend), plus where each class's players stand and how they've moved over time.</dd>
+      <dt><a href="#winners" data-faqgo="winners">Winners</a></dt><dd>Hall of fame, hot streaks, relative skill, most wins and win rates, by path and by year, plus the Winner lookup.</dd>
+      <dt><a href="#players" data-faqgo="players">Players</a></dt><dd>Attendance: players per week, play streaks, perfect attendance, play rates, newcomers and rank changes, all time or by year, plus the Player lookup with each player's medals and history.</dd>
+      <dt><a href="#hosts" data-faqgo="hosting">Hosts</a></dt><dd>Who hosted which week, and the host medals.</dd>
+      <dt><a href="#songs" data-faqgo="songs">Songs</a></dt><dd>Every song played, the Song lookup (search by title or tuning) and the Band lookup.</dd></dl></details>
+    <details><summary>How do I look someone up?</summary><p>Click any name anywhere on the site to open their player profile, or type it into the Player lookup on the Players tab. Band names open the Band lookup the same way.</p></details>
+    <details><summary>What do the * and ~ marks mean?</summary><p><b>*</b> means the score was outside the player's own class (faded when playing down, which doesn't count for wins). <b>~</b> is a FreeBird.</p></details>
+    <details><summary>What does "Active" do?</summary><p>The All / Active switch on some tabs hides players who haven't played in the last 26 weeks (about six months), so the lists show who's around now.</p></details>
+    <details><summary>Hover and tap</summary><p>Most numbers, medals and badges have more detail: hover them on a computer or tap them on a phone. Clicking a medal highlights the weeks it came from. On a phone, swipe the tab row sideways to see every tab.</p></details>
+    <details><summary>How often does the site update?</summary><p>It updates from the scoreboard spreadsheet shortly after the hosts enter scores, and again on a regular schedule. The footer shows when the data was last updated.</p></details>
+  </section>
+
+  <section class="panel faq" id="faq-stats">
+    <div class="panel-head"><h2>📊 The stats</h2></div>
+    <details><summary>What is a win?</summary><p>First place among the players in their own class on a challenge (playing up into the class counts; playing down doesn't). Wins are counted from the scoreboards since week __SBMIN__.</p></details>
+    <details><summary>How do Rodman's Rankings work?</summary><p>A rolling score over the last 10 completed weeks, counting your class and above: 10 points for 1st place, 5 for 2nd, 3 for 3rd, 1 for 4th, +1 for a 100% score and +1 for a Master Mode score (played from memory instead of sight-read, and no more than 2% below your own best).</p></details>
+    <details><summary>How do seasons work?</summary><p>A season is 13 weeks (a calendar quarter). On each week's main challenge in your class, the top 10 score 25, 18, 15, 12, 10, 8, 6, 4, 2 and 1 season points. Whoever leads each class when the season ends is its season champion. Most improved goes to the biggest player level gain in each class over the season (the level going into the season against the level over its last 12 weeks), at least 0.1 levels, for players who play at least half of its weeks; a projected winner starts showing in week 4. Everyone starts each season on zero.</p></details>
+    <details><summary>What is Relative skill level?</summary><p>The rating on the Skill tab, one for each path. Every challenge counts as one game where everyone who played it is ranked by accuracy, then streak, then score, so finishing ahead of strong players raises it the most, and winning by a wide margin counts for more than a close win. It's shown on a chess-style scale: a 400-point gap means about 10-to-1 odds, a new player starts at about 325, and an average player whose rating has settled is around 1500. Each rating has a level, from Bedroom Player and Busker up to Headliner, Arena Act, Superstar and Legend. It needs 10 games on a path. This Week shows who gained the most, the Winners tab has the top 10, and your profile has your rating, rank and a chart over time.</p></details>
+    <details><summary>What is Performance?</summary><p>Your second-best song rating with a 95% or better score in the last 6 months, on each path. It's the second-best so one lucky week doesn't count, and it goes up when you start scoring 95% on harder songs. It's on your profile under <b>Performance over time</b>, and your profile's <b>Next rung</b> shows this week's songs that would raise it.</p></details>
+    <details><summary>What is the player level?</summary><p>A number for how hard the songs you play are and how well you play them, on each path. Roughly <b>song rating × accuracy</b>: a level of 70 is like 100% on songs rated 7, or about 93% on 7.5s. Each week counts your best card, and the average leaves out your best and worst week, so one lucky week or one bad rating doesn't swing it. The bands are Beginner 0–39, Intermediate 40–59, Advanced 60–79 and Masterclass 80+.</p><ul><li>It comes from Rodman's Player Level tab. When his tab is behind the latest finished week, the site works the levels out itself from the scoreboards (the <b>Weeks</b> pill on the Level tab switches between his and the latest). Years his tab doesn't have yet are the site's own estimates, marked <b>est.</b></li><li>A level needs <b>3 scores</b> on that path in the last 12 weeks (each year needs 5+).</li><li>On the Scoreboard and in Rodman's Rankings, the small number next to a name is that player's level on the path. <b>?</b> means not enough scores yet (tap it to see how many more), and a dashed box is a level the site worked out because Rodman's tab doesn't have one for them yet.</li><li>Your profile shows your level over the years, and the Level tab shows the biggest climbers.</li></ul></details>
+    <details><summary>Is there a penalty for playing hard songs, or lots of songs?</summary><p>No.</p><ul><li>Only your <b>best card</b> on each path each week counts, so extra songs never lower your level.</li><li>Harder songs are worth more when played well: a 7 at 95% is 66.5, an 8 at 90% is 72.</li><li>Your lowest week is dropped, and weeks you don't play aren't counted.</li></ul><p>If your level sits in a higher band than your class, you're probably ready to play up. Trying a harder card on top of your usual one is risk-free: if it goes badly, your better score is the one that counts.</p></details>
+    <details><summary>What are rivals?</summary><p>On This Week, your rival on each path is the player in your own class whose scores were closest to yours that week; whoever beat the other on more shared challenges wins the rivalry.</p></details>
+    <details><summary>How do medals work?</summary><p>Medals are earned from the scoreboards and attendance: wins and podium places, win and play streaks, perfect scores (perfectionist medals for each class), playing every challenge of a week (Catch 'em all and the path completionists), beating your own past score on a returning song, 100% again on a song you'd already scored 100% on (Still got it), hosting, and a few themed ones. Hover any medal to see what it's for and when you earned it. The medal leaders on Winners, Players and Hosts show who has the most of each.</p></details>
+  </section>
+
+  <section class="panel faq" id="faq-you">
+    <div class="panel-head"><h2>👤 Your profile</h2></div>
+    <details><summary>How do I claim my player profile?</summary><p>Tap <b>👤 Log in</b> at the top, sign in with your email and pick your player name. An admin will check it's you with a quick forum message, and then you'll have your own stats page.</p></details>
+    <details><summary>What do I get with a claimed profile?</summary><ul><li><b>Your week:</b> your first and best score on each challenge this week, and an alert when someone passes you.</li><li>Rival updates, your season standing and the songs that would raise your Performance.</li><li>Rate songs: click any rating number to say how hard an arrangement felt. Your ratings help set the difficulty everyone sees.</li><li>A forum signature banner with your stats, updated every week.</li></ul></details>
+    <details><summary>Is my email shown anywhere?</summary><p>No. It's only used to log in, and you can unlink it at any time under <b>Manage account</b>.</p></details>
+  </section>
+  </div>
+
+  <div class="view" id="view-scores" role="tabpanel" aria-labelledby="tab-scores" hidden>
+    <section class="panel sbhead">
+      <div class="sbnav">
+        <button type="button" class="navbtn" id="sbprev" aria-label="Previous week">‹</button>
+        <div class="sbtitle"><select id="sbweek" aria-label="Week"></select><div class="sub" id="sbmeta"></div><div class="sbtwrow"><button type="button" class="clear sbtw" id="sbtw" hidden>This week ›</button><button type="button" class="clear sbtw" id="sbyw" data-openyw hidden>Your week ›</button><a class="clear sbtw" id="sbforum" target="_blank" rel="noopener" hidden>Forum post ›</a><button type="button" class="clear sblatest sbtw" id="sblatest" hidden>Back to latest week ›</button></div></div>
+        <button type="button" class="navbtn" id="sbnext" aria-label="Next week">›</button>
+      </div>
+      <ul class="sbrng sbrngbar" aria-label="Difficulty ratings for each level"><li><b style="color:var(--t-beg)">BEG:</b> 1-3.5</li><li><b style="color:var(--t-int)">INT:</b> 4-5.5</li><li><b style="color:var(--t-adv)">ADV:</b> 6-7.5</li><li><b style="color:var(--t-mas)">MC:</b> 8-9.5</li><li><b style="color:var(--t-god)">GOG:</b> 10</li></ul>
+      <p class="sbthanks">Remember to leave a thank you in the comments 💬 or heart the chart ❤️ in Ignition if you enjoyed it!</p>
+      <details class="sbabout"><summary>About difficulty ratings: how to vote</summary>
+            <p>The number on each challenge card is its difficulty rating. It starts as the host's rating, and once players vote it shows the average of everyone's ratings. Hover it to see each rating behind it.</p>
+            <ul class="sbrng"><li><b style="color:var(--t-beg)">BEG:</b> 1-3.5</li><li><b style="color:var(--t-int)">INT:</b> 4-5.5</li><li><b style="color:var(--t-adv)">ADV:</b> 6-7.5</li><li><b style="color:var(--t-mas)">MC:</b> 8-9.5</li><li><b style="color:var(--t-god)">GOG:</b> 10</li></ul>
+            <ol><li>Tap <b>👤 Log in</b> at the top, sign in with your email and claim your player profile. You can vote once your claim is approved.</li>
+              <li>Click the rating number on any challenge card and pick how hard it felt, from 1 to 10 in half steps.</li>
+              <li>Changed your mind? Click it again to pick another number, or choose <b>Remove my rating</b>.</li></ol>
+            <p>You give one rating per song on each path (Lead, Rhythm, Bass), and it counts every week the song is played. The challenges you posted a score on also show up under <b>Rate your arrangements</b> in <b>Your week</b> in your profile. A host's rating counts as their own vote until they rate the song themselves.</p>
+          </details>
+      <p class="sbhint">Tap <b style="color:var(--s-orange)">Lead</b>, <b style="color:var(--s-green)">Rhythm</b> or <b style="color:var(--s-blue)">Bass</b> to show that path, then tap the same box again to change the class: All → Beginner → Intermediate → Advanced → Masterclass → God of… → All. <b>Your cards</b> shows the cards in your own class on each path; <b>All cards</b> shows every card.</p>
+      <div class="sbtools">
+        <div class="tiers rktiers sbtiers" id="sbseg" aria-label="Path and level"></div>
+        <button type="button" class="sbme" id="sbme" hidden aria-pressed="false" title="Highlight your own scores on every card">Highlight</button>
+        <select id="sbfind" aria-label="Highlight a player"></select>
+      </div>
+      <div class="sbstats" id="sbstats"></div>
+    </section>
+    <div class="cards" id="sbcards"></div>
+    <p class="legendline"><span class="mk">*</span> outside own class (faded = playing down, not counted for wins) · <span class="mk">~</span> FreeBird · <span class="pct100">100%</span> full score or Master Mode · <span class="sbrec">★</span> personal best · <span class="sbrec cls" style="--sc:var(--t-adv)">★</span> personal best in that class (in its color) · <span class="sbrec site">★</span> championship record (score or note streak) · click a name to open their profile</p>
+  </div>
+
+  <footer>Data: Rodman’s Rocksmith 2014 Championship Google Sheets (older attendance also from the Championship Metrics workbook). Player stats run through week __DATAWEEK__; scoreboards cover weeks __SBMIN__–__SBMAX__. Weeks 1–16 have no recorded host in the source.
+  <span class="updated disclaimer">Unofficial fan project. Not affiliated with CustomsForge, Ubisoft or Rocksmith.</span>
+  <span class="updated" id="sheetedit-row" hidden>Sheet last edited: <span id="sheetedit" data-iso="__SHEET_EDITED__"></span></span>
+  <span class="updated">Scores last updated: <span id="scoresat" data-iso="__SCORES_ISO__">__SCORES_DAY__</span><span id="builtat" data-iso="__BUILT_ISO__" data-sc="__SCHASH__" data-cv="__CODEHASH__" hidden></span></span>
+  <span class="updated">Site last updated: <span id="siteat" data-iso="__SITE_ISO__">__SITE_DAY__</span></span>
+  </footer>
+</div>
+<dialog id="ppdlg" class="acctdlg ppdlg" aria-label="Players per week"><div id="ppbody"></div><button type="button" class="clear acctclose" data-ppclose>Close</button></dialog>
+<dialog id="tagdlg" class="acctdlg tagdlg" aria-label="Song tags"><button type="button" class="dlgx" data-tagclose aria-label="Close" title="Close">✕</button><div id="tagbody"></div></dialog>
+<dialog id="acct" class="acctdlg" aria-label="Your profile"><div class="acctxw"><button type="button" class="dlgx acctx" id="acctclose" aria-label="Close" title="Close">✕</button></div><div id="acctbody"></div></dialog>
+<div class="tip" id="tip" hidden></div>
+
