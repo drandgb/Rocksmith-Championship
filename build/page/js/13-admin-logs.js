@@ -293,9 +293,6 @@ function wrapData(n,y){const k=String(n).toLowerCase(), all=(sbIx().ent[k]||[]).
   D.path=[0,1,2].sort((a,b)=>D.paths[b]-D.paths[a])[0];
   // longest run of weeks in a row within the year
   const p=byName[n]||PLAYERS.find(q=>q[0].toLowerCase()===k); if(p){const b=presOf(p); let run=0; WEEKS.forEach(w=>{if(w[0]<PRES_START||!wrapWk(w[0],y))return; if(b[w[0]-PRES_START]==="1"){run++; D.run=Math.max(D.run||0,run)}else run=0})}
-  // the head-to-head rating over the year on each path
-  try{eloBuild(); const ek=eloKey(n), ws=WEEKS.filter(w=>wrapWk(w[0],y)).map(w=>w[0]), a=ws[0], b=Math.min(ws[ws.length-1],ELO_DONE);
-    D.elo=[0,1,2].map(pi=>{const x1=eloAt(pi,ek,b), x0=eloAt(pi,ek,a-1); return x1&&x1[0]>=a?{pi,v:x1[1],d:x0?x1[1]-x0[1]:null}:null}).filter(Boolean)}catch(e){D.elo=[]}
   // biggest rival: the player who was your closest match (on Lead, Rhythm or Bass) in the most different weeks, medal or
   // not and whoever won; a week counts once even if they were your match on two paths; then the more recent one
   try{const ws=[...new Set(all.map(x=>x.w))], m={}; [0,1,2].forEach(pi=>rivalCounts(twCanon(n),ws,pi).forEach(([r,W])=>{const S=m[r]=m[r]||new Set(); W.forEach(w=>S.add(w))}));

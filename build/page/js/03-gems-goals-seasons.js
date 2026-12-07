@@ -211,11 +211,6 @@ function hrNextHtml(n,asSec){const rows=[0,1,2].map(pi=>{const N=hrNext(n,pi); i
   if(asSec)return rows?(()=>{const k=(rows.match(/<li /g)||[]).length; return `<div class="acctsec hrnextsec"><h3>This week's performance challenge</h3><p class="dim">Score 95% on ${k===1?"this arrangement":"one of these arrangements"} to beat your previous record. <span class="elohelp" data-tip="${esc(why)}">ⓘ</span></p><div class="nwelo hrnext"><ul>${rows}</ul></div></div>`})():"";
   return rows?`<div class="nwelo hrnext"><div class="nwelo-h">Next rung this week <span class="elohelp" data-tip="${esc("This week's challenges that would raise your Performance if you score 95% or better on them, the easiest first.\n\nYour Performance is the second-best song rating you've scored 95% on in the last 6 months: the second-best, so one lucky score can't jump it. That's why a 95% on a song rated above your best only lifts it to your old best: it takes two 95%s at a level to reach that level. Hover a row to see the numbers.")}">ⓘ</span> <span class="pelo-sub">score 95% on</span></div><ul>${rows}</ul></div>`:""}
 
-// Nearest rival: the players just above and below in the head-to-head rating ranking on a path
-function eloRivals(pi,k,w,kp){const T=eloTable(pi,w,kp), i=T.findIndex(x=>x[0]===k); if(i<0)return "";
-  const up=T[i-1], dn=T[i+1], me=T[i][1], nm=n=>`<span class="nm" data-player="${esc(n)}">${esc(n)}</span>`;
-  const a=up?`<b>${Math.max(1,Math.round(up[1]-me))}</b> behind ${nm(up[0])}`:"top of the list", b=dn?`<b>${Math.max(1,Math.round(me-dn[1]))}</b> ahead of ${nm(dn[0])}`:"";
-  return `<span class="nwriv">${up?"▲ ":"★ "}${a}${b?` · ▼ ${b}`:""}</span>`}
 
 // Within reach (top of This Week, for the signed-in player): the next play streak, beating their longest streak, a weeks-played milestone, and
 // the season place just above them. Only for players who are playing now (this week or last).
@@ -378,7 +373,7 @@ function wbPanel(n){const B=wbInfo(n); if(!B)return ""; const k=skKey(n);
   const right=`<div class="pcwide"><div class="elochart"><div class="echhead"><h4>When you left</h4></div><div class="hryears fwtab wbtab"><table><tr><th></th><th>Skill</th><th>Performance</th></tr>${rows}</table></div><p class="echnote">Your ratings in Week ${B.left}, and now (once you've played that path again)</p></div></div>`;
   return left+right}
 
-// Seasons: calendar quarters; the season's biggest head-to-head rating gains in each class (10+ games that season)
+// Seasons: calendar quarters; the season's biggest relative skill gains in each class (10+ games that season)
 const SEASON_MIN=10;
 // seasons are the calendar quarters, so a season starts in January, when most new players arrive
 var SEAS_OF=[], SEAS_RNG={}, SEAS_TAB={};   // (worked out once: they're asked for a lot)
@@ -388,8 +383,9 @@ function seasonOf0(w){const d=WEEKS[w-1]&&WEEKS[w-1][1]; if(!d)return null; cons
 function seasonRange(id){if(SEAS_RNG[id])return SEAS_RNG[id]; let a=null,b=null; for(let w=1;w<=WEEKS.length;w++)if(seasonOf(w)===id){if(a==null)a=w; b=w} return SEAS_RNG[id]=[a,b]}
 function qSeasonTable(pi,id,upto){eloBuild(); const ck=pi+"|"+id+"|"+(upto||""); if(SEAS_TAB[ck])return SEAS_TAB[ck]; const [a,b]=seasonRange(id), end=Math.min(b,ELO_DONE,upto||1e9), out=SEAS_TAB[ck]={};
   Object.keys(ELO[pi].hist).forEach(n=>{const h=ELO[pi].hist[n]; let x1=null,x0=null; for(const e of h){if(e[0]<a)x0=e; else if(e[0]<=end)x1=e; else break}
-    if(!x1)return; const g=x1[2]-(x0?x0[2]:0); if(g<SEASON_MIN||!x1[3])return; const r1=eloAt(pi,n,end), r0=x0?eloAt(pi,n,a-1):null;
-    const d=r1[1]-(r0?r0[1]:eloStart(pi,n)); (out[x1[3]]=out[x1[3]]||[]).push({n,d,g,v:r1[1]})});
+    if(!x1)return; const g=x1[2]-(x0?x0[2]:0); if(g<SEASON_MIN||!x1[3])return;
+    const k=skKey(n), s1=skAtE(pi,k,end), s0=skAtE(pi,k,a-1), v=s1?s1[1]:null, d=v!=null?v-(s0?s0[1]:skStart()):0;   // relative skill
+    (out[x1[3]]=out[x1[3]]||[]).push({n,d,g,v})});
   Object.values(out).forEach(v=>v.sort((x,y)=>y.d-x.d)); return out}
 // season points: on each main challenge (not bonus or God) the top 10 who can win it (in that class) score
 // 25-18-15-12-10-8-6-4-2-1. Each class is its own championship (the challenge's level). Ties go to more wins, then more 2nds, and so on, then the higher average score across the season; players still level share the place.
@@ -438,7 +434,7 @@ const ptsBreak=x=>x.pl.map((k,i)=>k?`${k} ${PLACE_W[i]}${k===1?"":"s"} (${k}×${
   +((x.g||[]).length?"\n\n"+x.g.map(({w,i,c})=>{let a=""; try{a=arrName(arrP(w,c[0],c[1]))}catch(e){} const s=String(c[3]||""), ti=s.includes(" - ")?s.split(" - ").slice(1).join(" - "):s;
       return `Week ${w} · ${PLACE_W[i]} · ${F1_PTS[i]} pts · ${ti}${a?` (${a})`:""}`}).join("\n"):"");
 const gainTxt=d=>`${d>=0?"+":"−"}${Math.abs(Math.round(d))}`;
-// every season with head-to-head rating games, oldest first (the first one may be partial: the scoreboards start in Week 440)
+// every season with games played, oldest first (the first one may be partial: the scoreboards start in Week 440)
 function seasonList(){eloBuild(); const out=[]; for(let w=ELO[0].ws[0]||1;w<=ELO_DONE;w++){const id=seasonOf(w); if(id&&out[out.length-1]!==id)out.push(id)} return out}
 var SEASON_SEL=null;
 // seasons are numbered from the first one with scoreboards (Season 1); a season that hasn't started yet gets the next number

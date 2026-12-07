@@ -619,7 +619,7 @@ function skTrackMove(box,W){const T=tsBuildX(), now=W>=TW_MAX; box.querySelector
 document.addEventListener("input",e=>{const s=e.target.closest("[data-skslide]"); if(!s)return; const box=s.closest(".skscale"); if(!box)return;
   const W=+s.value; box.querySelectorAll("[data-skslide]").forEach(x=>{if(x!==s)x.value=W}); box.querySelectorAll(".lswk").forEach(x=>x.textContent=skWeekTxt(W));
   cancelAnimationFrame(box._raf); box._raf=requestAnimationFrame(()=>{const H=skPaths(W); box.querySelectorAll(".lspb").forEach(x=>x.innerHTML=H[+x.dataset.pi]); skTrackMove(box,W)})});
-// ---------- Relative skill lookups (the Skill tab's rating), for the places that used the head-to-head rating ----------
+// ---------- Relative skill lookups (the Skill tab's rating), used everywhere a rating is shown ----------
 // each player's history on a path is [week, rating, games so far] at the end of every week they played it
 const SKG_MIN=10;   // games on a path before a player is ranked
 let SK_KEYS=null, SK_WMAX=null, SK_POOL=[null,null,null];

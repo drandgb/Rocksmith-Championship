@@ -281,7 +281,8 @@ function offPill(){return `<span class="dl offpill" data-tip="Official Rocksmith
 // Ratings follow the arrangement played, so a Lead challenge played on the Rhythm arrangement is rated as the song's Rhythm,
 // and a bonus or alternate arrangement has a rating of its own.
 const ARR_CODES=["L","R","B","BL","BR","BB","AL","AR","AB"];
-// ---------- head-to-head ratings (the older rating, still used by some sections): players on the same challenge, like chess (one rating per path) ----------
+// ---------- the older head-to-head rating (players on the same challenge, like chess): its ratings are no longer shown; the site
+// still uses its bookkeeping: ELO_DONE (the latest finished week) and each player's weeks, games and class on each path ----------
 // every pair of players on a challenge is a game: the higher % wins, then the longer note streak, then the higher score;
 // equal on all three is a draw. FIDE-style: a new player starts at their class's base (ELO_BASE), a game moves a rating by
 // at most 40 points for the first 30 games, then 20, then 10 from 2400 up (ELO_K). Games between players from different
@@ -293,7 +294,7 @@ const ARR_CODES=["L","R","B","BL","BR","BB","AL","AR","AB"];
 // (the flag doesn't say how far), from their rank history
 function eloOwn(e,c,w,pi,li){if(li<0)return null; const f=+e[4]||0; if(f>=0)return "BIAM"[Math.max(0,li-f)];
   try{const k=classAt(pvName(e),pi,w,e,c[2]); if(k&&"BIAM".includes(k)&&"BIAM".indexOf(k)>li)return k}catch(x){} return "BIAM"[Math.min(3,li+1)]}
-var ELO=null, ELO_MIN=20, ELO_LIVE=null, ELO_DONE=null, ELO_LOG=null;   // ELO_LOG: every game of the last 12 weeks, for the "how it was worked out" hover text
+var ELO=null, ELO_MIN=20, ELO_LIVE=null, ELO_DONE=null;
 const ELO_BASE={B:900,I:1200,A:1500,M:1900}, ELO_CAP={B:1200,I:1500,A:1900};   // each class's average is held here (anchoring); new players start at it; the ceiling is the next class's average
 function ELO_K(r,g){return g<30?40:r>=2400?10:20}
 // rating levels, named for a guitarist's career from the bedroom to legend; shown beside ratings and as bands on the rating chart
@@ -314,10 +315,9 @@ function lvMix(pi,i){const k=pi+"|"+i; if(LV_MIXC[k])return LV_MIXC[k]; const to
 function eloBand(v,pi){const b=ELO_BANDS.find(b=>v>=b[0]); return pi==null?b:[b[0],b[1],lvMix(pi,ELO_BANDS.length-1-ELO_BANDS.indexOf(b))]}
 function eloBandTip(v){const i=ELO_BANDS.indexOf(eloBand(v)), b=ELO_BANDS[i], up=i>0?ELO_BANDS[i-1][0]:null; return `${b[1]}: ${b[0]<0?"under "+up:up?b[0]+"–"+up:b[0]+" and up"}`}
 function eloBandTag(v,pi){const b=eloBand(v,pi); return `<span class="eloband" style="--bc:${b[2]}" data-tip="${esc(eloBandTip(v))}">${b[1]}</span>`}
-function eloStart(pi,n){return ELO&&ELO[pi].start[n]||1500}
 function eloBuild(){if(ELO)return ELO; const ws=Object.keys(SB.weeks).map(Number).sort((a,b)=>a-b), mx=ws[ws.length-1];
   ELO_LIVE=mx>DATA_WEEK?mx:null; ELO_DONE=ELO_LIVE?ELO_LIVE-1:mx;
-  ELO_LOG=[{},{},{}]; const logFrom=ws[ws.length-1]-12;
+  
   ELO=[0,1,2].map(pi=>{const r={}, g={}, hist={}, start={}, lc={}, last={}, cls={}, CS={B:0,I:0,A:0,M:0}, cs={};
     ws.forEach(w=>{const touched=new Set();
       (SB.weeks[w]||[]).forEach(c=>{if(c[0]!==pi||(c[7]&&w!==ELO_LIVE))return;
@@ -340,8 +340,6 @@ function eloBuild(){if(ELO)return ELO; const ws=Object.keys(SB.weeks).map(Number
           // class ceiling: a gain can't take a player past the next class's base (losses always count)
           const ca=ELO_CAP[a.own], cb=ELO_CAP[b.own]; if(ca&&na>ra&&na>ca)na=Math.max(ra,ca); if(cb&&nb>rb&&nb>cb)nb=Math.max(rb,cb);
           r[a.n]=na; r[b.n]=nb;
-          if(w>=logFrom){const L=ELO_LOG[pi], add=(me,op,rm,ro,res,d,k,capd)=>{((L[me]=L[me]||{})[w]=L[me][w]||[]).push({lv:c[2],song:c[3],op,rm,ro,res,d,k,half:half<1,cap:capd})};
-            add(a.n,b.n,ra,rb,sa,na-ra,ka,ca&&na===Math.max(ra,ca)&&ra+ka*(sa-ea)>ca); add(b.n,a.n,rb,ra,1-sa,nb-rb,kb,cb&&nb===Math.max(rb,cb)&&rb-kb*(sa-ea)>cb)}
           g[a.n]=(g[a.n]||0)+1; g[b.n]=(g[b.n]||0)+1; touched.add(a.n); touched.add(b.n)}});
       // anchoring: nudge each class (everyone whose latest class it is) a quarter of the way back to its average, so ratings
       // don't drift as players are promoted in with lower ratings or leave; it moves a whole class together, so order within it stays
@@ -352,16 +350,6 @@ function eloBuild(){if(ELO)return ELO; const ws=Object.keys(SB.weeks).map(Number
       touched.forEach(n=>(hist[n]=hist[n]||[]).push([w,r[n],g[n]||0,cls[n],cls[n]?CS[cls[n]]:0]))});
     return {hist,start,cs,ws}});
   return ELO}
-// a player's [week, rating, games] at the end of week w (their latest week up to w), or null
-function eloAt(pi,n,w){eloBuild(); const h=ELO[pi].hist[n]; if(!h)return null; let x=null; for(const e of h){if(e[0]<=w)x=e; else break} if(!x||!x[3])return x;
-  // add the class adjustments made since they last played, so a rating is up to date at week w
-  const W=ELO[pi].ws, wt=Math.min(w,x[0]+25); let lo=0,hi=W.length-1,k=-1; while(lo<=hi){const m=(lo+hi)>>1; if(W[m]<=wt){k=m;lo=m+1}else hi=m-1}   // adjustments stop 6 months after their last game
-  const c=k>=0?ELO[pi].cs[W[k]]:null; return c?[x[0],x[1]+(c[x[3]]-x[4]),x[2]]:x}
-function eloKey(n){eloBuild(); const k=String(n).toLowerCase(); for(const pi of [0,1,2])for(const m of Object.keys(ELO[pi].hist))if(m.toLowerCase()===k)return m; return n}
-// established ratings (20+ games) at the end of week w, best first
-function eloTable(pi,w,keep){eloBuild(); const out=[]; Object.keys(ELO[pi].hist).forEach(n=>{if(keep&&!keep(n))return; const x=eloAt(pi,n,w); if(x&&x[2]>=ELO_MIN)out.push([n,x[1],x[2]])}); return out.sort((a,b)=>b[1]-a[1])}
-// ranks among active players (as on the Winners page by default); an inactive player is ranked among everyone
-function eloRanks(pi,w,keep){const r={}; eloTable(pi,w,keep).forEach(([n],i)=>r[n]=i+1); return r}
 const eloKeep=n=>isActivePlayer(n)?isActivePlayer:null;
 const eloD=d=>d>0?`<span class="up">▲${d}</span>`:"";   // rating losses are never shown
 // Winners: top 10 per path (follows All / Active only), with the change over the last 10 weeks
@@ -385,109 +373,13 @@ function renderTwElo(){const el=$("tw-elo"); if(!el)return; const T=tsBuildX(), 
     return `<div class="elocol" style="--pc:${PATH_C[pi]}"><h3>${PATHS[pi]}</h3><ol>${rows.map((x,i)=>{const a=r0[x.n], b=r1[x.n];
       const mv=x.r.g<10?`<small class="elonew" data-tip="Provisional: ${x.r.g} of 10 games">new</small>`:skMove(pi,x.n,w,isActivePlayer,"→")||`<small class="elonew" data-tip="Not in the ranking (not active)">new</small>`;
       return `<li class="${i===0?"top":""}">${twName(x.n)}${mv}<span class="ed" data-tip="${esc(`From ${Math.round(x.was)} to ${Math.round(x.now)}`+(()=>{const t=skWhy(pi,x.n,w,w); return t?"\n\n"+t:""})())}">${eloD(x.d)}</span><b class="ev" style="color:${eloBand(x.now,pi)[2]}" data-tip="${esc(eloBandTip(x.now)+aroundTip(pi,x.n))}">${Math.round(x.now)}</b></li>`}).join("")}</ol></div>`}).join("")||`<p class="dim">No skill gains yet this week.</p>`}
-// the head-to-head rating over time: one line per path (in its color), from the week they first played it to the latest finished week.
-// Range buttons (all / last year / last 6 months), tap a path in the legend to hide it, hover or tap for the week's numbers.
+// each path's line color on the rating charts
 const ELO_C=["#ff9a2e","#45d17a","#3fa0ff"];
-function eloChart(n,opt){opt=opt||{}; eloBuild(); const k=eloKey(n), w1=ELO_DONE, rng=opt.r||"all", hid=opt.h||"", mode=opt.t==="w"?"w":"t", trend=mode!=="w", only=mode==="t";   // w: weekly line, t: trend only (the default)
-  const all=[0,1,2].map(pi=>(ELO[pi].hist[k]||[]).filter(e=>e[0]<=w1)); if(!all.some(s=>s.length))return "";
-  const first=Math.min(...all.filter(s=>s.length).map(s=>s[0][0]));
-  const w0=Math.min(w1-1,rng==="1y"?Math.max(first,w1-52):rng==="6m"?Math.max(first,w1-26):first);
-  const ser=all.map((s,pi)=>{if(hid.includes("LRB"[pi]))return []; const prev=s.filter(e=>e[0]<w0).pop(), pts=s.filter(e=>e[0]>=w0); return prev?[[w0,prev[1],prev[2]],...pts]:pts});
-  const pools=[0,1,2].map(pi=>ser[pi].length?eloPool(pi).filter(e=>e[0]>=w0&&e[0]<=w1):[]);
-  const vals=[...ser.flat(),...pools.flat()].map(e=>e[1]); let lo=Math.min(...vals), hi=Math.max(...vals); lo=Math.floor((lo-20)/100)*100; hi=Math.ceil((hi+20)/100)*100;
-  const W=660,H=210,L=40,R=12,T=10,B=22, X=w=>L+(w-w0)/(w1-w0||1)*(W-L-R), Y=v=>T+(hi-v)/(hi-lo||1)*(H-T-B);
-  let g=""; const step=hi-lo>800?200:100;
-  for(let v=lo;v<=hi;v+=step)g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#232a38"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end" font-size="10" fill="#8b93a7">${v}</text>`;
-  // rating-level bands behind the lines, each named at its top right
-  ELO_BANDS.forEach((b,bi)=>{const top=bi?ELO_BANDS[bi-1][0]:1e9, bot=b[0]; if(top<=lo||bot>=hi)return; const y1=Y(Math.min(hi,top)), y2=Y(Math.max(lo,bot));
-    g+=`<rect x="${L}" y="${y1.toFixed(1)}" width="${W-L-R}" height="${(y2-y1).toFixed(1)}" fill="${b[2]}" opacity="${bi%2?.05:.09}"/>`+(y2-y1>=13?`<text x="${W-R-4}" y="${(y1+11).toFixed(1)}" text-anchor="end" font-size="9" font-weight="700" fill="${b[2]}" opacity=".85">${b[1]}</text>`:"")});
-  let ly=null, lx=-99; for(let w=w0;w<=w1;w++){const y=yearOfWeek(w); if(y!==ly){if(w>w0&&X(w)-lx<34)g=g.replace(/<text[^>]*>\d{4}<\/text>$/,""); g+=`<line x1="${X(w)}" x2="${X(w)}" y1="${T}" y2="${H-B}" stroke="#1d2330"/><text x="${X(w)+3}" y="${H-6}" font-size="10" fill="#8b93a7">${y}</text>`; lx=X(w); ly=y}}
-  let rk=""; const rows=[]; (WR.ups||[]).filter(u=>String(u[0]).toLowerCase()===k.toLowerCase()&&u[4]>=w0&&u[4]<=w1&&!hid.includes("LRB"[u[1]])).sort((a,b)=>a[4]-b[4]||a[1]-b[1]).forEach(u=>{const x=all[u[1]].filter(e=>e[0]<=u[4]).pop(); const yv=!x?0:!only?x[1]:(()=>{const v=[0,1,2,3].map(d=>{const q=all[u[1]].filter(e=>e[0]<=u[4]-d).pop(); return q?q[1]:null}).filter(v=>v!=null); return v.reduce((a,b)=>a+b,0)/v.length})(); if(!x)return;
-    // rank change: a dashed line down the chart and a pill at the top (B→I); pills close together drop to a second row
-    const xx=X(u[4]), c=ELO_C[u[1]], row=rows.findIndex(r=>xx-r>=32), ri=row<0?Math.min(rows.length,2):row; rows[ri]=xx; const py=T+ri*15;
-    g+=`<line x1="${xx.toFixed(1)}" x2="${xx.toFixed(1)}" y1="${py+13}" y2="${H-B}" stroke="${c}" stroke-opacity=".55" stroke-dasharray="3 3"/>`;
-    rk+=`<rect x="${(xx-15).toFixed(1)}" y="${py}" width="30" height="13" rx="6.5" fill="${c}"/><text x="${xx.toFixed(1)}" y="${py+9.5}" text-anchor="middle" font-size="9" font-weight="800" fill="#0d0f14">${u[2]}→${u[3]}</text><circle cx="${xx.toFixed(1)}" cy="${Y(yv).toFixed(1)}" r="4" fill="#0d0f14" stroke="${c}" stroke-width="2"/>`});
-  // trend: a soft 4-week rolling average (each played week averages the ratings at the end of it and the 3 weeks before)
-  const at=(pi,w)=>{const h=all[pi]; let x=null; for(const e of h){if(e[0]<=w)x=e; else break} return x?x[1]:null};
-  const avg=(pi,w)=>{const v=[0,1,2,3].map(d=>at(pi,w-d)).filter(v=>v!=null); return v.length?v.reduce((a,b)=>a+b,0)/v.length:null};
-  const tr=trend?ser.map((s,pi)=>s.length<2?"":(only?`<polyline fill="none" stroke="${ELO_C[pi]}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"`:`<polyline fill="none" stroke="${ELO_C[pi]}" stroke-width="5" stroke-opacity=".28" stroke-linejoin="round" stroke-linecap="round"`)+` points="${s.map(e=>X(e[0]).toFixed(1)+","+Y(avg(pi,e[0])).toFixed(1)).join(" ")}"/>`+(only?`<circle cx="${X(s[s.length-1][0]).toFixed(1)}" cy="${Y(avg(pi,s[s.length-1][0])).toFixed(1)}" r="3.5" fill="${ELO_C[pi]}"/>`:"")).join(""):"";
-  const lines=ser.map((s,pi)=>s.length?`<polyline fill="none" stroke="${ELO_C[pi]}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="${s.map(e=>X(e[0]).toFixed(1)+","+Y(e[1]).toFixed(1)).join(" ")}"/><circle cx="${X(s[s.length-1][0]).toFixed(1)}" cy="${Y(s[s.length-1][1]).toFixed(1)}" r="3.5" fill="${ELO_C[pi]}"/>`:"").join("");
-  const leg=[0,1,2].filter(pi=>all[pi].length).map(pi=>`<button type="button" class="echp${hid.includes("LRB"[pi])?" off":""}" data-ech-p="${"LRB"[pi]}" style="--pc:${ELO_C[pi]}" title="Show just ${PATHS[pi]}, or add it to the paths shown">${PATHS[pi]}</button>`).join("");
-  const rb=[["all","All"],["1y","Last year"],["6m","6 months"]].map(([v,t])=>`<button type="button" class="echr${rng===v?" on":""}" data-ech-r="${v}">${t}</button>`).join("");
-  return `<div class="elochart" data-n="${esc(k)}" data-r="${rng}" data-h="${hid}" data-t="${opt.t||""}" data-mode="${mode}" data-w0="${w0}" data-w1="${w1}"><div class="echhead"><h4>Rating over time</h4><span class="echleg">${leg}</span><span class="echrs">${rb}</span><span class="echts">${[["w","Weekly","The real rating after each week"],["t","Trend","The 4-week average: smoother, shows the direction"]].map(([v,t,d])=>`<button type="button" class="echt${mode===v?" on":""}" data-ech-t="${v}" title="${d}">${t}</button>`).join("")}</span></div>
-    <svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" data-ech="1">${g}${pools.map((s,pi)=>s.length>1?`<polyline fill="none" stroke="${ELO_C[pi]}" stroke-width="1.3" stroke-opacity=".5" stroke-dasharray="3 3" points="${s.map(e=>X(e[0]).toFixed(1)+","+Y(e[1]).toFixed(1)).join(" ")}"/>`:"").join("")}${tr}${only?"":lines}${rk}<line class="echx" x1="0" x2="0" y1="${T}" y2="${H-B}" stroke="#8b93a7" stroke-width="1" opacity="0"/></svg>
-    <p class="echnote">Shaded bands: rating levels · dotted: the typical active player · colored pill: rank change (hover it for details)${only?" · lines: 4-week average":trend?" · soft band: 4-week trend":""} · hover or tap the chart for a week's ratings</p></div>`}
-// the typical active player on a path: the median rating, every 2 weeks, of players with 20+ games who played that path
-// in the 52 weeks before (dotted reference lines on the rating chart)
-function eloPool(pi){eloBuild(); const E=ELO[pi]; if(E.pool)return E.pool; const ev={};
-  Object.keys(E.hist).forEach(n=>E.hist[n].forEach(e=>(ev[e[0]]=ev[e[0]]||[]).push([n,e[1],e[2]])));
-  const ws=Object.keys(ev).map(Number).sort((a,b)=>a-b), st={}, out=[]; let i=0;
-  if(ws.length)for(let w=ws[0];w<=ELO_DONE;w++){while(i<ws.length&&ws[i]<=w){ev[ws[i]].forEach(([n,r,g])=>{st[n]=[r,g,ws[i]]}); i++}
-    if((w-ws[0])%2)continue; const v=Object.values(st).filter(x=>x[1]>=ELO_MIN&&w-x[2]<52).map(x=>x[0]).sort((a,b)=>a-b); if(v.length>=5)out.push([w,v[v.length>>1]])}
-  return E.pool=out}
-function eloPoolAt(pi,w){let v=null; for(const e of eloPool(pi)){if(e[0]>w)break; v=e[1]} return v}
 // path pills on the charts: with every path showing, a click shows just that path; clicking others adds them back
 // (all of them showing again once every one is picked); clicking a picked path drops it (back to all if none are left)
 function chartPick(c,key,p,h){const avail=[...c.querySelectorAll(".echleg button")].map(b=>b.dataset[key]).filter(Boolean); let shown=avail.filter(x=>!h.includes(x));
   if(shown.length===avail.length)shown=[p]; else if(shown.includes(p))shown=shown.filter(x=>x!==p); else shown.push(p);
   if(!shown.length||shown.length===avail.length)return ""; return avail.filter(x=>!shown.includes(x)).join("")}
-// legend and range buttons redraw the chart in place
-document.addEventListener("click",e=>{const b=e.target.closest(".elochart [data-ech-p],.elochart [data-ech-r],.elochart [data-ech-t]"); if(!b)return; e.stopPropagation();
-  const c=b.closest(".elochart"); let r=c.dataset.r, h=c.dataset.h, t=c.dataset.t;
-  if(b.dataset.echR)r=b.dataset.echR; else if(b.dataset.echT)t=b.dataset.echT; else h=chartPick(c,"echP",b.dataset.echP,h)
-  c.outerHTML=eloChart(c.dataset.n,{r,h,t})},true);
-// hover (or tap): the week under the pointer and each shown path's rating then
-function eloChartTip(e){const sv=e.target.closest(".elochart svg[data-ech]"); if(!sv)return; const c=sv.closest(".elochart"), rc=sv.getBoundingClientRect();
-  const w0=+c.dataset.w0, w1=+c.dataset.w1, k=c.dataset.n, f=(e.clientX-rc.left)/rc.width, x=40+0*0, W=660, L=40, R=12;
-  const fx=Math.max(0,Math.min(1,(f*W-L)/(W-L-R))), w=Math.round(w0+fx*(w1-w0));
-  const rows=[0,1,2].filter(pi=>!c.dataset.h.includes("LRB"[pi])).map(pi=>{const h=ELO[pi].hist[k]; if(!h)return null; const i=h.findIndex(x=>x[0]>w), j=(i<0?h.length:i)-1; if(j<0)return null;
-    const cur=h[j], played=cur[0]===w, d=played?Math.round(cur[1]-(j>0?h[j-1][1]:eloStart(pi,k))):0;
-    if(c.dataset.mode==="t"){const v=[0,1,2,3].map(dd=>{const q=h.filter(x=>x[0]<=w-dd).pop(); return q?q[1]:null}).filter(v=>v!=null); const tp=eloPoolAt(pi,w); return `${PATHS[pi]} ${Math.round(v.reduce((a,b)=>a+b,0)/v.length)} (4-week avg)${tp!=null?` · typical ${Math.round(tp)}`:""}`}
-    return `${PATHS[pi]} ${Math.round(cur[1])}${played&&d>0?` ▲${d}`:""} · ${eloBand(cur[1])[1]}${eloPoolAt(pi,w)!=null?` · typical ${Math.round(eloPoolAt(pi,w))}`:""}`}).filter(Boolean);
-  const ln=sv.querySelector(".echx"), xx=L+fx*(W-L-R); ln.setAttribute("x1",xx); ln.setAttribute("x2",xx); ln.setAttribute("opacity",".5");
-  const ups=(WR.ups||[]).filter(u=>Math.abs(u[4]-w)<=1&&String(u[0]).toLowerCase()===k.toLowerCase()&&!c.dataset.h.includes("LRB"[u[1]])).map(u=>`Rank ${LVI.indexOf(u[3])>LVI.indexOf(u[2])?"up":"down"} on ${PATHS[u[1]]} (Week ${u[4]}): ${TIER_NAME[u[2]]||u[2]} → ${TIER_NAME[u[3]]||u[3]}`);
-  tip.textContent=`Week ${w}${rows.length?"\n"+rows.join("\n"):""}${ups.length?"\n\n"+ups.join("\n"):""}`; tip.hidden=false; placeTip(e.clientX,e.clientY)}
-document.addEventListener("mousemove",e=>{if(e.target.closest(".elochart svg[data-ech]"))eloChartTip(e); else document.querySelectorAll(".elochart:not(.skchart) .echx[opacity='.5']").forEach(l=>l.setAttribute("opacity","0"))});
-document.addEventListener("click",e=>{if(e.target.closest(".elochart svg[data-ech]"))eloChartTip(e)});
-// hover text: how a rating change was worked out, game by game (weeks w0..w1, from the last 12 weeks' games)
-function eloWhy(pi,n,w0,w1){eloBuild(); const L=ELO_LOG&&ELO_LOG[pi][n]; if(!L)return "";
-  const f=x=>(x>=0?"+":"−")+Math.abs(x).toFixed(1), res=v=>v===1?"beat":v===0?"lost to":"drew with";
-  const out=[], weeks=Object.keys(L).map(Number).filter(w=>w>=w0&&w<=w1).sort((a,b)=>a-b); if(!weeks.length)return "";
-  if(w0!==w1){ const e1=eloAt(pi,n,w1), e0=eloAt(pi,n,w0-1); if(e1&&e1[1]-(e0?e0[1]:eloStart(pi,n))<0)return ""; }   // no 10-week breakdown for a net loss (one week's breakdown shows gains and losses)
-  const head="Each game: points = K × (result − expected). Result: 1 for a win, ½ a draw, 0 a loss. Expected = 1 ÷ (1 + 10^((their rating − yours) ÷ 400)). K = 40 for your first 30 games, then 20 (10 from 2400), a quarter of that against a player from another class, and divided by the square root of how many opponents were on the card (9 opponents: ÷ 3). (ceiling): held at the class ceiling.";
-  if(weeks.length===1){const G=L[weeks[0]], by={};
-    G.forEach(x=>{const k=x.lv+" · "+x.song; (by[k]=by[k]||[]).push(x)});
-    const IN="\u00a0\u00a0\u00a0\u00a0• ";   // no-break spaces: the tooltip would collapse ordinary ones
-    // one week: every challenge's net change, with the games that moved it most, gains and losses
-    Object.entries(by).sort((a,b)=>b[1].reduce((s,x)=>s+x.d,0)-a[1].reduce((s,x)=>s+x.d,0)).forEach(([k,xs0])=>{const xs=xs0.filter(x=>Math.abs(x.d)>=.05), t=xs0.reduce((a,x)=>a+x.d,0); if(!xs.length)return; if(out.length)out.push(""); out.push(`▸ ${k}: ${f(t)}`);
-      xs.slice().sort((a,b)=>Math.abs(b.d)-Math.abs(a.d)).slice(0,6).sort((a,b)=>b.d-a.d).forEach(x=>{   // the 6 that mattered most, gains first, then losses
-        const e=1/(1+10**((x.ro-x.rm)/400));
-        out.push(`${IN}${res(x.res)} ${x.op} (${Math.round(x.ro)}): ${+x.k.toFixed(1)} × (${x.res===.5?"½":x.res} − ${e.toFixed(2)}) = ${f(x.d)}${x.cap?" (ceiling)":""}`)});
-      if(xs.length>6)out.push(`${IN}… and ${xs.length-6} smaller changes`)});
-    const gsum=G.reduce((a,x)=>a+x.d,0), a1=eloAt(pi,n,weeks[0]), a0=eloAt(pi,n,weeks[0]-1), adj=a1&&a0?(a1[1]-a0[1])-gsum:0;
-    return `Week ${weeks[0]}: ${f(gsum+adj)} from ${G.length} game${G.length===1?"":"s"}\n\n${out.join("\n")}\n\n${head}`}
-  weeks.forEach(w=>{const G=L[w], t=G.reduce((a,x)=>a+x.d,0), wn=G.filter(x=>x.res===1).length, ls=G.filter(x=>x.res===0).length; if(t>0)out.push(`Week ${w}: ${f(t)} (${wn} won, ${ls} lost${G.length-wn-ls?`, ${G.length-wn-ls} drawn`:""})`)});
-  const all=weeks.flatMap(w=>L[w].map(x=>({...x,w}))), big=all.filter(x=>x.d>0).sort((a,b)=>b.d-a.d).slice(0,4);
-  const a1=eloAt(pi,n,w1), a0=eloAt(pi,n,w0-1), gs=all.reduce((a,x)=>a+x.d,0), adj=a1&&a0?(a1[1]-a0[1])-gs:0;
-  if(adj>=.1)out.push(`Class adjustment: ${f(adj)}`);
-  return `${out.join("\n")}\n\nBiggest gains:\n${big.map(x=>`\u00a0\u00a0\u00a0\u00a0• Week ${x.w}: ${res(x.res)} ${x.op} (${Math.round(x.ro)}) on ${x.song}: ${f(x.d)}`).join("\n")}\n\n${head}`}
-// hover text on a rank: the 10 players above and the 10 below in that list
-// players who entered the ranking in week w (ranked after it, not before): they reached the games needed, or came back
-function eloEntered(pi,w,keep){const r0=eloRanks(pi,w-1,keep), r1=eloRanks(pi,w,keep);
-  return Object.keys(r1).filter(n=>!r0[n]).map(n=>{const b=eloAt(pi,n,w-1); return {n,r:r1[n],why:!b||b[2]<ELO_MIN?`reached ${ELO_MIN} games`:"came back among the active players"}}).sort((a,b)=>a.r-b.r)}
-// why a rank moved (or stayed put while things moved around it): who they passed, who passed them, who entered
-// the ranking above them, and who above them left it. "" when nothing around them changed.
-function eloRankWhy(pi,k,w,keep,a,b){const r0=eloRanks(pi,w-1,keep), r1=eloRanks(pi,w,keep), L=xs=>xs.length>3?xs.slice(0,3).join(", ")+` and ${xs.length-3} more`:xs.length>1?xs.slice(0,-1).join(", ")+" and "+xs[xs.length-1]:xs[0];
-  const past=Object.keys(r0).filter(n=>n!==k&&r0[n]<a&&r1[n]&&r1[n]>b), by=Object.keys(r1).filter(n=>n!==k&&r1[n]<b&&r0[n]&&r0[n]>a),
-    ins=Object.keys(r1).filter(n=>!r0[n]&&r1[n]<b).sort((x,y)=>r1[x]-r1[y]), out=Object.keys(r0).filter(n=>!r1[n]&&r0[n]<a);
-  const up=[], dn=[];
-  if(past.length)up.push(`Up ${past.length} past ${L(past)}`);
-  if(out.length)up.push(`up ${out.length} because ${L(out)} left the active players`);
-  if(ins.length)dn.push(`down ${ins.length} because ${L(ins.map(n=>`${n} entered the ranking at #${r1[n]}`))}`);
-  if(by.length)dn.push(`down ${by.length}: passed by ${L(by)}`);
-  const t=[...up,...dn].join(", "); return t?t[0].toUpperCase()+t.slice(1):""}
-function eloAround(pi,k,w,keep){const T=eloTable(pi,w,keep), R=eloRanks(pi,w,keep), i=T.findIndex(x=>x[0]===k); if(i<0)return "";
-  return T.slice(Math.max(0,i-10),i+11).map(([n,v])=>`${n===k?"▶ ":"\u00a0\u00a0\u00a0\u00a0"}#${R[n]} ${n} · ${Math.round(v)}`).join("\n")}
 // ---------- skill rating ----------
 // For each week: the second-best song rating a player scored 95% or more on over the last 6 months, on each path
 // (second-best, so one lucky week doesn't count), from a player's 4th week on that path. Straight from the scores, no estimating; it climbs as players start
