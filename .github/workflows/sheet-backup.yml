@@ -1,4 +1,4 @@
-name: Scoreboard sheet and ratings backup
+name: Scoreboard sheet and song data backup
 
 on:
   schedule:
@@ -31,12 +31,12 @@ jobs:
           echo "Backed up $(du -h "$f" | cut -f1)"
           echo "file=$f" >> "$GITHUB_OUTPUT"
 
-      # every song rating and the approved claims, from the database's public views (build/backup_ratings.py)
-      - name: Save the song ratings
+      # every song rating, tag and tuning, and the approved claims, from the database's public views (build/backup_song_data.py)
+      - name: Save the song ratings, tags and tunings
         id: rt
         run: |
-          f="song-ratings-$(date -u +%F).json"
-          python3 build/backup_ratings.py "$f"
+          f="song-data-$(date -u +%F).json"
+          python3 build/backup_song_data.py "$f"
           echo "file=$f" >> "$GITHUB_OUTPUT"
 
       # weekly copy: kept for 90 days (GitHub's longest), so there are always about the last 13 weeks
@@ -48,7 +48,7 @@ jobs:
           retention-days: 90
           compression-level: 0
 
-      - name: Keep this week's ratings
+      - name: Keep this week's song data
         uses: actions/upload-artifact@v7
         with:
           name: ${{ steps.rt.outputs.file }}
@@ -56,7 +56,7 @@ jobs:
           retention-days: 90
 
       # yearly copy: the first backup of each year is also saved as a release, which never expires
-      # (the ratings are added to this year's release if it was made before they were backed up)
+      # (the song data is added to this year's release if it was made before it was backed up)
       - name: Keep the first copy of the year
         if: ${{ !inputs.test }}
         env:
@@ -65,13 +65,13 @@ jobs:
         run: |
           y=$(date -u +%Y)
           if gh release view "sheet-backup-$y" --repo "$REPO" >/dev/null 2>&1; then
-            if gh release view "sheet-backup-$y" --repo "$REPO" --json assets --jq '.assets[].name' | grep -q '^song-ratings-'; then
+            if gh release view "sheet-backup-$y" --repo "$REPO" --json assets --jq '.assets[].name' | grep -q '^song-data-'; then
               echo "This year's copies are already saved."
             else
-              gh release upload "sheet-backup-$y" "${{ steps.rt.outputs.file }}" --repo "$REPO" && echo "Added the ratings to this year's copy."
+              gh release upload "sheet-backup-$y" "${{ steps.rt.outputs.file }}" --repo "$REPO" && echo "Added the song data to this year's copy."
             fi
           else
             gh release create "sheet-backup-$y" "${{ steps.dl.outputs.file }}" "${{ steps.rt.outputs.file }}" --repo "$REPO" --target main --latest=false \
-              --title "Scoreboard sheet and ratings backup $y" \
-              --notes "A full copy of the championship scoreboard sheet and every song rating, saved automatically from the first weekly backup of $y."
+              --title "Scoreboard sheet and song data backup $y" \
+              --notes "A full copy of the championship scoreboard sheet and every song rating, tag and tuning, saved automatically from the first weekly backup of $y."
           fi

@@ -1,7 +1,8 @@
-# Backup of the players' song ratings: every rating (player, week, path, slot, song, rating, when, and whether the player
-# gave it themselves) and the approved claims, read from the database's public views (no emails, no login ids).
-# Enough to put every rating back: each rating's player is matched to that player's account again through the claims.
-#   python3 backup_ratings.py out.json
+# Backup of what players add to the songs: every rating (player, week, path, slot, song, rating, when, and whether the
+# player gave it themselves), every song tag and every tuning, plus the approved claims, read from the database's public
+# views (no emails, no login ids). Enough to put them all back: each player is matched to their account again through
+# the claims.
+#   python3 backup_song_data.py out.json
 # Fails (so GitHub emails) if the database can't be read or has no ratings.
 import datetime, json, os, re, sys, urllib.request
 
@@ -23,13 +24,16 @@ def read(view, select, order):
 
 
 ratings = read("votes_public", "player,week,path,slot,song,rating,updated_at,hidden,own", "week,path,slot,player")
+tags = read("song_tags_public", "id,song,path,tag,player,created_at", "id")
+tunings = read("song_tunings", "song,path,tuning,capo,set_by,updated_at", "song,path")
 claims = [c for c in read("claims_public", "player,status,created_at", "player") if c.get("status") == "approved"]
 if not ratings:
-    sys.exit("ratings backup: the database returned no ratings, so nothing was saved")
+    sys.exit("song data backup: the database returned no ratings, so nothing was saved")
 out = {"made": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
-       "about": "Rocksmith 2014 Championship song ratings. path: 0 Lead, 1 Rhythm, 2 Bass. own: the player gave it "
-                "themselves (otherwise a host or admin gave it for them). Restore by matching each rating's player to "
-                "the account that claims that player.",
-       "ratings": ratings, "claims": claims}
+       "about": "Rocksmith 2014 Championship song ratings, tags and tunings. path: 0 Lead, 1 Rhythm, 2 Bass. own: the "
+                "player gave the rating themselves (otherwise a host or admin gave it for them). Restore by matching "
+                "each player to the account that claims that player.",
+       "ratings": ratings, "tags": tags, "tunings": tunings, "claims": claims}
 json.dump(out, open(sys.argv[1], "w", encoding="utf-8"), ensure_ascii=False, indent=0)
-print(f"ratings backup: {len(ratings)} ratings by {len({r['player'] for r in ratings})} players, {len(claims)} approved claims")
+print(f"song data backup: {len(ratings)} ratings by {len({r['player'] for r in ratings})} players, {len(tags)} tags, "
+      f"{len(tunings)} tunings, {len(claims)} approved claims")
