@@ -3630,7 +3630,8 @@ function hlGain(n,key,x){let g=0; if(!hlPlayed(x).has(String(n).toLowerCase()))r
 // leaders (the Winners and Players tabs); anything collected after week w is taken off again, so an older week reads
 // as it stood then. A player is listed when they weren't at the top before the week (alone or tied) and are after it,
 // or were tied and now lead alone.
-function hlLeaders(w,gains){const out=[], pre=(typeof ML_PRE!=="undefined"&&ML_PRE)||{}, kinds={}; ["win","player"].forEach(k=>(pre[k]||[]).forEach(x=>kinds[x.key]=x));
+function hlLeaders(w,gains){try{if(mlLeadWait())mlLeadLoad()}catch(e){}
+  const out=[], pre=(typeof ML_PRE!=="undefined"&&ML_PRE)||{}, kinds={}; ["win","player"].forEach(k=>(pre[k]||[]).forEach(x=>kinds[x.key]=x));
   const later=(n,key)=>{let g=0; for(let x=w+1;x<=TW_MAX;x++)if(SB.weeks[x])g+=hlGain(n,key,x); return g};
   const seen=new Set();
   gains.forEach(c=>{const K=kinds[c.key]; if(!K||K.unit!=="×"&&K.unit!==" wk"||seen.has(c.key+"|"+c.n))return; seen.add(c.key+"|"+c.n);
@@ -6783,6 +6784,19 @@ const ML={};
 // medal leaders worked out when the site was built (see build.sh), so visitors don't have to count; null on a copy
 // built without it, and then the page counts them itself
 var ML_PRE=__MLPRE__;
+// the medal leader lists (win, player and host kinds, about 270 KB) are in medal_leaders.json next to the page, loaded the
+// first time something shows them; ML_LEAD_V is its fingerprint ("" when the build had none: they're counted in the page instead).
+// XMLHttpRequest, not fetch: the build opens the page straight from a file (banners.py), where only XMLHttpRequest can read it.
+var ML_LEAD_V="__MLLEADV__", ML_LEAD_ST=null;   // ML_LEAD_ST: null, "loading", "done" or "failed"
+function mlLeadLoad(){if(ML_LEAD_ST||!ML_LEAD_V||ML_PRECOMPUTING)return; ML_LEAD_ST="loading";
+  const x=new XMLHttpRequest(); x.open("GET","medal_leaders.json?v="+ML_LEAD_V);
+  const done=ok=>{if(ML_LEAD_ST!=="loading")return; let d=null; if(ok)try{d=JSON.parse(x.responseText)}catch(e){}
+    if(d){ML_PRE=Object.assign(ML_PRE||{},d); ML_LEAD_ST="done"} else {console.error("Couldn't load the medal leaders"); ML_LEAD_ST="failed"}
+    ["player","win","host"].forEach(k=>{try{if(!ML[k])mlEnsure(k)}catch(e){}});   // draws them (or counts them here if the file couldn't be read)
+    try{const d2=document.getElementById("bnshot"); if(d2&&d2.dataset.n!=null){d2.innerHTML=bannerHtml(d2.dataset.n)||""; bnFit(d2)}}catch(e){}   // a banner picture waiting on its places
+    try{if($("acct").open)acctDraw()}catch(e){}};
+  x.onload=()=>done((x.status===200||x.status===0)&&x.responseText); x.onerror=()=>done(false); x.send()}
+function mlLeadWait(){return !!ML_LEAD_V&&!ML_PRECOMPUTING&&ML_LEAD_ST!=="done"&&ML_LEAD_ST!=="failed"}   // the lists are still on their way
 var ML_PRECOMPUTING=/[?&]mlpre\b/.test(location.search); // the build's own count (see ml_pre.py): nothing else may start one
 // real values behind the tiered medals (the medals themselves stop at fixed steps)
 function mlHostStats(n){const ws=[]; WEEKS.forEach(([w,d,h],i)=>{if(i<=curIdx&&h===n)ws.push(w)}); let run=0,best=0,prev=null; ws.forEach(w=>{run=prev===w-1?run+1:1;prev=w;if(run>best)best=run}); return {tot:ws.length,best}}
@@ -6883,6 +6897,7 @@ function plLeads(n){try{
 function mlExport(kind){return Object.entries(ML[kind].acc).map(([key,k])=>{const rows=k.rows.slice().sort(mlCmp);
   return {key,label:k.label,unit:k.unit,pos:k.pos,icon:rows[0].icon.outerHTML,rows:rows.slice(0,30).map(r=>r.t?[r.n,r.v,r.t]:[r.n,r.v])}})}
 function mlEnsure(kind,sync){if(ML[kind])return;
+  if(mlLeadWait()&&!(ML_PRE&&ML_PRE[kind])){mlLeadLoad(); return}   // drawn once the file arrives
   if(ML_PRE&&ML_PRE[kind]){const acc={}; ML_PRE[kind].forEach(x=>acc[x.key]={label:x.label,unit:x.unit,pos:x.pos,icon:x.icon,rows:x.rows.map(([n,v,t])=>({n,v,t:t||0}))});
     ML[kind]={acc,done:true}; mlRender(kind); return}
   ML[kind]={acc:{}};
@@ -10087,6 +10102,7 @@ function bannerHtml(n){
   // win medals; "1st" on the ones this player leads
   // the player's place among active players (1st, 2nd or 3rd; ties share a place) on each win medal kind;
   // players who aren't active get no place tags
+  if(typeof ML_LEAD_V!=="undefined"&&mlLeadWait())mlLeadLoad();   // the places come with the medal leader lists (redrawn when they arrive)
   const places=!isActivePlayer(n)?[]:((typeof ML_PRE!=="undefined"&&ML_PRE&&ML_PRE.win)||[]).map(k=>{const act=k.rows.filter(r=>isActivePlayer(r[0])), me=act.find(r=>String(r[0]).toLowerCase()===key); if(!me)return null;
     const pl=1+act.filter(r=>r[1]>me[1]||(r[1]===me[1]&&(r[2]||0)>(me[2]||0))).length; return pl<=3?{label:k.label,pl}:null}).filter(Boolean);
   const box=document.createElement("div"); box.innerHTML=allMedalsHtml(n);
@@ -10574,7 +10590,7 @@ if(!/[?&](banner|mlpre)\b/.test(location.search)&&history.pushState){
 // ?banner=NAME: just that player's banner at the top left (build/banners.py screenshots it)
 {const q=new URLSearchParams(location.search), bn=q.get("banner"); if(bn!=null){
   const st=document.createElement("style"); st.textContent="html,body{background:transparent!important;margin:0!important;overflow:hidden!important}body>*:not(#bnshot){display:none!important}#bnshot{position:fixed;left:0;top:0;z-index:2147483647}";
-  document.head.appendChild(st); const d=document.createElement("div"); d.id="bnshot"; d.innerHTML=bannerHtml(bn)||"<p style='color:red'>no such player</p>"; document.body.appendChild(d); bnFit(d)}}
+  document.head.appendChild(st); const d=document.createElement("div"); d.id="bnshot"; d.dataset.n=bn; d.innerHTML=bannerHtml(bn)||"<p style='color:red'>no such player</p>"; document.body.appendChild(d); bnFit(d)}}
 // a tab that couldn't open at the start (see the early hash routing): open it now that everything is set up
 if(window.__pendingView){const v=window.__pendingView; window.__pendingView=null; setTimeout(()=>{try{showView(v)}catch(e){console.error(e)}},0)}
 </script>

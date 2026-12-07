@@ -151,6 +151,12 @@ with sync_playwright() as pw:
     pg = br.new_page(viewport={"width": 900, "height": 400}, device_scale_factor=1)
     pg.goto("file://" + page + "?banner=", wait_until="load")
     pg.evaluate("document.fonts.ready")
+    # the medal places on the banners come with the medal leader lists (medal_leaders.json, loaded by the page)
+    pg.evaluate("()=>{if(typeof mlLeadLoad==='function')mlLeadLoad()}")
+    try:
+        pg.wait_for_function("typeof mlLeadWait!=='function'||!mlLeadWait()", timeout=30000)
+    except Exception:
+        print("banners: the medal leader lists didn't load, drawing without the places")
     pg.wait_for_timeout(500)
     for s, n in todo:
         dest = os.path.join(out, s + ".png")
