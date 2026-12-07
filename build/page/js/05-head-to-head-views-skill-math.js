@@ -208,7 +208,8 @@ var LATER=[];
 function later(vs,fn){vs=[].concat(vs); if(vs.includes(curView()))return fn(); LATER.push([vs,fn]); if(LATER.length===1)requestAnimationFrame(()=>setTimeout(laterStep,0))}
 // (drawn as at startup: not counted as you picking someone, so the back button and the link don't change)
 const laterRun=fn=>{try{(window.navSilent||(f=>f()))(fn)}catch(e){console.error(e)}};
-function laterStep(){const x=LATER.shift(); if(!x)return; laterRun(x[1]); if(LATER.length)setTimeout(laterStep,0)}
+function laterStep(){if(typeof TSX!=="undefined"&&!TSX)return tsBuildLater(laterStep);   // relative skill first (most tabs use it), in short bursts
+  const x=LATER.shift(); if(!x)return; laterRun(x[1]); if(LATER.length)setTimeout(laterStep,0)}
 function runLater(v){for(let i=0;i<LATER.length;){if(v==null||LATER[i][0].includes(v))laterRun(LATER.splice(i,1)[0][1]); else i++}}
 function showView(v){
   if(LATER&&LATER.length)runLater(v);
@@ -515,26 +516,27 @@ function tsRate(players){const n=players.length; if(n<2)return players.map(p=>({
 let TSX=null;
 // The games, the same for both versions: [{w, pi, pl:[{n, acc, rank}]}] in week order
 let TSG=null;
-function tsGames(){if(TSG)return TSG; TSG=[]; const ws=Object.keys(SB.weeks).map(Number).sort((a,b)=>a-b);
-  ws.forEach(w=>(SB.weeks[w]||[]).forEach(c=>{if(c[7])return;
+function tsGames(){if(TSG)return TSG; const out=[]; tsWeeks().forEach(w=>tsGamesWeek(w,out)); TSG=out; return TSG}
+const tsWeeks=()=>Object.keys(SB.weeks).map(Number).sort((a,b)=>a-b);
+// one week's challenges, added to the list
+function tsGamesWeek(w,TSG){(SB.weeks[w]||[]).forEach(c=>{if(c[7])return;
     {const gw=/Week\s*(\d+)\s*\/\s*(\d+)/i.exec(c[5]||""); if(gw&&+gw[1]<+gw[2])return}
     const best={}; c[6].forEach(e=>{if(e[1]==null||isNaN(+e[1]))return; const n=pvName(e); const k=[+e[1],+e[2]||0,+e[3]||0]; if(!best[n]||k[0]>best[n][0]||(k[0]===best[n][0]&&(k[1]>best[n][1]||(k[1]===best[n][1]&&k[2]>best[n][2]))))best[n]=k});
     const ns=Object.keys(best); if(ns.length<2)return;
     const key=n=>{const k=best[n]; return k[0]>=100?"100":k.join("|")}, keys=[...new Set(ns.map(key))].sort((a,b)=>{const A=a==="100"?[100,1e9,1e12]:a.split("|").map(Number), B=b==="100"?[100,1e9,1e12]:b.split("|").map(Number); return B[0]-A[0]||B[1]-A[1]||B[2]-A[2]});
-    TSG.push({w,pi:c[0],lv:c[2],song:c[3],pl:ns.map(n=>({n,acc:Math.min(100,best[n][0]),rank:keys.indexOf(key(n))}))})}));
-  return TSG}
+    TSG.push({w,pi:c[0],lv:c[2],song:c[3],pl:ns.map(n=>({n,acc:Math.min(100,best[n][0]),rank:keys.indexOf(key(n))}))})})}
 // One run over every game. o: {tauW: extra uncertainty for each week away, mc/mv: how much the accuracy margin counts
 // (a skill reading of mc × the player's accuracy z-score in that game, with variance mv), ex/exG: experience (μ grows by
 // ex × e^(−games/exG) after each game)}. o.plain: none of those (for comparing). score: adds up how well the ratings before each
 // game predicted it (pairwise log loss), from week from.
-function tsRun(o,score,from){const R=[{},{},{}]; let ll=0, np=0, hit=0;
-  tsGames().forEach(G=>{const P=R[G.pi], lg=o.logFrom&&G.w>=o.logFrom;
+// one challenge's games, for every player on it (T: the running totals for scoring the settings)
+function tsOne(o,R,G,T,score,from){const P=R[G.pi], lg=o.logFrom&&G.w>=o.logFrom;
     const pl=G.pl.map(x=>{let r=P[x.n]; if(!r)r=P[x.n]={mu:TS_MU,sig:TS_SIG,g:0,w:0,last:0,first:G.w};
       let sig=r.sig, gap=0; if(!o.plain&&r.g&&o.tauW){gap=Math.max(0,G.w-r.last-1); sig=Math.sqrt(sig*sig+o.tauW*o.tauW*gap)}
       return {r,n:x.n,acc:x.acc,rank:x.rank,mu:r.mu,sig,sig0:r.sig,gap}});
     if(score&&G.w>=from){for(let a=0;a<pl.length;a++)for(let b=a+1;b<pl.length;b++){const A=pl[a], B=pl[b]; if(A.rank===B.rank)continue;
       const p=tsCdf((A.mu-B.mu)/Math.sqrt(2*TS_BETA*TS_BETA+A.sig*A.sig+B.sig*B.sig)), y=A.rank<B.rank?1:0, q=Math.min(1-1e-9,Math.max(1e-9,y?p:1-p));
-      ll-=Math.log(q); np++; if(q>.5)hit++}}
+      T.ll-=Math.log(q); T.np++; if(q>.5)T.hit++}}
     const out=tsRate(pl);
     let zs=null; if(!o.plain&&o.mc){const m=pl.reduce((s,x)=>s+x.acc,0)/pl.length, sd=Math.sqrt(pl.reduce((s,x)=>s+(x.acc-m)**2,0)/pl.length);
       zs=pl.map(x=>sd>.5?Math.max(-3,Math.min(3,(x.acc-m)/sd)):0)}
@@ -548,14 +550,28 @@ function tsRun(o,score,from){const R=[{},{},{}]; let ll=0, np=0, hit=0;
         wk.games.push({lv:G.lv,song:G.song,place:q.rank,n:pl.length,beat:pl.filter(z=>z.rank>q.rank).length,lost:pl.filter(z=>z.rank<q.rank).length,tied:pl.filter(z=>z!==q&&z.rank===q.rank).length,acc:q.acc,
           dP:TS_ELO*(x.mu-q.mu), dM:TS_ELO*(mu-x.mu), dS:TS_ELO*3*(q.sig-sig)})}
       r.mu=mu; r.sig=sig; r.g++; if(pl[i].rank===0)r.w++; r.last=G.w;
-      const sk=tsShow(mu-3*sig), h=r.h||(r.h=[]); if(h.length&&h[h.length-1][0]===G.w){h[h.length-1][1]=sk; h[h.length-1][2]=r.g; h[h.length-1][3]=r.w} else h.push([G.w,sk,r.g,r.w])})});   // the skill at the end of each week they played
-  return {R,ll:np?ll/np:0,acc:np?hit/np:0,np}}
+      const sk=tsShow(mu-3*sig), h=r.h||(r.h=[]); if(h.length&&h[h.length-1][0]===G.w){h[h.length-1][1]=sk; h[h.length-1][2]=r.g; h[h.length-1][3]=r.w} else h.push([G.w,sk,r.g,r.w])})}   // the skill at the end of each week they played
+function tsRun(o,score,from){const R=[{},{},{}], A={ll:0,np:0,hit:0};
+  tsGames().forEach(G=>tsOne(o,R,G,A,score,from));
+  return {R,ll:A.np?A.ll/A.np:0,acc:A.np?A.hit/A.np:0,np:A.np}}
 // The settings, picked by testing on past weeks: the values that best predicted each next week's results
 // (fitted on Weeks 560–640 and checked on 641–680, which it wasn't fitted on: pairwise log loss 0.483 vs 0.486 without
 // time and margin, the winner of a head-to-head picked 77.6% vs 77.5%; the experience boost didn't help, so it's off)
 const TSX_O={tauW:.4,mc:1.5,mv:100,ex:0,exG:20};
 let TS_LOG=[{},{},{}];
-function tsBuildX(){if(!TSX){const G=tsGames(), mx=G.length?G[G.length-1].w:0; TS_LOG=[{},{},{}]; TSX=tsRun({...TSX_O,logFrom:mx-11}).R} return TSX}
+// worked out in the background in short bursts after the page shows (tsBuildLater), so a slow phone doesn't freeze for a second;
+// anything that needs it sooner finishes the rest straight away (tsBuildX). Same steps, same results either way.
+let TS_BG=null, TS_WAIT=[];
+// first the list of challenges, a week at a time (unless it's already made), then the challenges themselves
+function tsBgStart(){if(TS_BG)return; TS_BG={R:[{},{},{}],i:0,G:TSG,ws:TSG?null:tsWeeks(),wi:0,L:[],A:{ll:0,np:0,hit:0}}}
+function tsBgRun(until){const B=TS_BG;
+  if(!B.G){while(B.wi<B.ws.length){tsGamesWeek(B.ws[B.wi++],B.L); if(until&&performance.now()>until)return false} if(!TSG)TSG=B.L; B.G=TSG}
+  if(!B.o){const mx=B.G.length?B.G[B.G.length-1].w:0; TS_LOG=[{},{},{}]; B.o={...TSX_O,logFrom:mx-11}}
+  while(B.i<B.G.length){tsOne(B.o,B.R,B.G[B.i],B.A); B.i++; if(until&&(B.i&15)===0&&performance.now()>until)return false}
+  TSX=B.R; const W=TS_WAIT; TS_WAIT=[]; W.forEach(f=>{try{f()}catch(e){console.error(e)}}); return true}
+function tsBuildX(){if(!TSX){tsBgStart(); tsBgRun()} return TSX}
+function tsBuildLater(done){if(TSX)return done&&done(); if(done)TS_WAIT.push(done); if(TS_BG&&TS_BG.go)return;
+  tsBgStart(); TS_BG.go=true; const go=()=>{if(TSX)return; if(!tsBgRun(performance.now()+8))setTimeout(go,0)}; setTimeout(go,0)}
 // hover text on a skill gain: how it was worked out, challenge by challenge (weeks w0..w1, from the last 12 weeks)
 function skWhy(pi,n,w0,w1){tsBuildX(); const L=TS_LOG[pi][n]; if(!L)return ""; const ws=Object.keys(L).map(Number).filter(w=>w>=w0&&w<=w1).sort((a,b)=>a-b); if(!ws.length)return "";
   const f=x=>(x>=0?"+":"−")+Math.abs(Math.round(x)), th=i=>{const v=i+1, s=["th","st","nd","rd"], m=v%100; return v+(s[(m-20)%10]||s[m]||s[0])};

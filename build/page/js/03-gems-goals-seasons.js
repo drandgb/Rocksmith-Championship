@@ -373,7 +373,7 @@ function wbPanel(n){const B=wbInfo(n); if(!B)return ""; const k=skKey(n);
   const right=`<div class="pcwide"><div class="elochart"><div class="echhead"><h4>When you left</h4></div><div class="hryears fwtab wbtab"><table><tr><th></th><th>Skill</th><th>Performance</th></tr>${rows}</table></div><p class="echnote">Your ratings in Week ${B.left}, and now (once you've played that path again)</p></div></div>`;
   return left+right}
 
-// Seasons: calendar quarters; the season's biggest relative skill gains in each class (10+ games that season)
+// Seasons: calendar quarters; each class's players with enough games in the season (the candidates for Most improved) (10+ games that season)
 const SEASON_MIN=10;
 // seasons are the calendar quarters, so a season starts in January, when most new players arrive
 var SEAS_OF=[], SEAS_RNG={}, SEAS_TAB={};   // (worked out once: they're asked for a lot)
@@ -384,9 +384,8 @@ function seasonRange(id){if(SEAS_RNG[id])return SEAS_RNG[id]; let a=null,b=null;
 function qSeasonTable(pi,id,upto){eloBuild(); const ck=pi+"|"+id+"|"+(upto||""); if(SEAS_TAB[ck])return SEAS_TAB[ck]; const [a,b]=seasonRange(id), end=Math.min(b,ELO_DONE,upto||1e9), out=SEAS_TAB[ck]={};
   Object.keys(ELO[pi].hist).forEach(n=>{const h=ELO[pi].hist[n]; let x1=null,x0=null; for(const e of h){if(e[0]<a)x0=e; else if(e[0]<=end)x1=e; else break}
     if(!x1)return; const g=x1[2]-(x0?x0[2]:0); if(g<SEASON_MIN||!x1[3])return;
-    const k=skKey(n), s1=skAtE(pi,k,end), s0=skAtE(pi,k,a-1), v=s1?s1[1]:null, d=v!=null?v-(s0?s0[1]:skStart()):0;   // relative skill
-    (out[x1[3]]=out[x1[3]]||[]).push({n,d,g,v})});
-  Object.values(out).forEach(v=>v.sort((x,y)=>y.d-x.d)); return out}
+    (out[x1[3]]=out[x1[3]]||[]).push({n,d:0,g})});   // (Most improved ranks them by their player level gain)
+  Object.values(out).forEach(v=>v.sort((x,y)=>y.g-x.g||(x.n<y.n?-1:x.n>y.n?1:0))); return out}   // ties: more games, then by name
 // season points: on each main challenge (not bonus or God) the top 10 who can win it (in that class) score
 // 25-18-15-12-10-8-6-4-2-1. Each class is its own championship (the challenge's level). Ties go to more wins, then more 2nds, and so on, then the higher average score across the season; players still level share the place.
 const F1_PTS=[25,18,15,12,10,8,6,4,2,1];

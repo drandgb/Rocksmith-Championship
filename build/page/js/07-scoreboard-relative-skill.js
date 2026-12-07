@@ -9,7 +9,7 @@ function firstTag(n,p,w){try{const I=sbIx(), k=String(n).toLowerCase(), ws=I.wk[
   return SB_FIRSTP[k+"|"+p]===w?`<span class="rkup rkfirst" data-tip="${esc(n)}'s first ${PATHS[p]} score in the championship">FIRST ${PATHS[p].toUpperCase()}</span>`:""}catch(e){return ""}}
 const RU_KEY=new Set(WR.ups.filter(isUp).map(([n,p,a,b,w])=>`${w}|${n}|${p}|${b}`));
 try{const r=localStorage.getItem("rsc-wpath");if(r!==null&&["0","1","2"].includes(r))wPath=+r}catch(e){}
-later(["winners","players"],()=>{renderWinners(); if(window.__twReady)try{renderEloBox()}catch(e){console.error(e)}}); setTimeout(()=>{try{renderEloBox()}catch(e){console.error(e)}},0);
+later(["winners","players"],()=>{renderWinners(); if(window.__twReady)try{renderEloBox()}catch(e){console.error(e)}}); tsBuildLater(()=>{try{renderEloBox()}catch(e){console.error(e)}});   // once relative skill is worked out in the background
 function setActiveOnly(v){
   activeOnly=v; try{localStorage.setItem("rsc-activeonly2",v?"1":"0")}catch(e){} document.body.classList.toggle("aonly",!!v);
   document.querySelectorAll("#pfilter button").forEach(b=>b.setAttribute("aria-pressed",(b.dataset.af==="1")===activeOnly));
@@ -330,7 +330,7 @@ function eloBuild(){if(ELO)return ELO; const ws=Object.keys(SB.weeks).map(Number
 const eloKeep=n=>isActivePlayer(n)?isActivePlayer:null;
 const eloD=d=>d>0?`<span class="up">▲${d}</span>`:"";   // rating losses are never shown
 // Winners: top 10 per path (follows All / Active only), with the change over the last 10 weeks
-function renderEloBox(){const el=$("elo-box"); if(!el)return; const w=skW();
+function renderEloBox(){const el=$("elo-box"); if(!el)return; if(!TSX)return tsBuildLater(renderEloBox);   // drawn once relative skill is worked out (in the background) const w=skW();
   $("elo-sub").innerHTML=`From who finished ahead of whom on every challenge · after Week ${w} · ▲ last 10 weeks · rating color: level, from Bedroom Player to Legend (hover a rating) <span class="elohelp" data-tip="${esc(SK_TIP)}">ⓘ</span>`;
   el.innerHTML=[0,1,2].map(pi=>{const rows=skTable(pi,w,n=>!activeOnly||isActivePlayer(n)).slice(0,20);   // the top 20
     return `<div class="elocol" style="--pc:${PATH_C[pi]}"><h3>${PATHS[pi]}</h3><ol>${rows.map(([n,v,g],i)=>{const o=skAtE(pi,n,w-10), d=o?Math.round(v-o[1]):null;
@@ -338,7 +338,7 @@ function renderEloBox(){const el=$("elo-box"); if(!el)return; const w=skW();
 // This Week: who gained relative skill (the Skill tab's rating) with the week's scores (provisional while the week runs)
 function skRanks(pi,W){const T=tsBuildX(), r={}; Object.entries(T[pi]).filter(([n,x])=>x.g>=10&&isActivePlayer(n)).map(([n,x])=>[n,skAt(x,W)]).filter(x=>x[1]!=null).sort((a,b)=>b[1]-a[1]).forEach(([n],i)=>r[n]=i+1); return r}
 const SK_TIP=TS_ABOUT.replace(/<[^>]+>/g,"");
-function renderTwElo(){const el=$("tw-elo"); if(!el)return; const T=tsBuildX(), w=twWeek, live=w>DATA_WEEK, aroundTip=(pi,n)=>{const t=skAround(pi,n,w,isActivePlayer); return t?"\n\n"+t:""};
+function renderTwElo(){const el=$("tw-elo"); if(!el)return; if(!TSX){const s=el.closest("section"); if(s&&!el.innerHTML)s.hidden=true; return tsBuildLater(renderTwElo)}   // drawn once relative skill is worked out (in the background) const T=tsBuildX(), w=twWeek, live=w>DATA_WEEK, aroundTip=(pi,n)=>{const t=skAround(pi,n,w,isActivePlayer); return t?"\n\n"+t:""};
   if(!SB.weeks[w]){el.closest("section").hidden=true;return} el.closest("section").hidden=false;
   $("tw-elo-h").textContent=w===TW_MAX?"🎯 Relative skill gains this week":`🎯 Relative skill gains in Week ${w}`;
   $("tw-elo-sub").innerHTML=`Who gained skill with ${live?`Week ${w}'s scores so far · provisional until the week ends`:`Week ${w}'s scores`} · rank among active players with 10+ games <span class="elohelp" data-tip="${esc(SK_TIP)}">ⓘ</span>`;
