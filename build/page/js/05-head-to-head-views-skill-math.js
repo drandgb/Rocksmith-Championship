@@ -409,7 +409,7 @@ function lvChart(n){if(typeof LEVEL==="undefined"||!LEVEL||!LEVEL.paths)return "
   const at=(pi,w)=>{const a=A[pi]; let j=C.findIndex(x=>x>=w); if(j<0)return null; if(C[j]===w||j===0)return a[j]; const p=a[j-1], q=a[j]; if(p==null||q==null)return p!=null?p:q; return p+(q-p)*(w-C[j-1])/(C[j]-C[j-1])};
   let g=""; for(let v=lo;v<=hi;v+=10)g+=`<line x1="${L}" x2="${W-R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="var(--line)" stroke-width="1"/><text x="${L-6}" y="${(Y(v)+3.5).toFixed(1)}" text-anchor="end" font-size="10" fill="#8b93a7">${v}</text>`;
   LV_BANDS.forEach(([m,kk])=>{if(m>lo&&m<hi)g+=`<line x1="${L}" x2="${W-R}" y1="${Y(m).toFixed(1)}" y2="${Y(m).toFixed(1)}" stroke="${TIER_C[kk]}" stroke-width="1" stroke-dasharray="2 4" opacity=".7"/>`});
-  // the x axis: a tick at the first week of each year, labelled with the year
+  // the x axis: a tick at the first week of each year, labeled with the year
   const wd=w=>(WEEKS[w-1]||[])[1]||"", yrs=[]; for(let w=w0;w<=w1;w++){const y=wd(w).slice(0,4); if(y&&(w===w0||wd(w-1).slice(0,4)!==y))yrs.push([w,y])}
   const ytk=yrs.filter((x,i)=>yrs.length<=8||i%2===0);
   let xl=ytk.map(([w,y])=>`<line x1="${X(w).toFixed(1)}" x2="${X(w).toFixed(1)}" y1="${T}" y2="${H-B}" stroke="var(--line)" stroke-width="1" opacity=".6"/><text x="${Math.max(L+8,X(w)).toFixed(1)}" y="${H-8}" text-anchor="${X(w)<L+8?"start":"middle"}" font-size="10" fill="#8b93a7">’${y.slice(2)}</text>`).join("");
@@ -470,7 +470,7 @@ document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.tar
 // ---------- Skill ----------
 // A Bayesian free-for-all rating: each challenge is one game, its players ranked by accuracy, then streak, then score
 // (all 100% scores tie). Settings: μ 25, σ 25/3, β σ/2, τ σ/100, 10% draws. A God challenge that runs several weeks
-// counts once, in its final week (as for Elo). Each path has its own ratings. The update is a factor graph: skill,
+// counts once, in its final week (as for the head-to-head rating). Each path has its own ratings. The update is a factor graph: skill,
 // performance and the differences between neighbors in the ranking, passed back and forth until it settles.
 const TS_MU=25, TS_SIG=25/3, TS_BETA=TS_SIG/2, TS_TAU=TS_SIG/100, TS_DRAW=.1;
 function tsGauss(pi,tau){return {pi,tau}}
@@ -572,7 +572,7 @@ function skWhy(pi,n,w0,w1){tsBuildX(); const L=TS_LOG[pi][n]; if(!L)return ""; c
     return `Week ${w}: ${f(t)} from ${W.games.length} challenge${W.games.length===1?"":"s"}${best?` (best: ${best.song}, ${th(best.place)} of ${best.n}, ${f(best.dP+best.dM+best.dS)})`:""}${W.tau>.5?` · time away ${f(-W.tau)}`:""}`});
   return `${lines.join("\n")}\n\n${head}`}
 let tsPath=0;   // Active only / All follows the page-wide toggle (activeOnly), like Winners
-// shown on a chess-style scale like Elo: the points are matched so a gap means about the same win chance as the same Elo gap
+// shown on a chess-style scale: the points are matched so a gap means about the same win chance as the same gap in a chess rating
 // (400 points ≈ 10 to 1), and 1500 is an average player once their rating is settled (μ = 25, σ near 0); a new player
 // (μ − 3σ = 0) starts at about 325. Never below 0.
 const TS_ELO=1600/(Math.sqrt(2*Math.PI)*Math.SQRT2*TS_BETA*Math.LN10);   // ≈ 47 points per unit of μ
@@ -619,7 +619,7 @@ function skTrackMove(box,W){const T=tsBuildX(), now=W>=TW_MAX; box.querySelector
 document.addEventListener("input",e=>{const s=e.target.closest("[data-skslide]"); if(!s)return; const box=s.closest(".skscale"); if(!box)return;
   const W=+s.value; box.querySelectorAll("[data-skslide]").forEach(x=>{if(x!==s)x.value=W}); box.querySelectorAll(".lswk").forEach(x=>x.textContent=skWeekTxt(W));
   cancelAnimationFrame(box._raf); box._raf=requestAnimationFrame(()=>{const H=skPaths(W); box.querySelectorAll(".lspb").forEach(x=>x.innerHTML=H[+x.dataset.pi]); skTrackMove(box,W)})});
-// ---------- Relative skill lookups (the Skill tab's rating), for the places that used Elo ----------
+// ---------- Relative skill lookups (the Skill tab's rating), for the places that used the head-to-head rating ----------
 // each player's history on a path is [week, rating, games so far] at the end of every week they played it
 const SKG_MIN=10;   // games on a path before a player is ranked
 let SK_KEYS=null, SK_WMAX=null, SK_POOL=[null,null,null];

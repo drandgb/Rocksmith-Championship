@@ -526,7 +526,7 @@ function renderNewWeekNote(){
   el.hidden=false;
 }
 // the new-week note: the player's season standing after the week that just finished (their best class on each path),
-// with the points and places it moved, in the same layout as the Elo rows
+// with the points and places it moved, in the same layout as the rating rows
 const nwTag=c=>`<span class="eloband" style="--bc:${TIER_C[c]}">${TIER_NAME[c]}</span>`;
 const nwMv=(r0,r1)=>r0&&r1&&r0!==r1?`<small class="${r1<r0?"up":"slip"}">#${r0} → #${r1}</small>`:r1?`<small>#${r1}</small>`:"";
 function nwSeason(n,w){eloBuild(); const id=seasonOf(w); if(!id)return ""; const [a,b]=seasonRange(id), key=n.toLowerCase();
@@ -544,7 +544,7 @@ function nwRodman(n,w){const now=rkCompute(w), prev=rkCompute(w-1), key=n.toLowe
     const o=rank(prev[pi+"|"+best.c],key), d=best.p-(o?o.p:0);
     return `<li class="${best.r<=3?"elo-t"+best.r:""}" style="--pc:${PATH_C[pi]}"><span class="nwp">${PATHS[pi]}</span><b class="nwv">${best.p}<small> pts</small></b><span class="nwd" data-tip="How your points changed with Week ${w} (the 10-week window moved on a week)">${d>0?`<span class="up">▲${d}</span>`:d<0?`<span class="dn">▼${-d}</span>`:"–"}</span><span class="nwr">${nwTag(best.c)}${nwMv(o?o.r:null,best.r)}</span></li>`}).join("");
   return rows?`<div class="nwelo"><div class="nwelo-h">Rodman’s Rankings after Week ${w}</div><div class="nwelo-s">Points over Weeks ${w-9}–${w} in your class · ▲▼ change with Week ${w} · your place</div><ul>${rows}</ul></div>`:""}
-// the new-week note: how the player's Elo moved in the week that just finished, on each path they played
+// the new-week note: how the player's relative skill moved in the week that just finished, on each path they played
 function nwElo(n,w){const k=skKey(n), kp=skKeep(k), T=tsBuildX();
   const rows=[0,1,2].map(pi=>{const r=T[pi][k]; if(!r)return ""; const x=skAtE(pi,k,w); if(!x||x[0]!==w)return ""; const b=skAtE(pi,k,w-1), was=b?b[1]:skStart(), d=Math.round(x[1]-was);
     const t0=skTable(pi,w-1,kp), t1=skTable(pi,w,kp), r0=t0.findIndex(z=>z[0]===k)+1, r1=t1.findIndex(z=>z[0]===k)+1, t=r1&&r1<=3?" elo-t"+r1:"";
@@ -552,7 +552,7 @@ function nwElo(n,w){const k=skKey(n), kp=skKeep(k), T=tsBuildX();
     return `<li class="${t.trim()}" style="--pc:${PATH_C[pi]}"><span class="nwp">${PATHS[pi]}</span><b class="nwv" style="color:${eloBand(x[1],pi)[2]}">${Math.round(x[1])}</b><span class="nwd" data-tip="${esc(`From ${Math.round(was)} to ${Math.round(x[1])}`+(()=>{const t=skWhy(pi,k,w,w); return t?"\n\n"+t:""})())}">${d>0?eloD(d):"–"}</span><span class="nwr">${eloBandTag(x[1],pi)}${mv}</span></li>`}).join("");
   return rows?`<div class="nwelo"><div class="nwelo-h">Relative skill after Week ${w} <span class="elohelp" data-tip="${esc(SK_TIP)}">ⓘ</span></div><div class="nwelo-s">Your rating · ▲ gained in Week ${w} · your rank</div><ul>${rows}</ul></div>`:""}
 // the song's tunings on the paths it's played on: one line if they're all the same, else grouped by tuning (L, R: E Standard · B: Drop D),
-// each path letter in its path's colour
+// each path letter in its path's color
 function dlTune(s){const ps=[...new Set(s.ch.map(c=>c[0]))].sort(), t=ps.map(p=>[p,tuneShow(s.song,p)]).filter(x=>x[1]); if(!t.length)return "";
   const same=t.every(x=>x[1]===t[0][1]), g=[...new Set(t.map(x=>x[1]))].map(v=>[t.filter(x=>x[1]===v).map(x=>x[0]),v]);
   return `<small class="dltun"><span class="tunpill" data-tip="Tuning (Song Selection List)">${same?esc(t[0][1]):`<span>${g.map(([P,v])=>`${P.map(p=>`<b style="color:${PATH_C[p]}">${"LRB"[p]}</b>`).join(", ")}: ${esc(v)}`).join(" · ")}</span>`}</span></small>`}

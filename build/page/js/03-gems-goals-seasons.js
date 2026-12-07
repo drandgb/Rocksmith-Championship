@@ -211,7 +211,7 @@ function hrNextHtml(n,asSec){const rows=[0,1,2].map(pi=>{const N=hrNext(n,pi); i
   if(asSec)return rows?(()=>{const k=(rows.match(/<li /g)||[]).length; return `<div class="acctsec hrnextsec"><h3>This week's performance challenge</h3><p class="dim">Score 95% on ${k===1?"this arrangement":"one of these arrangements"} to beat your previous record. <span class="elohelp" data-tip="${esc(why)}">ⓘ</span></p><div class="nwelo hrnext"><ul>${rows}</ul></div></div>`})():"";
   return rows?`<div class="nwelo hrnext"><div class="nwelo-h">Next rung this week <span class="elohelp" data-tip="${esc("This week's challenges that would raise your Performance if you score 95% or better on them, the easiest first.\n\nYour Performance is the second-best song rating you've scored 95% on in the last 6 months: the second-best, so one lucky score can't jump it. That's why a 95% on a song rated above your best only lifts it to your old best: it takes two 95%s at a level to reach that level. Hover a row to see the numbers.")}">ⓘ</span> <span class="pelo-sub">score 95% on</span></div><ul>${rows}</ul></div>`:""}
 
-// Nearest rival: the players just above and below in the Elo ranking on a path
+// Nearest rival: the players just above and below in the head-to-head rating ranking on a path
 function eloRivals(pi,k,w,kp){const T=eloTable(pi,w,kp), i=T.findIndex(x=>x[0]===k); if(i<0)return "";
   const up=T[i-1], dn=T[i+1], me=T[i][1], nm=n=>`<span class="nm" data-player="${esc(n)}">${esc(n)}</span>`;
   const a=up?`<b>${Math.max(1,Math.round(up[1]-me))}</b> behind ${nm(up[0])}`:"top of the list", b=dn?`<b>${Math.max(1,Math.round(me-dn[1]))}</b> ahead of ${nm(dn[0])}`:"";
@@ -378,7 +378,7 @@ function wbPanel(n){const B=wbInfo(n); if(!B)return ""; const k=skKey(n);
   const right=`<div class="pcwide"><div class="elochart"><div class="echhead"><h4>When you left</h4></div><div class="hryears fwtab wbtab"><table><tr><th></th><th>Skill</th><th>Performance</th></tr>${rows}</table></div><p class="echnote">Your ratings in Week ${B.left}, and now (once you've played that path again)</p></div></div>`;
   return left+right}
 
-// Seasons: calendar quarters; the season's biggest Elo gains in each class (10+ games that season)
+// Seasons: calendar quarters; the season's biggest head-to-head rating gains in each class (10+ games that season)
 const SEASON_MIN=10;
 // seasons are the calendar quarters, so a season starts in January, when most new players arrive
 var SEAS_OF=[], SEAS_RNG={}, SEAS_TAB={};   // (worked out once: they're asked for a lot)
@@ -438,7 +438,7 @@ const ptsBreak=x=>x.pl.map((k,i)=>k?`${k} ${PLACE_W[i]}${k===1?"":"s"} (${k}×${
   +((x.g||[]).length?"\n\n"+x.g.map(({w,i,c})=>{let a=""; try{a=arrName(arrP(w,c[0],c[1]))}catch(e){} const s=String(c[3]||""), ti=s.includes(" - ")?s.split(" - ").slice(1).join(" - "):s;
       return `Week ${w} · ${PLACE_W[i]} · ${F1_PTS[i]} pts · ${ti}${a?` (${a})`:""}`}).join("\n"):"");
 const gainTxt=d=>`${d>=0?"+":"−"}${Math.abs(Math.round(d))}`;
-// every season with Elo games, oldest first (the first one may be partial: the scoreboards start in Week 440)
+// every season with head-to-head rating games, oldest first (the first one may be partial: the scoreboards start in Week 440)
 function seasonList(){eloBuild(); const out=[]; for(let w=ELO[0].ws[0]||1;w<=ELO_DONE;w++){const id=seasonOf(w); if(id&&out[out.length-1]!==id)out.push(id)} return out}
 var SEASON_SEL=null;
 // seasons are numbered from the first one with scoreboards (Season 1); a season that hasn't started yet gets the next number

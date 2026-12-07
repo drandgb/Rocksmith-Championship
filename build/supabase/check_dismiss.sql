@@ -1,4 +1,4 @@
--- Scoreboard checks: issues a host or an admin dismissed (not a real problem). The row stays in the checks, greyed out
+-- Scoreboard checks: issues a host or an admin dismissed (not a real problem). The row stays in the checks, grayed out
 -- and not counted, and the Scoreboard fix log shows who dismissed it and when. Run once in the Supabase SQL editor.
 create table if not exists public.check_dismiss (
   key        text primary key check (char_length(key) <= 600),

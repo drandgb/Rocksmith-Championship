@@ -9,7 +9,7 @@ Quick links in the page header:
 - [Scoreboard sheet](https://docs.google.com/spreadsheets/d/1WN-m8wF0lVkQ4cLWHBa009SkqDoPk0xN-C4-llcrXXs/edit?gid=871655614#gid=871655614)
 - [Request a song](https://script.google.com/macros/s/AKfycbwy6vF3XYDZ_s1WeqiHTgBcVgbF8cr2AUQjKH3aRSZYuh32Erc-IstP5Gos-1i_evkm/exec)
 
-The whole app is one self-contained `index.html`, with no server. It loads Google Fonts, plus the Supabase login library from jsdelivr for player accounts.
+The site is a static page, `index.html`, with no server. Next to it are its fonts (`fonts/`), the banner pictures (`cards/`) and a few data files the page loads only when needed: `medal_leaders.json`, `weekmaker.json`, `ratings.json` and `weekposts.json`. The only outside file it loads is the Supabase login library, from jsDelivr, for player accounts.
 
 ---
 
@@ -26,9 +26,20 @@ The whole app is one self-contained `index.html`, with no server. It loads Googl
 - An **Open scoreboard** button opens the week shown on the Scoreboard.
 - Boxes with something in them get a glowing rim: gold for New medals, red for Rivals, green for New this week, a starry rim for Anniversaries, a tropical rim (with a swaying palm) for Back from a break, amber for Streaks at stake and a gloomy rainy blue for Streaks that ended.
 - **Countdown** to the week's close, in your own time zone and CET (CEST in summer). Only the next week's host, who closes the week, or an admin can set it, from the Host tab.
-- **♟ Elo gains**: who gained rating with the week's scores, with each player's rank among active players. A player new to the ranking (just reached 20 games) shows *entered #N*, and the hover on a rank says why it moved, or stayed put while others moved: who they passed, who passed them, and who entered or left the ranking above them.
+- **🏆 Week winners**: the winners of each of the week's challenges.
+- **⭐ New records**: personal bests set this week, within the player's class and overall (tagged OVERALL).
+- **🎯 Relative skill gains this week**: who gained relative skill with the week's scores, with each player's rank among active players. A player new to the ranking (just reached 10 games) shows *entered #N*, and the hover on a rank says why it moved, or stayed put while others moved: who they passed, who passed them, and who entered or left the ranking above them.
 - **Medal leaders**: a note at the top of New medals when someone took (or, while the week runs, would take) the lead in a medal count.
 - **Rivals**, split into Lead, Rhythm and Bass (dead-even pairs get a glowing rim). While the week runs, a green ▲ shows who leads so far; once it is over, each pair gets a 🏆 winner: whoever beat the other on more of their shared challenges (level on challenges is a tie). Rivals are each player's closest match within their own rank on that path: the opponent with the smallest average % gap on the ranked challenges they both played. Playing up or down and God challenges don't count. Each pair lists every challenge they both played (main song and bonus) with both players' %, the higher one in green.
+
+### 📋 Scoreboard
+- An **Ignition** pill (download, comment and like icons) on each card links to the song on Ignition4 (CustomsForge), taken from the song title's link on the scoreboard sheet.
+- Lead, Rhythm and Bass boxes pick the path; click the selected path again to cycle its level (All → Beginner → Intermediate → Advanced → Masterclass → God → All). Bonus songs show with their level.
+- Every challenge card for weeks 440 onward, by path and level. **All cards** shows the whole week in Lead, Rhythm and Bass columns, with each class starting at the same height; **Your cards** (when logged in or highlighting a player) shows the cards in that player's own class on each path, played or not yet.
+- Each card shows the song's tuning. Admins, and that week's host, can click it to fix the tuning or set a capo.
+- Medals go only to eligible players. Players playing down are faded, renamed players show as *"as OldName"*, and rank-ups are tagged.
+- Click a song or band name to open it in Band lookup.
+- **Back to latest week** appears when you're on an older week.
 
 ### 🏁 Season
 - The current season (or any past one from the picker): each path's standings by class, with season points, games played and each class's most improved player (the biggest player level gain over the season, with games in at least half its weeks).
@@ -37,10 +48,13 @@ The whole app is one self-contained `index.html`, with no server. It loads Googl
 - **Season champions**: every finished season's winners by path and class.
 
 ### 📈 Level
-- **Rodman’s Player Level** for every player on each path, from the *PlayerLevel* tab of the scoreboard sheet, with the site's own estimate for the weeks since. Switch between the last 6 months and a single year, and see the level bands for each class and how players moved through them over time.
+- **Rodman's Player Level** for every player on each path, from the *PlayerLevel* tab of the scoreboard sheet, with the site's own estimate for the weeks since. Switch between the last 6 months and a single year, see the biggest climbers, and see the level bands for each class and how players moved through them over time.
+
+### 🎯 Skill
+- **Relative skill level** for each path: a rating worked out from who finished ahead of whom on every challenge, with its level (Bedroom Player to Legend), where each class's players stand and how they've moved over time. A player needs 10 games on a path to be ranked.
 
 ### 📊 Rankings
-- **Rodman’s Rankings**, straight from the *Rodman´s Rankings* tab of the scoreboard sheet: the leaderboard for the last 10 weeks (1st–4th place on a challenge scores 10/5/3/1 points), for every path and level, with each player's rank change since last week.
+- **Rodman's Rankings**, straight from the *Rodman´s Rankings* tab of the scoreboard sheet: the leaderboard for the last 10 weeks (1st–4th place on a challenge scores 10/5/3/1 points), for every path and level, with each player's rank change since last week, and the year-end standings.
 - Lead, Rhythm and Bass boxes (like the tier boxes in the player lookup) pick the level shown for each path: click one to cycle All → Beginner → Intermediate → Advanced → Masterclass; “Show all levels” resets them.
 - Filter by **All paths / Lead / Rhythm / Bass**. Click a name to open their Player lookup.
 
@@ -49,6 +63,7 @@ The whole app is one self-contained `index.html`, with no server. It loads Googl
 - **Seasons**: pick a year (or All time) to see that year's Hall of fame, Most wins, Win rates and Rank changes. Winner lookup follows the season too.
 - **Hall of fame** podium for the most challenge wins.
 - **🔥 Hot streaks**: players who won a challenge in each of the last 2+ weeks. Their 🔥 next to their name glows brighter the longer the streak.
+- **🎯 Relative skill**: the top 10 on each path.
 - **Most wins** and **Win rates** (top 20). Hover a win-rate bar to see wins vs. entries.
 - **Winner lookup**:
   - **Stats:** weeks with a win, total wins, best week, longest win streak, triple crowns, close wins (won on the tiebreak) and Lead, Rhythm and Bass rivals (the player who was most often their closest match within the same rank on that path; click to highlight those weeks).
@@ -64,10 +79,10 @@ The whole app is one self-contained `index.html`, with no server. It loads Googl
 - **Player lookup**:
   - **Stats:** weeks played, first and latest week, active and best streak, play rate.
   - **Highest score** and **highest note streak** on any scoreboard challenge, with the song and week; click either to open it on the Scoreboard (on phones, the first tap shows the details).
-  - **Skill rating:** the second-best song rating they've scored 95% or better on in the last 6 months, on each path, with a year-by-year table. **Elo** ratings and ranks on each path too.
-  - **Medals:** perfect-attendance gem, 🏺 kintsugi gem once the perfect run is broken (the number is how many weeks they played without missing after joining), 💯 perfectionist medals (100% scores; the God one is the Perfect God medal), one per class in that class's gem colour (Beginner yellow, Intermediate green, Advanced blue, Masterclass purple, God red), counting every 100% score whatever the place, 𝄞 played guitar and 𝄢 played bass medals (weeks with at least one Lead or Rhythm score, or at least one Bass score, any level), ✅ completionist medal (weeks with a score on every challenge, every song on every path; a multi-week God challenge already played earlier in its run counts) and Lead, Rhythm and Bass completionist medals (every challenge on that one path), class gems (one for every class up to the highest reached, so Advanced also gives Beginner and Intermediate; dated by the first rank-up into that class when there is a record; gems are always collected in order, so a date later than a higher class's date is left off as a missing record), lunar-year medallions (zodiac animal, colored by element) and ⚡ play-streak bolts (2, 3, 4, 5, 10 … 50 weeks in a row) and yearly streak bolts (with that year's zodiac animal).
+  - **Skill rating:** the second-best song rating they've scored 95% or better on in the last 6 months, on each path, with a year-by-year table. Their **relative skill** level and rank on each path too.
+  - **Medals:** perfect-attendance gem, 🏺 kintsugi gem once the perfect run is broken (the number is how many weeks they played without missing after joining), 💯 perfectionist medals (100% scores; the God one is the Perfect God medal), one per class in that class's gem color (Beginner yellow, Intermediate green, Advanced blue, Masterclass purple, God red), counting every 100% score whatever the place, 𝄞 played guitar and 𝄢 played bass medals (weeks with at least one Lead or Rhythm score, or at least one Bass score, any level), ✅ completionist medal (weeks with a score on every challenge, every song on every path; a multi-week God challenge already played earlier in its run counts) and Lead, Rhythm and Bass completionist medals (every challenge on that one path), class gems (one for every class up to the highest reached, so Advanced also gives Beginner and Intermediate; dated by the first rank-up into that class when there is a record; gems are always collected in order, so a date later than a higher class's date is left off as a missing record), lunar-year medallions (zodiac animal, colored by element) and ⚡ play-streak bolts (2, 3, 4, 5, 10 … 50 weeks in a row) and yearly streak bolts (with that year's zodiac animal).
   - **Year filter:** click a year label to see that year's stats only.
-- **⚔️ Head-to-head:** pick any two players to see every challenge they both played and who finished higher (accuracy, then streak, then score): the overall record, who averaged higher accuracy, the record on each path with both Elo ratings, and their latest 10 challenges together. It starts with the player you looked up against the player they've shared the most challenges with in the past year.
+- **⚔️ Head-to-head:** pick any two players to see every challenge they both played and who finished higher (accuracy, then streak, then score): the overall record, who averaged higher accuracy, the record on each path with both players' relative skill, and their latest 10 challenges together. It starts with the player you looked up against the player they've shared the most challenges with in the past year.
 
 ### 🎙️ Hosts
 - **Year:** pick a year (or All time) at the top to see only that year in the Hall of fame, leaderboards, timeline, Week log and Host lookup.
@@ -81,7 +96,7 @@ The whole app is one self-contained `index.html`, with no server. It loads Googl
 
 ### 🎵 Songs
 - Songs in Most popular, Most replayed and the Band lookup table have an **Ignition** pill with the song's most recent Ignition4 link from the scoreboard sheet.
-- Official Rocksmith songs (on-disc and DLC) get a grey **Official** pill instead (hover: not available on Ignition), on the Songs page and Scoreboard cards. The list of official songs is `build/data/official.json`.
+- Official Rocksmith songs (on-disc and DLC) get a gray **Official** pill instead (hover: not available on Ignition), on the Songs page and Scoreboard cards. The list of official songs is `build/data/official.json`.
 - Most featured and most popular bands (different players in total, or players per challenge). Bands by difficulty, plus the easiest and toughest bands:
 
   | Level | Rating |
@@ -98,17 +113,8 @@ The whole app is one self-contained `index.html`, with no server. It loads Googl
 - **Most popular songs**: the songs the most players have posted a score on, or (Per challenge) the most players per challenge; hover to see who played each song, grouped by week.
 - **Most replayed songs**.
 
-### 📋 Scoreboard
-- An **Ignition** pill (download, comment and like icons) on each card links to the song on Ignition4 (CustomsForge), taken from the song title's link on the scoreboard sheet.
-- Lead, Rhythm and Bass boxes pick the path; click the selected path again to cycle its level (All → Beginner → Intermediate → Advanced → Masterclass → God → All). Bonus songs show with their level.
-- Every challenge card for weeks 440 onward, by path and level. **All cards** shows the whole week in Lead, Rhythm and Bass columns, with each class starting at the same height; **Your cards** (when logged in or highlighting a player) shows the cards in that player's own class on each path, played or not yet.
-- Each card shows the song's tuning. Admins, and that week's host, can click it to fix the tuning or set a capo.
-- Medals go only to eligible players. Players playing down are faded, renamed players show as *"as OldName"*, and rank-ups are tagged.
-- Click a song or band name to open it in Band lookup.
-- **Back to latest week** appears when you're on an older week.
-
 ### ❓ FAQ
-- Answers in five groups: how to play (joining, posting a score, when the week ends), the rules (classes, moving up or down, winners, FreeBirds, how songs are picked), using the site, the stats (wins, rankings, seasons, Elo, skill rating, player level, rivals, medals) and your profile.
+- Answers in five groups: how to play (joining, posting a score, when the week ends), the rules (classes, moving up or down, winners, FreeBirds, how songs are picked), using the site, the stats (wins, rankings, seasons, relative skill, skill rating, player level, rivals, medals) and your profile.
 
 ---
 
@@ -138,11 +144,11 @@ Class history is read from the font colors and sizes in the original Google Shee
 
 The site rebuilds itself from the **[scoreboard sheet](https://docs.google.com/spreadsheets/d/1WN-m8wF0lVkQ4cLWHBa009SkqDoPk0xN-C4-llcrXXs/edit)**:
 
-Two GitHub Actions do this (two more keep the forum banners up to date and back up the sheet). Each of the two downloads the sheet, rebuilds `index.html` and commits only if the data changed; GitHub Pages republishes a minute or two later.
+Two GitHub Actions do this; three more back up the sheet, check drafts and keep the forum banners up to date. Each of the two downloads the sheet, rebuilds `index.html` and commits only if the data changed; GitHub Pages republishes a minute or two later.
 
 | Action | When | What it re-reads |
 |---|---|---|
-| **Quick update (current week)** ([`quick-update.yml`](.github/workflows/quick-update.yml)) | Every hour | The 2 newest week tabs, plus `Schedule` and `PlayersList`. Older weeks come from the saved results in `build/data/cache/`. |
+| **Quick update (current week)** ([`quick-update.yml`](.github/workflows/quick-update.yml)) | Every hour | The 3 newest week tabs, plus `Schedule` and `PlayersList`. Older weeks come from the saved results in `build/data/cache/`. |
 | **Full rescan (whole sheet)** ([`full-rescan.yml`](.github/workflows/full-rescan.yml)) | Sundays | Every week tab, so corrections to older weeks show up. |
 | **Scoreboard sheet backup** ([`sheet-backup.yml`](.github/workflows/sheet-backup.yml)) | Sundays | The whole sheet, saved as a file. Each weekly copy is kept for 90 days (about the last 13 weeks) under that run on the Actions tab; the first copy of each year is also kept for good under *Releases*. |
 | **Check a draft** ([`site-check.yml`](.github/workflows/site-check.yml)) | Every push to a draft branch | Builds the page with the draft's code from the current sheet and checks it (below). Nothing is committed. |
@@ -152,7 +158,7 @@ The page's *Last updated* time is the last time either Action checked the sheet 
 
 Run either one by hand from **Actions → (pick one) → Run workflow**.
 
-Before an update goes live, `build/check_page.py` opens the new page in headless Chrome at computer and phone widths and opens every tab. If a tab is empty, the page's code hits an error (including one a section catches and logs), or two functions in the code share a name (the second would silently replace the first), the site keeps its last good page and the run is marked as failed, so GitHub emails you. A draft's check also compares every section with the live page and fails if one that has content there is gone, hidden or mostly empty in the draft.
+Before an update goes live, `build/check_page.py` opens the new page in headless Chrome at computer and phone widths and opens every tab. If a tab is empty, the page's code hits an error (including one a section catches and logs), or two functions in the code share a name (the second would silently replace the first), the site keeps its last good page and the run is marked as failed, so GitHub emails you. A draft's check also compares every section with the live page and fails if one that has content there is gone, hidden or mostly empty in the draft. Then `build/check_panels.py` opens the account panels signed in as an admin (against a stand-in database, so nothing real is read or changed), checks that text from the database can't run as code, and checks every tab and panel at phone widths (320, 360 and 390 pixels) for anything wider than the screen or text cut off.
 
 What it reads from the sheet (it must stay shared as *Anyone with the link can view*):
 
@@ -162,7 +168,7 @@ What it reads from the sheet (it must stay shared as *Anyone with the link can v
 | `PlayersList` | Lead / Rhythm / Bass classes. Every name on a scoreboard counts as a player, listed or not; brand-new names are listed in the build log in case one is a typo |
 | `Rodman´s Rankings` | The Rankings page |
 | `Schedule` | Week numbers, start dates and hosts, including upcoming bookings (*Week \| Start Date \| Host*) |
-| `PlayerLevel` | The Level tab (Rodman’s Player Level) |
+| `PlayerLevel` | The Level tab (Rodman's Player Level) |
 
 Song tunings and the *Songs Played* list come from the Song Selection List spreadsheet.
 
@@ -207,7 +213,7 @@ Players can log in with an emailed link (no password) and claim their player pro
 1. Create a free project at supabase.com.
 2. In **Authentication → URL Configuration**, set the Site URL (and a Redirect URL) to `https://drandgb.github.io/Rocksmith-Championship/`.
 3. In **Authentication → Emails → SMTP settings**, connect an email sender for the login emails.
-4. In **SQL Editor**, run `build/supabase/schema.sql`, then `admin_ratings.sql`, `rating_log.sql`, `claim_log.sql`, `claim_remove.sql` and `host_ratings.sql` from the same folder, in that order (ratings on a player's behalf, the Ratings log, the Claims log, the choices when removing a claim, and letting hosts rate for other players). The other files there each add one feature and can be run in any order after those: `admin_manage.sql` (adding admins, unlinking an email), `animals.sql`, `host_signups.sql`, `week_close.sql` (the week close countdown), `week_posts.sql` (the forum post links), `week_sheets.sql` (the scoreboard sheet links), `site_themes.sql` (the website theme schedule), `song_tags.sql`, `song_tunings.sql` (tuning fixes, capos and the Tuning log), `vote_log.sql` (the Difficulty ratings log), `banner_redraw.sql` (the Redraw all banners button), `improve_posted.sql` (which Big improvements messages were already copied), `learn_goals.sql` (the learning goals each player checks off), `chord_shapes.sql` (admins' fixes to the Learning goals chord pictures) and `player_rating_wins.sql`.
+4. In **SQL Editor**, run `build/supabase/schema.sql`, then `admin_ratings.sql`, `rating_log.sql`, `claim_log.sql`, `claim_remove.sql` and `host_ratings.sql` from the same folder, in that order (ratings on a player's behalf, the Ratings log, the Claims log, the choices when removing a claim, and letting hosts rate for other players). The other files there each add one feature and can be run in any order after those: `admin_manage.sql` (adding admins, unlinking an email), `animals.sql`, `host_signups.sql`, `week_close.sql` (the week close countdown), `week_posts.sql` (the forum post links), `week_sheets.sql` (the scoreboard sheet links), `site_themes.sql` (the website theme schedule), `song_tags.sql`, `song_tunings.sql` (tuning fixes, capos and the Tuning log), `vote_log.sql` (the Difficulty ratings log), `banner_redraw.sql` (the Redraw all banners button), `improve_posted.sql` (which Big improvements messages were already copied), `learn_goals.sql` (the learning goals each player checks off), `chord_shapes.sql` (admins' fixes to the Learning goals chord pictures), `bass_tabs.sql` (bass tabs, keys and scales for the Learning goals), `player_rating_wins.sql` (a player's own rating always wins over one a host gave for them), `check_dismiss.sql` (scoreboard check issues dismissed as not a real problem), `recruit_posts.sql` (the recruitment post links), `week_maker.sql` (each host's Week Maker settings and proposed week) and `host_runs.sql` (the Fetch & update log), then `host_runs_correct.sql` and `host_runs_more.sql` after it. `claim_log_backfill.sql` adds claims approved before the Claims log existed (once, after `claim_log.sql`).
 5. Put the project URL and the anon/publishable key into `SUPA_URL` and `SUPA_KEY` in `build/page/early.js` (both are public by design; never use the service_role key).
 6. Log in on the site once, then run the two lines at the bottom of `schema.sql` with your email to make yourself an admin. Admins approve or remove profile claims from the 👤 account dialog.
 

@@ -34,7 +34,7 @@ async function hostRunCall(action,signal,extra,onWait){let token="";
   // each run gets an id; the sheet's script keeps its answer under it, so if the connection drops while it runs (phones often drop long requests) the page asks for the answer instead
   const runId=/^(fetch|add|update|rescan|check|correct|manual)$/.test(action)?Date.now().toString(36)+Math.random().toString(36).slice(2,8):"";
   const post=(body,sig)=>fetch(FETCH_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body),signal:sig}).then(r=>r.json());
-  const cancelled={ok:false,cancelled:true,error:"Cancelled. If the sheet had already started the update, it will still finish."};
+  const cancelled={ok:false,cancelled:true,error:"Canceled. If the sheet had already started the update, it will still finish."};
   try{const {data}=await ACCT.sb.auth.getSession(); token=data&&data.session&&data.session.access_token; if(!token)throw new Error("You're not logged in.");
     // (a plain-text body, so the browser sends it straight to the script without a separate permission request)
     return await post(Object.assign({},extra||{},{action,token},runId?{runId}:{},{byPlayer:ACCT.claim&&ACCT.claim.status==="approved"?ACCT.claim.player:null}),signal)}catch(x){if(x&&x.name==="AbortError")return cancelled;
@@ -225,7 +225,7 @@ function acctDraw(msg,err){
 // Admin and Host tabs: each section's orange title hides or shows what's under it (like This Week's download box), remembered on this device
 const ADM_FOLD="rs-admfold", admFolds=()=>{try{return JSON.parse(lsGet(ADM_FOLD)||"[]")}catch(e){return []}};
 function admFold(root){const F=admFolds(); root.querySelectorAll(".acctsec>h3:first-of-type").forEach(h=>{
-  // a list or grey note in the title moves to its own line under it, so it folds with the section and the arrow follows the title
+  // a list or gray note in the title moves to its own line under it, so it folds with the section and the arrow follows the title
   const xs=[...h.children].filter(c=>!c.classList.contains("dlarw")&&!c.classList.contains("nbadge")&&/^(SELECT|SMALL|SPAN|BUTTON)$/.test(c.tagName));   // (count badges stay in the title)
   if(xs.length){const box=document.createElement("div"); box.className="admfoldx"; xs.forEach(c=>box.appendChild(c)); h.after(box); h.lastChild&&h.lastChild.nodeType===3&&(h.lastChild.textContent=h.lastChild.textContent.replace(/\s+$/,""))}
   const t=(h.dataset.fold=h.dataset.fold||h.textContent.replace(/[▾▸]/g,"").trim()), off=F.includes(t);
@@ -406,7 +406,7 @@ if(!/[?&](banner|mlpre)\b/.test(location.search)&&history.pushState){
     return st}
   {const m=/^#([a-z]+)\/(.+)$/.exec(location.hash); const st=m&&hashState(m); if(st)restore(st)}
   try{const st=state(); history.replaceState({...st,y:scrollY},"",location.hash?hashOf(st):location.pathname+location.search)}catch(e){}
-  // the first profile is drawn before the Elo and skill-rating code has loaded, so its charts are missing: draw it again now
+  // the first profile is drawn before the rating and skill-rating code has loaded, so its charts are missing: draw it again now
   {const n=$("pq").value.trim(); if(n&&byName[n]&&!$("pcard").querySelector(".elochart"))showPlayer(n)}
   NAV.ready=true;
 }

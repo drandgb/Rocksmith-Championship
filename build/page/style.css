@@ -691,7 +691,7 @@ a.dl svg,.offpill svg{width:11px;height:11px}
 .elocol{border:1px solid var(--line);border-top:3px solid var(--pc);border-radius:10px;padding:10px 12px;background:var(--panel2);min-width:0}.elocol h3{margin:0 0 6px;font:800 .78rem var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--pc)}
 .elocol ol{list-style:none;margin:0;padding:0}.elocol li{display:grid;grid-template-columns:22px minmax(0,1fr) auto 48px;gap:6px;align-items:center;padding:5px 0;border-top:1px solid var(--line);font-size:.88rem}.elocol li:first-child{border-top:0}
 span.hrdn{color:var(--s-red)!important}small.eloin{color:var(--s-green)!important}   /* a skill rating drop: red */
-#tw-elo small.slip,.nwelo small.slip,span.slip{color:var(--s-red)}   /* an Elo rank drop: red */
+#tw-elo small.slip,.nwelo small.slip,span.slip{color:var(--s-red)}   /* a rating rank drop: red */
 #tw-elo .elocol li{grid-template-columns:minmax(0,1fr) auto 48px 46px}
 .elocol .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}.elocol .er{color:var(--muted);font-family:var(--f-mono);font-size:.78rem}.elocol .ev{text-align:right;font:800 1rem var(--f-display)}
 .elocol li.top .nm{font-weight:800}.elocol li.top .ev{color:#ffd95e}.elocol li.inactive{opacity:.6}
@@ -915,7 +915,7 @@ html.acctwait body{visibility:hidden}html.acctwait{background:var(--bg)}html.acc
 .golink:hover{color:var(--accent)}
 .golinks{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .plead:empty{display:none}
-/* first weeks: a newcomer's progress and next steps on their profile (same look as the Elo and skill-rating rows) */
+/* first weeks: a newcomer's progress and next steps on their profile (same look as the rating and skill-rating rows) */
 .fwl li{grid-template-columns:18px minmax(0,1fr) auto;border-left-color:var(--line)}.fwl li.done{border-left-color:var(--s-green)}
 .fwl .fwk{font-weight:900;font-size:.8rem;color:var(--muted)}.fwl li.done .fwk{color:var(--s-green)}.fwl .fwt{font-weight:700}.fwl li.done .fwt{color:var(--muted);font-weight:600}.fwl .nwr{font-size:.8rem;color:var(--muted)}
 .fwtab td{cursor:default}.fwtab .fwof{font:600 .72rem var(--f-body);color:var(--muted)}.fwtab td .fwok{color:var(--s-green)}.fwtab td b.hry-eq{color:var(--muted)}
@@ -1664,7 +1664,7 @@ footer{color:var(--dim);font-size:.78rem;border-top:1px solid var(--line);paddin
 .bn .bn-stripe{position:absolute;left:16px;right:16px;bottom:6px;height:2px;display:flex;gap:4px}.bn .bn-stripe i{flex:1;border-radius:3px}
 .bn .bn-top{display:flex;gap:14px;align-items:stretch;height:40px}
 .bn .bn-who{width:170px;flex:none;display:flex;flex-direction:column;justify-content:space-between}
-/* anniversary week: "Celebrating N years 🍰" on a tab hanging from the top edge, centred over the name block (no room taken from the name) */
+/* anniversary week: "Celebrating N years 🍰" on a tab hanging from the top edge, centered over the name block (no room taken from the name) */
 .bn .bn-cake{position:absolute;top:0;left:101px;transform:translateX(-50%);white-space:nowrap;z-index:2;display:inline-flex;align-items:center;gap:4px;height:16px;padding:0 9px;border-radius:0 0 7px 7px;font:800 10px/16px var(--f-display);letter-spacing:.05em;text-transform:uppercase;color:#ffffff;background:#2a9fe6;box-shadow:0 1px 4px rgba(40,160,230,.4)}
 .bn .bn-cake>*{display:block;line-height:16px}
 .bn .bn-gold{background:linear-gradient(180deg,#fff6c8 0%,#ffd86b 30%,#e9a826 62%,#b9761a 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 4px rgba(255,200,80,.5)) drop-shadow(0 1px 0 rgba(120,70,10,.7))}
@@ -1689,7 +1689,7 @@ footer{color:var(--dim);font-size:.78rem;border-top:1px solid var(--line);paddin
 .bn .bn-tags{display:flex;gap:6px;align-items:stretch}
 .bn .bn-tg{flex:1;display:flex;align-items:baseline;justify-content:center;padding-top:1.9px!important;padding-bottom:.1px!important;gap:4px;font:700 10.5px/1 var(--f-display);letter-spacing:.06em;color:#8b93a7;border:1px solid #2c4155;background:#142231;border-radius:6px;padding:1px 0}
 .bn .bn-tg b{font:800 14px/1 var(--f-display)}
-.bn .bn-tg[style*="--pc"]{color:var(--pc)}   /* the L R B letters in their path colours, as on the level boxes */
+.bn .bn-tg[style*="--pc"]{color:var(--pc)}   /* the L R B letters in their path colors, as on the level boxes */
 .bn .bn-stats{flex:1;display:grid;grid-template-columns:.9fr .9fr 1fr 1fr 1fr;gap:5px}
 .bn .bn-st{background:rgba(255,255,255,.035);border:1px solid #2c4155;border-radius:8px;padding:3.5px 6px .5px;min-width:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
 .bn .bn-st small{display:block;font:700 9.5px/1 var(--f-display);letter-spacing:.06em;white-space:nowrap;color:#8b93a7;text-transform:uppercase}
@@ -1771,7 +1771,7 @@ button.chcell:hover::after{content:"";width:60%;aspect-ratio:1;border-radius:50%
 /* and the #1/#2/#3 place tags at one height too, lifted clear of the medals' faces */
 .bn .bn-medrow .bn-first{top:-11px}
 .bn .bn-medrow .medal-m.diamond>.bn-first{translate:0 8.4px}.bn .bn-medrow .medal-m.cup>.bn-first{translate:0 -2.1px}
-/* god diamonds are wider than the other medals: pull them in by the difference so every medal's centre is evenly spaced */
+/* god diamonds are wider than the other medals: pull them in by the difference so every medal's center is evenly spaced */
 .bn .bn-meds .medal-m.diamond{margin-left:-6px;margin-right:-2px}.bn .bn-meds .medal-m.diamond .bn-first{left:-2px}.bn .bn-medrow{padding-left:6px}   /* the place badge sits the same distance from every medal's edge, and the first one clears the banner's rounded corner */
 .bn .bn-meds:has(> .medal-m.diamond:first-child){padding-left:11px}
 .bn .bn-first{position:absolute;left:-8px;top:-6px;z-index:2;font:800 10px/14px var(--f-display);padding:0 3px;border-radius:6px;background:linear-gradient(180deg,#ffe28a,#f5c84a);color:#2a1a02}

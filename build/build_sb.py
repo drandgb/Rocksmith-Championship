@@ -72,7 +72,7 @@ for wk,ch in raw.items():
             if e[0].strip() in DROP: continue
             d_=0
             if OLD:
-                # before week 440: a dimmed name (small or grey) is playing down, a starred name in normal type is playing
+                # before week 440: a dimmed name (small or gray) is playing down, a starred name in normal type is playing
                 # up; weeks 2-27 don't mark it at all
                 f=fl[k] if k<len(fl) and fl[k][0]==e[0].strip() else None
                 dim=bool(f and ((f[3] is not None and f[3]<10) or f[1] in ('FF666666','FF434343','FF999999')))

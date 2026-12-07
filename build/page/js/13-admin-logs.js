@@ -9,7 +9,7 @@ function typoSection(H){
   // (each issue also gets a pill to open its week in the React app, for hosts and admins)
   const row=(k,x,body)=>{const key=tyKey(k,x), D=TY_DIS&&TY_DIS[key], id=Object.keys(TY_DATA).length+1+"", rw=x.w||(x.forms&&Math.max(...x.forms.map(f=>f.last||0)))||null;
     if(disOn)TY_DATA[id]={key,kind:k,week:x.w||(x.forms&&Math.max(...x.forms.map(f=>f.last||0)))||null,label:plain(body).slice(0,400)};
-    return `<li class="${isNew(x)&&!D?"tynew":""}${D?" tydis":""}">${isNew(x)&&!D?'<span class="tytag">new</span>':""}${D?`<span class="tytag tydtag">dismissed</span>`:""}${body}${D?` <small class="dim">· by ${esc(D.by_player||"an admin")}, ${esc(new Date(D.at).toLocaleDateString())}</small>`:""}${disOn?` <button type="button" class="tydbtn" data-tydis="${id}" title="${D?"Show this issue again":"Not a real problem: grey it out and stop counting it"}">${D?"Restore":"Dismiss"}</button>`:""}${rw&&reactOk()?` <a class="dl tyreact" href="${reactUrl(rw)}" target="_blank" rel="noopener" title="Open Week ${rw} in the Score Assistant (React app)">⚛ React app</a>`:""}</li>`};
+    return `<li class="${isNew(x)&&!D?"tynew":""}${D?" tydis":""}">${isNew(x)&&!D?'<span class="tytag">new</span>':""}${D?`<span class="tytag tydtag">dismissed</span>`:""}${body}${D?` <small class="dim">· by ${esc(D.by_player||"an admin")}, ${esc(new Date(D.at).toLocaleDateString())}</small>`:""}${disOn?` <button type="button" class="tydbtn" data-tydis="${id}" title="${D?"Show this issue again":"Not a real problem: gray it out and stop counting it"}">${D?"Restore":"Dismiss"}</button>`:""}${rw&&reactOk()?` <a class="dl tyreact" href="${reactUrl(rw)}" target="_blank" rel="noopener" title="Open Week ${rw} in the Score Assistant (React app)">⚛ React app</a>`:""}</li>`};
   const forms=x=>x.forms.map(f=>`“${esc(f.t)}”${f.n?` <small>${f.n}×, last Week ${f.last}</small>`:""}`).join(" vs ");
   const G=[["big","Placeholder score","Nine digits counting 1 to 9 (like 912,345,678), not a real score",x=>`${card(x)} · <b>${esc(x.n)}</b> · ${esc(x.note)} · ${esc(x.song)}`],
     ["year","Score looks like a year","A score from 1950 to next year is probably the song's release year recorded by mistake",x=>`${card(x)} · <b>${esc(x.n)}</b> · ${esc(x.note)} · ${esc(x.song)}`],
@@ -293,7 +293,7 @@ function wrapData(n,y){const k=String(n).toLowerCase(), all=(sbIx().ent[k]||[]).
   D.path=[0,1,2].sort((a,b)=>D.paths[b]-D.paths[a])[0];
   // longest run of weeks in a row within the year
   const p=byName[n]||PLAYERS.find(q=>q[0].toLowerCase()===k); if(p){const b=presOf(p); let run=0; WEEKS.forEach(w=>{if(w[0]<PRES_START||!wrapWk(w[0],y))return; if(b[w[0]-PRES_START]==="1"){run++; D.run=Math.max(D.run||0,run)}else run=0})}
-  // Elo over the year on each path
+  // the head-to-head rating over the year on each path
   try{eloBuild(); const ek=eloKey(n), ws=WEEKS.filter(w=>wrapWk(w[0],y)).map(w=>w[0]), a=ws[0], b=Math.min(ws[ws.length-1],ELO_DONE);
     D.elo=[0,1,2].map(pi=>{const x1=eloAt(pi,ek,b), x0=eloAt(pi,ek,a-1); return x1&&x1[0]>=a?{pi,v:x1[1],d:x0?x1[1]-x0[1]:null}:null}).filter(Boolean)}catch(e){D.elo=[]}
   // biggest rival: the player who was your closest match (on Lead, Rhythm or Bass) in the most different weeks, medal or
@@ -515,7 +515,7 @@ function acctThisWeek(n,part){ part=part||ACCT.twPart||"me";
       return g?`<div class="haulbox celestial" data-tip="Gold God winner last week">${celCorners()}${inner}</div>`:inner})():`<p class="dim">No new medals last week.</p>`}</div>`;
   if(part==="week")return `    <div class="acctsec acctriv"><h3>This week's rivals</h3>${riv||`<p class="dim">No rivals this week yet.</p>`}</div>${ywPast(n)}
     <div class="acctsec"><h3>This week's scoreboard <small>Week ${w}</small></h3>${sb.length?`<ul class="alist">${sb.join("")}</ul>`:`<p class="dim">No scoreboard for this week yet.</p>`}</div>`;   // the scoreboard comes last in Your week
-  // (the Elo and skill-rating charts aren't repeated here: they're in the profile section further down)
+  // (the rating and skill-rating charts aren't repeated here: they're in the profile section further down)
   return HAUL+(()=>{try{return seasonStanding(n)}catch(e){return ""}})()+`
     <div class="acctsec"><h3>${RKc===RK_SHEET?"Rodman's Rankings":"Rankings"} ${RKc.weeks?`<small>Weeks ${esc(RKc.weeks)}</small>`:""}</h3>${RKc===RK_SHEET?"":`<p class="dim" style="margin:-4px 0 8px">Worked out by the site from the latest 10 weeks · may differ from Rodman's official rankings (Weeks ${esc(RK_SHEET.weeks)})</p>`}${rk.length?`<ul class="alist rkpts">${rk.join("")}</ul>`:`<p class="dim">Not ranked right now.</p>`}<div class="row"><button type="button" class="btn ghost" data-goview="rankings">Open Rodman's Rankings ›</button></div></div>`;
 }
