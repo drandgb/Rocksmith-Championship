@@ -8389,7 +8389,15 @@ function sslNote(){const i=SB.ssl||{}; return `The song names in the scoreboard 
 // bonus songs (not for God of…; left out on a path when 1 in 4 or more of its last 4 bonus trophies went unclaimed), and an
 // optional God of… song when one isn't in progress. The favorites, options and proposal are saved per account (week_maker.sql),
 // so the same proposal shows on every device until 🔀 suggests another.
-var WM_DATA=__WEEKMAKER__;
+// the Song Selection List data (about 1 MB) is in weekmaker.json next to the page, loaded only when a host opens the Week Maker;
+// WM_DATA_V is its fingerprint ("" when the build had none), so a new copy is fetched whenever it changes
+var WM_DATA=null, WM_DATA_V="__WMVER__", WM_DATA_ST=null;   // WM_DATA_ST: null, "loading" or "failed"
+function wmDataLoad(){if(WM_DATA||!WM_DATA_V||WM_DATA_ST)return;   // after a failure, only "Try again" loads it again
+  WM_DATA_ST="loading";
+  fetch("weekmaker.json?v="+WM_DATA_V).then(r=>r.ok?r.json():Promise.reject(new Error("HTTP "+r.status)))
+    .then(d=>{WM_DATA=d; WM_DATA_ST=null}).catch(e=>{console.error(e); WM_DATA_ST="failed"})
+    .finally(()=>{if(typeof ACCT!=="undefined"&&ACCT.tab==="wm")acctDraw()})}
+document.addEventListener("click",e=>{if(!e.target.closest("[data-wmdataretry]"))return; WM_DATA_ST=null; wmDataLoad(); acctDraw()});
 let WM=null, WM_RJ=null;
 const WM_CLS={B:"Beginner",I:"Intermediate",A:"Advanced",M:"Masterclass",G:"God of…"}, WM_CC={B:"var(--t-beg)",I:"var(--t-int)",A:"var(--t-adv)",M:"var(--t-mas)",G:"var(--t-god)"};
 const wmCls=r=>r==null?null:r>=10?"G":r>=8?"M":r>=6?"A":r>=4?"I":"B";
@@ -8860,7 +8868,8 @@ function wmAddPick(k,pi,cls,kind){const P=WM.prop; if(!P)return; const x=wmPool(
   [...new Set(f.map(q=>wmCls(x.r[q])))].forEach(c=>P.slots.push({cls:c,kind,paths:f.filter(q=>wmCls(x.r[q])===c),a:x.a,t:x.t,au:x.au,r:x.r,te:x.te,te2:x.te2||"",ln:x.ln||"",lp:x.lp,sp:x.sp}));
   P.none=(P.none||[]).filter(m=>!(m.kind===kind&&f.some(q=>m.pi===q&&m.cls===wmCls(x.r[q]))))}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-wmaddp]"); if(!b||!WM||WM.busy)return; const [k,pi,cls,kind]=b.dataset.wmaddp.split("|"); wmAddPick(k,+pi,cls,kind); WM_RJ=null; wmSave(); acctDraw()});
-function wmSection(){if(!WM_DATA||!(WM_DATA.songs||[]).length)return `<div class="acctsec"><h3>Week Maker</h3><p class="dim">The Song Selection List hasn't been read yet. It's read on the next site update.</p></div>`;
+function wmSection(){if(!WM_DATA&&WM_DATA_V){wmDataLoad(); return WM_DATA_ST==="failed"?`<div class="acctsec"><h3>Week Maker</h3><p class="dim">The Song Selection List couldn't be loaded.</p><div class="row"><button type="button" class="btn small" data-wmdataretry>Try again</button></div></div>`:`<div class="acctsec"><h3>Week Maker</h3><p class="dim">Loading the Song Selection List…</p></div>`}
+  if(!WM_DATA||!(WM_DATA.songs||[]).length)return `<div class="acctsec"><h3>Week Maker</h3><p class="dim">The Song Selection List hasn't been read yet. It's read on the next site update.</p></div>`;
   wmLoad(); if(!WM||WM.busy)return `<div class="acctsec"><h3>Week Maker</h3><p class="dim">Loading…</p></div>`;
   if(!ACCT.rows)try{acctLoadWeek().then(()=>{if(ACCT.tab==="wm")acctDraw()})}catch(e){}
   const P=wmCurrent(), conf=wmConf(), fav=new Set((WM.favs||[]).map(x=>x.toLowerCase())), god=wmGodOn(), tune=(s,pi)=>{try{return tuneOf(`${s.a} - ${s.t}`,pi)}catch(e){return ""}};
@@ -10381,7 +10390,7 @@ function acctDraw(msg,err){
     <div class="acctsec"><h3>Got a code?</h3><p class="dim">Opened the email on another device? Type the code from the email here to log in on this one. Make sure your email is filled in above first.</p><input id="acctcode" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="Code from the email"><div class="row"><button type="button" class="btn ghost" data-acct="code">Log in with code</button></div></div>`;return}
   const pendN=ACCT.admin?ACCT.claims.filter(c=>c.status==="pending").length:0;
   if(!ACCT.admin&&ACCT.tab==="admin")ACCT.tab="me";
-  if(ACCT.tab==="host"&&!hostTab())ACCT.tab=ACCT.admin?"admin":"me"; if(ACCT.tab==="wm"&&!wmTab())ACCT.tab="me";
+  if(ACCT.tab==="host"&&!hostTab())ACCT.tab=ACCT.admin?"admin":"me"; if(ACCT.tab==="wm"&&!wmTab())ACCT.tab="me"; try{if(wmTab())wmDataLoad()}catch(e){}   // hosts: start loading the Week Maker's data before its tab is opened
   if(ACCT.tab==="banner"&&!(ACCT.claim&&ACCT.claim.status==="approved"))ACCT.tab="me";
   // tabs: Your profile, Manage account, and (for admins) Admin with a badge for claims waiting
   const tb=(k,label)=>`<button type="button" role="tab" data-accttab="${k}" aria-selected="${ACCT.tab===k}">${label}</button>`;
