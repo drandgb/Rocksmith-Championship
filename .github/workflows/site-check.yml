@@ -3,6 +3,8 @@ name: Check a draft
 # Every push to a draft branch: build the page from the current scoreboard sheet with the draft's code, then open
 # every tab in headless Chrome (on a computer and a phone) and fail if a tab is empty, the code hits an error or two
 # functions share a name, or a section that has content on the live page is gone, hidden or mostly empty in the draft.
+# Then open the account panels signed in as an admin (against a stand-in database), check that database text can't run
+# as code, and check every tab and panel at phone widths for anything wider than the screen or text cut off.
 # Also fail if the draft has anything private in it (secret keys, passwords, email addresses).
 # Nothing is committed. Main is checked by the site updates themselves, which keep the last good page if a check fails.
 on:
@@ -42,3 +44,6 @@ jobs:
           git fetch -q --depth=1 origin main
           git show origin/main:index.html > _live.html
           python3 build/check_page.py _check.html --compare _live.html
+
+      - name: Check the account panels, escaping and phone layouts
+        run: python3 build/check_panels.py _check.html
