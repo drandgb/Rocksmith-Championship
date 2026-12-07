@@ -29,6 +29,8 @@ python3 build_yearend.py || echo "yearend: skipped"
 python3 build_level.py || echo "level: skipped"
 # when the sheet was last edited: sent by the sheet's updateWebsite script; kept in the cache between runs
 if [[ "${SHEET_EDITED:-}" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:.]+Z$ ]]; then printf '"%s"' "$SHEET_EDITED" > cache/sheet_edited.json; fi
+# the page's fonts, saved next to it once (fonts/), so visitors don't load them from Google
+python3 fonts.py "$(dirname "${OUT:-../../index.html}")/fonts" || echo "fonts: skipped"
 OUT="${OUT:-../../index.html}" python3 render.py
 # medal leaders: count them once in headless Chrome from the page just built, then build the page again with them
 rm -f ml_pre.json
