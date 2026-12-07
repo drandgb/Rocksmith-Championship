@@ -16,6 +16,12 @@ for key, f in [("__WEEKS__", "weeks.json"), ("__PLAYERS__", "players.json"), ("_
 out = os.environ.get("OUT", "../../index.html")
 now = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
 prev = open(out).read() if os.path.exists(out) else ""
+# the Week Maker's data goes in its own file next to the page, loaded only by hosts; the page gets its fingerprint
+wm_v = ""
+if os.path.exists("weekmaker.json"):
+    wm = open("weekmaker.json", "rb").read()
+    if wm.strip() not in (b"", b"null"):
+        wm_v = h(wm); open(os.path.join(os.path.dirname(out) or ".", "weekmaker.json"), "wb").write(wm)
 pm = lambda pat: (re.search(pat, prev) or [None, ""])[1]
 p_sc, p_cv, p_built = pm(r'data-sc="([^"]*)"'), pm(r'data-cv="([^"]*)"'), pm(r'id="builtat" data-iso="([^"]*)"')
 site_iso = now if p_cv != cv else (pm(r'id="siteat" data-iso="([^"]*)"') or p_built or now)
@@ -28,7 +34,7 @@ t = (t.replace("__SITE_ISO__", site_iso).replace("__SITE_DAY__", day(site_iso))
       .replace("__BUILT_ISO__", now)
       .replace("__SHEET_EDITED__", (json.load(open("cache/sheet_edited.json")) if os.path.exists("cache/sheet_edited.json") else ""))
       .replace("__TUNINGS__", open("tunings.json").read() if os.path.exists("tunings.json") else "{}")
-      .replace("__WEEKMAKER__", open("weekmaker.json").read() if os.path.exists("weekmaker.json") else "null")
+      .replace("__WMVER__", wm_v)
       .replace("__YEAREND__", open("yearend.json").read() if os.path.exists("yearend.json") else "[]")
       .replace("__PLNEW__", open("plist_new.json").read() if os.path.exists("plist_new.json") else "{}")
       .replace("__PLMISS__", open("plist_miss.json").read() if os.path.exists("plist_miss.json") else "[]")
