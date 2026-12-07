@@ -58,7 +58,9 @@ document.addEventListener("keydown",e=>{const i=e.target.closest&&e.target.close
   if(e.key==="Escape"&&!l.hidden){e.preventDefault(); l.hidden=true; return}
   if(e.key==="Enter"){e.preventDefault(); if(!l.hidden&&k>=0){i.value=vis[k].dataset.tunopt; l.hidden=true; return} ed.querySelector("[data-tunsave]").click()}});
 function tuneFixGot(rows){if(!Array.isArray(rows))return; const m={}; rows.forEach(r=>m[r.song+"|"+r.path]={t:r.tuning,by:r.set_by,c:r.capo||0}); TUNE_FIX=m; try{localStorage.setItem("rsc-tunefix",JSON.stringify(m))}catch(e){}
-  try{sbRender()}catch(e){console.error(e)} try{if(!$("view-songs").hidden)renderSongLookup()}catch(e){}}
+  try{sbRenderSoon()}catch(e){console.error(e)} try{if(!$("view-songs").hidden)renderSongLookup()}catch(e){}}
+// the Scoreboard drawn again now if it's open, else the next time it's opened (a hidden redraw at load cost a slow phone ¼ s)
+function sbRenderSoon(){if($("view-scores").hidden)window.__sbStale=true; else sbRender()}
 if(TUNE_EARLY)TUNE_EARLY.then(tuneFixGot);
 var LEVEL=__LEVEL__;   // Rodman's PlayerLevel tab (build_level.py)
 var YEAREND=__YEAREND__;   // year-end Rodman's Rankings (build_yearend.py)

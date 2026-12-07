@@ -233,7 +233,7 @@ function activitySection(){const A=ACTIVITY; if(!A||!A.n)return "";
      [300,1200,2500].forEach(t=>setTimeout(()=>{if(!moved&&Math.abs(scrollY-st.y)>40)scrollTo(0,st.y)},t))}}catch(e){}
  setInterval(check,60000); document.addEventListener("visibilitychange",()=>{if(!document.hidden)check()});
  if(SW_ON)setTimeout(check,2000);}   // opened from the saved copy: look for anything newer straight away
-try{sbRender()}catch(e){console.error(e)}   // draw the Scoreboard again now the week log is here, for the NEW tags
+try{sbRenderSoon()}catch(e){console.error(e)}   // draw the Scoreboard again now the week log is here, for the NEW tags (when it's open)
 const ywKey=n=>"rsc-passed-seen-"+n.toLowerCase();
 function ywSeen(n){try{return +localStorage.getItem(ywKey(n))||0}catch(e){return 0}}
 // every time this player was passed this week and last week, newest first

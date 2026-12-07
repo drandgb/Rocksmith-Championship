@@ -99,7 +99,8 @@ function renderThisWeek(){try{twWrapTop()}catch(e){}
   const tipB=back.length?`Back from a break:\n`+back.map(b=>`${b.n} (last played Week ${b.prev})`).join(", "):"Nobody back from a break";
   const tipN=fresh.length?`New this week:\n`+abc(fresh).join(", "):"No new players";
   $("tw-stats").innerHTML=`<span data-tip="${esc(tipP)}" data-tiph="${esc(tipPh)}"><b>${names.length}</b> player${names.length===1?"":"s"}${live?" so far":""}</span>${ents.length?`<span data-tip="${esc(tipE)}"><b>${ents.length}</b> entries</span>`:""}<span data-tip="${esc(tipB)}"><b>${back.length}</b> back</span><span data-tip="${esc(tipN)}"><b>${fresh.length}</b> new</span>${hol}`;
-  try{const h=twSeason(w,live); $("tw-seas").innerHTML=h; $("tw-seas").hidden=!h}catch(e){$("tw-seas").hidden=true}
+  // (just after the page shows: it needs the week bookkeeping, a sixth of a second on a slow phone; only if the week hasn't changed since)
+  setTimeout(()=>{if(twWeek!==w)return; try{const h=twSeason(w,live); $("tw-seas").innerHTML=h; $("tw-seas").hidden=!h}catch(e){$("tw-seas").hidden=true}},0);
   {const html=!live&&w<=DATA_WEEK?twWinnersPost(w):""; $("tw-winsec").hidden=!html; $("tw-winpost").innerHTML=html;}
   // lists
   $("tw-back-sub").textContent=`Played week ${w} after missing week ${w-1}`;
@@ -443,7 +444,7 @@ async function acctLoadWeek(){
     if(!best[id]||String(v.updated_at)>String(best[id].t))best[id]={k,p:v.player,r:+v.rating,t:v.updated_at,o:v.own};
   });
   const S={}; Object.values(best).forEach(x=>(S[x.k]=S[x.k]||[]).push({p:x.p,r:x.r,o:x.o,t:x.t}));
-  ACCT.songs=S; ACCT.mine=mine; ACCT.rows=rows; ACCT.voters=voters; sbRender();
+  ACCT.songs=S; ACCT.mine=mine; ACCT.rows=rows; ACCT.voters=voters; sbRenderSoon();
   {const t=document.querySelector(".acctdlg #hltext"), h=t&&t.closest(".hlbox"); if(h)h.outerHTML=hlSection()}   // the highlights thank the voters (only the Weekly highlights box: other boxes share its look, like the Friday post)
   if($("acct").open&&(ACCT.tab==="host"||ACCT.tab==="admin"))admRateRedraw();
   if($("acct").open&&ACCT.tab==="week"&&!ACCT.rateDrawn){ACCT.rateDrawn=true; try{acctDraw()}catch(e){console.error(e)}}

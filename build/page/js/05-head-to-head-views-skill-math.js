@@ -241,6 +241,7 @@ function showView(v){
   if(v==="thisweek"&&window.__twReady)renderThisWeek();
   if(v==="winners"||v==="players"||v==="hosting")setTimeout(()=>mlEnsure(v==="winners"?"win":v==="players"?"player":"host"),50);
   if(v==="songs"&&window.__songsStale){window.__songsStale=false; renderSongs()} // player ratings arrived while another page was open
+  if(v==="scores"&&window.__sbStale){window.__sbStale=false; sbRender()} // tunings or ratings arrived while another page was open
   if(v==="hosting"){renderUpcoming(); if(!logScrolled)requestAnimationFrame(scrollLogToCurrent)}
 }
 $("tabrow").addEventListener("scroll",tabEdges,{passive:true}); addEventListener("resize",tabEdges);
