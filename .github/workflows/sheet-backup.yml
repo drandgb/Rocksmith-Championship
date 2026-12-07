@@ -1,9 +1,14 @@
-name: Scoreboard sheet backup
+name: Scoreboard sheet and ratings backup
 
 on:
   schedule:
     - cron: "17 8 * * 0"     # Sundays 08:17 UTC, after the week closes (Saturday 9 pm CET) and after the full rescan
   workflow_dispatch:
+    inputs:
+      test:
+        description: "Test run: make both files but don't add them to the yearly copy"
+        type: boolean
+        default: false
 
 permissions:
   contents: write            # for the yearly copy (a release)
@@ -12,6 +17,8 @@ jobs:
   backup:
     runs-on: ubuntu-24.04
     steps:
+      - uses: actions/checkout@v7
+
       - name: Download the whole sheet
         id: dl
         env:
@@ -24,6 +31,14 @@ jobs:
           echo "Backed up $(du -h "$f" | cut -f1)"
           echo "file=$f" >> "$GITHUB_OUTPUT"
 
+      # every song rating and the approved claims, from the database's public views (build/backup_ratings.py)
+      - name: Save the song ratings
+        id: rt
+        run: |
+          f="song-ratings-$(date -u +%F).json"
+          python3 build/backup_ratings.py "$f"
+          echo "file=$f" >> "$GITHUB_OUTPUT"
+
       # weekly copy: kept for 90 days (GitHub's longest), so there are always about the last 13 weeks
       - name: Keep this week's copy
         uses: actions/upload-artifact@v7
@@ -33,17 +48,30 @@ jobs:
           retention-days: 90
           compression-level: 0
 
+      - name: Keep this week's ratings
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.rt.outputs.file }}
+          path: ${{ steps.rt.outputs.file }}
+          retention-days: 90
+
       # yearly copy: the first backup of each year is also saved as a release, which never expires
+      # (the ratings are added to this year's release if it was made before they were backed up)
       - name: Keep the first copy of the year
+        if: ${{ !inputs.test }}
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
         run: |
           y=$(date -u +%Y)
           if gh release view "sheet-backup-$y" --repo "$REPO" >/dev/null 2>&1; then
-            echo "This year's copy is already saved."
+            if gh release view "sheet-backup-$y" --repo "$REPO" --json assets --jq '.assets[].name' | grep -q '^song-ratings-'; then
+              echo "This year's copies are already saved."
+            else
+              gh release upload "sheet-backup-$y" "${{ steps.rt.outputs.file }}" --repo "$REPO" && echo "Added the ratings to this year's copy."
+            fi
           else
-            gh release create "sheet-backup-$y" "${{ steps.dl.outputs.file }}" --repo "$REPO" --target main --latest=false \
-              --title "Scoreboard sheet backup $y" \
-              --notes "A full copy of the championship scoreboard sheet, saved automatically from the first weekly backup of $y."
+            gh release create "sheet-backup-$y" "${{ steps.dl.outputs.file }}" "${{ steps.rt.outputs.file }}" --repo "$REPO" --target main --latest=false \
+              --title "Scoreboard sheet and ratings backup $y" \
+              --notes "A full copy of the championship scoreboard sheet and every song rating, saved automatically from the first weekly backup of $y."
           fi

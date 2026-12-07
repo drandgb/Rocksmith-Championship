@@ -144,13 +144,13 @@ Class history is read from the font colors and sizes in the original Google Shee
 
 The site rebuilds itself from the **[scoreboard sheet](https://docs.google.com/spreadsheets/d/1WN-m8wF0lVkQ4cLWHBa009SkqDoPk0xN-C4-llcrXXs/edit)**:
 
-Two GitHub Actions do this; three more back up the sheet, check drafts and keep the forum banners up to date. Each of the two downloads the sheet, rebuilds `index.html` and commits only if the data changed; GitHub Pages republishes a minute or two later.
+Two GitHub Actions do this; three more back up the sheet and the ratings, check drafts and keep the forum banners up to date. Each of the two downloads the sheet, rebuilds `index.html` and commits only if the data changed; GitHub Pages republishes a minute or two later.
 
 | Action | When | What it re-reads |
 |---|---|---|
 | **Quick update (current week)** ([`quick-update.yml`](.github/workflows/quick-update.yml)) | Every hour | The 3 newest week tabs, plus `Schedule` and `PlayersList`. Older weeks come from the saved results in `build/data/cache/`. |
 | **Full rescan (whole sheet)** ([`full-rescan.yml`](.github/workflows/full-rescan.yml)) | Sundays | Every week tab, so corrections to older weeks show up. |
-| **Scoreboard sheet backup** ([`sheet-backup.yml`](.github/workflows/sheet-backup.yml)) | Sundays | The whole sheet, saved as a file. Each weekly copy is kept for 90 days (about the last 13 weeks) under that run on the Actions tab; the first copy of each year is also kept for good under *Releases*. |
+| **Scoreboard sheet and ratings backup** ([`sheet-backup.yml`](.github/workflows/sheet-backup.yml)) | Sundays | The whole sheet, saved as a file, and every song rating with the approved claims (`build/backup_ratings.py`, from the database's public views, so no emails or login ids). Each weekly copy is kept for 90 days (about the last 13 weeks) under that run on the Actions tab; the first copy of each year is also kept for good under *Releases*. |
 | **Check a draft** ([`site-check.yml`](.github/workflows/site-check.yml)) | Every push to a draft branch | Builds the page with the draft's code from the current sheet and checks it (below). Nothing is committed. |
 | **Forum banners for new players** ([`banners.yml`](.github/workflows/banners.yml)) | Every 10 minutes | Nothing from the sheet: makes a forum banner for anyone whose profile claim was just approved. Commits nothing when nobody is new. |
 
