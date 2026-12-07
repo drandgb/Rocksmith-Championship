@@ -68,7 +68,19 @@ function removedSection(){
 }
 // keep the database's list of host names (who may rate for other players) in step with the schedule; done by admins
 async function hostsSync(){try{const rows=Object.keys(hosts).filter(Boolean).map(player=>({player}));
-  if(rows.length)await ACCT.sb.from("hosts").upsert(rows,{onConflict:"player",ignoreDuplicates:true})}catch(e){}}
+  if(rows.length)await ACCT.sb.from("hosts").upsert(rows,{onConflict:"player",ignoreDuplicates:true})}catch(e){}
+  weekHostsSync()}
+// each week's host from the Schedule tab, for the database (security_tighten.sql): a host can change the forum post,
+// scoreboard sheet and ratings of the weeks they host, and the close countdown of the week before. Admins keep it up to
+// date by opening the site: the last 12 weeks and every upcoming week the schedule names a host for.
+async function weekHostsSync(){try{const from=cur[0]-12, want={};
+  WEEKS.forEach(w=>{if(w[0]>=from&&w[2]&&w[2]!==LOST)want[w[0]]=String(w[2]).trim()});
+  const {data,error}=await ACCT.sb.from("week_hosts").select("week,player").gte("week",from); if(error)return;   // (not set up yet)
+  const have={}; (data||[]).forEach(r=>have[r.week]=r.player);
+  const up=Object.entries(want).filter(([w,p])=>have[w]!==p).map(([w,p])=>({week:+w,player:p,updated_at:new Date().toISOString()}));
+  const gone=Object.keys(have).filter(w=>!(w in want)).map(Number);
+  if(up.length)await ACCT.sb.from("week_hosts").upsert(up,{onConflict:"week"});
+  if(gone.length)await ACCT.sb.from("week_hosts").delete().in("week",gone)}catch(e){}}
 async function claimLogLoad(){if(!ACCT.sb||!ACCT.admin)return;
   const {data,error}=await ACCT.sb.from("claim_log").select("at,admin_player,player,action").order("at",{ascending:false}).limit(100);
   ACCT.claimLog=error?null:(data||[]); const el=$("admclaimlog"); if(el)el.outerHTML=claimLogSection()}
