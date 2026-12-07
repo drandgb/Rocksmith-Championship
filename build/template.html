@@ -2496,6 +2496,9 @@ computeRecords();
 const LOST="[LOST DATA]";
 const $=id=>document.getElementById(id);
 // dates formatted with one Intl formatter for each set of options (same text as toLocaleDateString("en-US", …), much faster)
+// a log date as YYYY/MM/DD (local time); logTime adds the time, like 2026/12/06 8:25 PM
+function logDay(d){d=new Date(d); return isNaN(d)?"":`${d.getFullYear()}/${String(d.getMonth()+1).padStart(2,"0")}/${String(d.getDate()).padStart(2,"0")}`}
+function logTime(d){d=new Date(d); return isNaN(d)?"":logDay(d)+" "+fmtDate(d,{hour:"numeric",minute:"2-digit"})}
 var FMT_DATE; function fmtDate(d,o){if(isNaN(d))return "Invalid Date"; const k=JSON.stringify(o); FMT_DATE=FMT_DATE||{}; return (FMT_DATE[k]||(FMT_DATE[k]=new Intl.DateTimeFormat("en-US",o))).format(d)}   // a function, so it works before this line runs
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 // date labels: one formatter each, and each date worked out once (they're called thousands of times while the page draws)
@@ -3765,7 +3768,7 @@ function hlPostLog(){const G=HM_IMP.log||{}, L=[];
     hmSentRows(w,[...hmJoin(hmWelcome(w),sent),...hmAlso(w,P),...hmUpClass(w,sent),...hmJoin(hmBack(w),sent),...hmImproveMsgs(w)]).forEach(x=>L.push({at:x.at,by:x.by,w,what:"Message",t:x.t.replace(/\*\*/g,"")}));
     ((HM_IMP.log||{})[w]||[]).filter(r=>/^upcls\|/.test(r.item)).forEach(r=>{const [,nm,pi,cur,to]=r.item.split("|"); L.push({at:r.at,by:r.by_player,w,what:"class change",t:`${nm} ${PATHS[+pi]}: ${TIER_NAME[cur]||cur} → ${TIER_NAME[to]||to}`,verb:"made a"})})})}catch(e){console.error(e)}
   L.sort((a,b)=>String(b.at).localeCompare(String(a.at)));
-  return L.length?`<ul class="ratelog">${L.map(x=>`<li><small>${esc(new Date(x.at).toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}))}</small> · <b>${esc(x.by||"someone")}</b> ${x.verb?`${x.verb} Week ${x.w}`:`posted Week ${x.w}`} ${x.what}${x.t?`: ${esc(x.t)}`:""}</li>`).join("")}</ul>`:`<p class="dim">Nothing marked as posted yet.</p>`}
+  return L.length?`<ul class="ratelog">${L.map(x=>`<li><small>${esc(logTime(x.at))}</small> · <b>${esc(x.by||"someone")}</b> ${x.verb?`${x.verb} Week ${x.w}`:`posted Week ${x.w}`} ${x.what}${x.t?`: ${esc(x.t)}`:""}</li>`).join("")}</ul>`:`<p class="dim">Nothing marked as posted yet.</p>`}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-hlposted]"); if(!b||b.disabled)return;
   if(!confirm(`Mark the Week ${ELO_DONE} highlights as posted? Everyone sees who marked it, and the 📰 reminder goes.`))return;
   hmImpMark(ELO_DONE,["hlposted"]); try{acctBtn(); if($("acct").open)acctDraw()}catch(err){}});
@@ -8274,7 +8277,7 @@ async function ratingLogLoad(){if(!ACCT.sb||!canRateFor())return;
   ACCT.ratingLog=error?null:(data||[]); const el=$("admratelog"); if(el)el.outerHTML=ratingLogSection()}
 function ratingLogSection(){
   const L=ACCT.ratingLog;
-  const rows=(L||[]).map(x=>{const d=new Date(x.at), when=fmtDate(d,{month:"short",day:"numeric",year:"numeric"})+" "+d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});
+  const rows=(L||[]).map(x=>{const d=new Date(x.at), when=logTime(d);
     const ch=x.old_rating==null?`gave <b>${x.new_rating}</b>`:x.new_rating==null?`removed <b>${x.old_rating}</b>`:`changed <b>${x.old_rating}</b> → <b>${x.new_rating}</b>`;
     return `<li><span><small>${esc(when)}</small> · <b>${esc(x.admin_player||"a host")}</b> ${ch} for <b>${esc(x.player)}</b> · ${esc(x.song||"")}${x.path!=null?` (${PATHS[x.path]})`:""}</span></li>`}).join("");
   // (part of "Add ratings for a player", under the player's list)
@@ -9005,9 +9008,9 @@ function typoSection(H){
 var FIXLOG=[]/*FIXLOG*/;
 function fixLogSection(){
   const kinds={big:"Placeholder score",year:"Score looks like a year",high:"Score over 5 million",zero:"Score of 0",noscore:"Missing score",nopct:"Missing %",streak:"100% streak",dup:"Same player twice",order:"Row out of order",beyond:"Far above their usual",band:"Band name",song:"Song title",player:"Player name",ssl:"Differs from Songs Played"};
-  const fixed=FIXLOG.map(f=>({d:new Date(f.d).getTime(),h:`<li><small>${new Date(f.d).toLocaleDateString()}</small> · ${kinds[f.k]||f.k} · ${f.w?`<span class="tylink" data-sbw="${f.w}"${f.p!=null?` data-sbp="${f.p}" data-sbn="${esc(f.n||"")}"`:""} title="Open on the Scoreboard">Week ${f.w}${f.p!=null?` · ${PATHS[f.p]} ${esc(f.lv)}`:""}</span> · `:""}${esc(f.t)}</li>`}));
+  const fixed=FIXLOG.map(f=>({d:new Date(f.d).getTime(),h:`<li><small>${logDay(f.d)}</small> · ${kinds[f.k]||f.k} · ${f.w?`<span class="tylink" data-sbw="${f.w}"${f.p!=null?` data-sbp="${f.p}" data-sbn="${esc(f.n||"")}"`:""} title="Open on the Scoreboard">Week ${f.w}${f.p!=null?` · ${PATHS[f.p]} ${esc(f.lv)}`:""}</span> · `:""}${esc(f.t)}</li>`}));
   // dismissed issues: who dismissed what and when
-  const dis=TY_DIS?Object.values(TY_DIS).map(r=>({d:new Date(r.at).getTime(),h:`<li><small>${new Date(r.at).toLocaleDateString()}</small> · <b>Dismissed</b> by ${esc(r.by_player||"an admin")} · ${kinds[r.kind]||esc(r.kind)} · ${r.week?`<span class="tylink" data-sbw="${r.week}" title="Open on the Scoreboard">Week ${r.week}</span> · `:""}${esc(r.label||"")}</li>`})):[];
+  const dis=TY_DIS?Object.values(TY_DIS).map(r=>({d:new Date(r.at).getTime(),h:`<li><small>${logDay(r.at)}</small> · <b>Dismissed</b> by ${esc(r.by_player||"an admin")} · ${kinds[r.kind]||esc(r.kind)} · ${r.week?`<span class="tylink" data-sbw="${r.week}" title="Open on the Scoreboard">Week ${r.week}</span> · `:""}${esc(r.label||"")}</li>`})):[];
   const rows=fixed.concat(dis).sort((a,b)=>b.d-a.d).slice(0,60).map(x=>x.h).join("");
   // (part of "Scoreboard checks", at its bottom)
   return `<div class="fixlog ratelogbox"><h4>Scoreboard fix log</h4><p class="dim">Scoreboard check issues that were fixed in the sheet, and those dismissed, newest first. Each site update compares the checks with the previous update.</p>${rows?`<ul class="ratelog">${rows}</ul>`:`<p class="dim">Nothing fixed since the log started.</p>`}</div>`;
@@ -9040,11 +9043,11 @@ async function claimLogLoad(){if(!ACCT.sb||!ACCT.admin)return;
   ACCT.claimLog=error?null:(data||[]); const el=$("admclaimlog"); if(el)el.outerHTML=claimLogSection()}
 function claimLogSection(){
   const L=ACCT.claimLog;
-  const rows=(L||[]).map(x=>{const d=new Date(x.at), when=fmtDate(d,{month:"short",day:"numeric",year:"numeric"})+" "+d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"});
+  const rows=(L||[]).map(x=>{const d=new Date(x.at), when=logTime(d);
     const what={approved:"approved the claim for",rejected:"rejected the claim for",removed:"removed the approved claim for"}[x.action]||esc(x.action)+" the claim for";
     // approvals from before the log started: the day the player claimed, shown at 8:00 AM like the other entries,
     // approved by drand (the only admin back then)
-    if(x.action==="approved_before_log")return `<li><span><small>${esc(fmtDate(d,{month:"short",day:"numeric",year:"numeric"}))} 8:00 AM</small> · <b>${esc(x.admin_player||"drand")}</b> approved the claim for <b>${esc(x.player)}</b></span></li>`;
+    if(x.action==="approved_before_log")return `<li><span><small>${esc(logDay(d))} 8:00 AM</small> · <b>${esc(x.admin_player||"drand")}</b> approved the claim for <b>${esc(x.player)}</b></span></li>`;
     if(x.action==="unlinked")return `<li><span><small>${esc(when)}</small> · <b>${esc(x.player)}</b> unlinked their email (claim released, ratings and banner kept)</span></li>`;
     if(x.action==="admin_added"||x.action==="admin_removed")return `<li><span><small>${esc(when)}</small> · <b>${esc(x.admin_player||"an admin")}</b> ${x.action==="admin_added"?`made <b>${esc(x.player)}</b> an admin`:x.admin_player===x.player?"stepped down as an admin":`removed <b>${esc(x.player)}</b> as an admin`}</span></li>`;
     return `<li><span><small>${esc(when)}</small> · <b>${esc(x.admin_player||"an admin")}</b> ${what} <b>${esc(x.player)}</b></span></li>`}).join("");
@@ -9052,7 +9055,7 @@ function claimLogSection(){
   return `<div id="admclaimlog" class="ratelogbox"><h4>Log</h4>${L==null?`<p class="dim">The log isn't set up yet (run claim_log.sql in Supabase).</p>`:rows?`<ul class="ratelog">${rows}</ul>`:`<p class="dim">No claims approved or removed since the log started.</p>`}</div>`;
 }
 // ---------- Admin: tuning log (every tuning fix or capo, by admins and hosts; song_tunings.sql) ----------
-const logWhen=at=>{const d=new Date(at); return fmtDate(d,{month:"short",day:"numeric",year:"numeric"})+" "+d.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"})};
+const logWhen=at=>logTime(at);
 async function tuneLogLoad(){if(!ACCT.sb||!ACCT.admin)return;
   const {data,error}=await ACCT.sb.from("tuning_log").select("*").order("at",{ascending:false}).limit(200);
   ACCT.tuneLog=error?null:(data||[]); const el=$("admtunelog"); if(el)el.outerHTML=tuneLogSection()}
