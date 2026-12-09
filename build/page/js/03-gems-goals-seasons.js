@@ -465,7 +465,7 @@ function renderSeason(){setTimeout(()=>{try{seasHl()}catch(e){console.error(e)}}
     return `<button type="button" class="tier" data-se="${i}" style="--pc:${PATH_C[i]};--tc:${t?TIER_C[t]:"var(--fg)"}" title="${k}: showing ${t?TIER_NAME[t]:"all classes"} · click for ${nx?TIER_NAME[nx]:"all classes"}"><small>${k}</small><b>${t||"All"}</b><i>${t?TIER_NAME[t]:"all classes"}</i></button>`}).join("");
   // logged in: a 👤 Your classes box first (like Your cards on the Scoreboard) that shows only your own class on each path
   {const me=seMine(); if(me){const on=seLv.join()===me.t.join();
-    $("seaspath").insertAdjacentHTML("afterbegin",`<button type="button" class="tier mine" data-se="mine" aria-pressed="${on}" style="--pc:var(--s-yellow);--tc:var(--fg)" title="${on?"Showing":"Show"} only ${esc(me.n)}'s own class on Lead, Rhythm and Bass${on?" · click to show all classes":""}"><small>Your classes</small><b aria-hidden="true">👤</b><i>L · R · B</i></button>`)}}
+    $("seaspath").insertAdjacentHTML("afterbegin",`<button type="button" class="tier mine" data-se="mine" aria-pressed="${on}" style="--pc:var(--s-yellow);--tc:var(--fg)" title="${on?"Showing":"Show"} only ${esc(me.n)}'s own class on Lead, Rhythm and Bass${on?" · click to show all classes":""}"><small>Your classes</small><b class="mycls">${me.t.map(t=>`<span style="color:${t?TIER_C[t]:"var(--muted)"}">${t||"–"}</span>`).join("")}</b><i>L · R · B</i></button>`)}}
   $("seasall").hidden=!seLv.some(Boolean);
   el.style.setProperty("--srows",SCLS.length+1);
   el.innerHTML=[0,1,2].map(pi=>{const T=sF1(pi), MI=seasonImproved(pi,id,up);
