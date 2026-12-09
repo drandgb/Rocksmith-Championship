@@ -463,9 +463,8 @@ function renderSeason(){setTimeout(()=>{try{seasHl()}catch(e){console.error(e)}}
   // the level shown for each path (the same boxes as on the Rankings tab): all, or one class
   $("seaspath").innerHTML=["Lead","Rhythm","Bass"].map((k,i)=>{const t=seLv[i], nx=SE_CYC[(SE_CYC.indexOf(t)+1)%SE_CYC.length];
     return `<button type="button" class="tier" data-se="${i}" style="--pc:${PATH_C[i]};--tc:${t?TIER_C[t]:"var(--fg)"}" title="${k}: showing ${t?TIER_NAME[t]:"all classes"} · click for ${nx?TIER_NAME[nx]:"all classes"}"><small>${k}</small><b>${t||"All"}</b><i>${t?TIER_NAME[t]:"all classes"}</i></button>`}).join("");
-  // logged in: a 👤 Your classes box first (like Your cards on the Scoreboard) that shows only your own class on each path
-  {const me=seMine(); if(me){const on=seLv.join()===me.t.join();
-    $("seaspath").insertAdjacentHTML("afterbegin",`<button type="button" class="tier mine" data-se="mine" aria-pressed="${on}" style="--pc:var(--s-yellow);--tc:var(--fg)" title="${on?"Showing":"Show"} only ${esc(me.n)}'s own class on Lead, Rhythm and Bass${on?" · click to show all classes":""}"><small>Your classes</small><b class="mycls">${me.t.map(t=>`<span style="color:${t?TIER_C[t]:"var(--muted)"}">${t||"–"}</span>`).join("")}</b><i>L · R · B</i></button>`)}}
+  // logged in: a Show my classes button on the left (like Show all classes on the right): only your own class on each path
+  {const me=seMine(), b=$("seasmine"); b.hidden=!me||seLv.join()===me.t.join(); if(me)b.title=`Show only ${me.n}'s own class on Lead, Rhythm and Bass`}
   $("seasall").hidden=!seLv.some(Boolean);
   el.style.setProperty("--srows",SCLS.length+1);
   el.innerHTML=[0,1,2].map(pi=>{const T=sF1(pi), MI=seasonImproved(pi,id,up);
@@ -497,6 +496,7 @@ function seMine(){try{const n=myPlayer(); if(!n)return null; const k=n.toLowerCa
 $("seaspath").addEventListener("click",e=>{const b=e.target.closest("button[data-se]"); if(!b)return;
   if(b.dataset.se==="mine"){const me=seMine(); if(me)seLv=seLv.join()===me.t.join()?["","",""]:me.t.slice(); tip.hidden=true; renderSeason(); const f=$("seaspath").querySelector('[data-se="mine"]'); if(f)f.focus(); return}
   const i=+b.dataset.se; seLv[i]=SE_CYC[(SE_CYC.indexOf(seLv[i])+1)%SE_CYC.length]; tip.hidden=true; renderSeason(); $("seaspath").querySelector(`[data-se="${i}"]`).focus()});
+$("seasmine").addEventListener("click",()=>{const me=seMine(); if(me){seLv=me.t.slice(); tip.hidden=true; renderSeason()}});
 $("seasall").addEventListener("click",()=>{seLv=["","",""]; renderSeason()});
 $("view-season").addEventListener("mousemove",e=>{if(typeof plTipPin!=="undefined"&&plTipPin)return; const p=e.target.closest("[data-tip]");if(!p){tip.hidden=true;return}tip.textContent=p.dataset.tip;tip.hidden=false;placeTip(e.clientX,e.clientY)});
 $("view-season").addEventListener("mouseleave",()=>{if(!(typeof plTipPin!=="undefined"&&plTipPin))tip.hidden=true});
