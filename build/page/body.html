@@ -298,7 +298,8 @@
   <section class="panel elosec seas">
     <div class="seashero"><div class="sh-eye">🏁 Rocksmith Championship</div><h2 class="sh-big" id="season-num">Season</h2><div class="sh-pick"><select id="season-pick" aria-label="Season"></select></div><p class="sub" id="season-sub"></p></div>
     <div class="seasbar" id="season-bar"></div>
-    <div class="wpathbar seaspathbar"><div class="tiers rktiers" id="seaspath" aria-label="Level shown for each path"></div><button type="button" class="clear" id="seasall" hidden>Show all levels</button></div>
+    <p class="sbhint">Tap <b style="color:var(--s-orange)">Lead</b>, <b style="color:var(--s-green)">Rhythm</b> or <b style="color:var(--s-blue)">Bass</b> to change the class shown on that path: All → Beginner → Intermediate → Advanced → Masterclass → All. Each path has its own box. <b>👤 Your classes</b> (when you’re logged in) shows only your own class on each path; <b>Show all classes</b> goes back to every class.</p>
+    <div class="wpathbar seaspathbar"><div class="tiers rktiers" id="seaspath" aria-label="Class shown for each path"></div><button type="button" class="clear" id="seasall" hidden>Show all classes</button></div>
     <div class="elogrid" id="season-box"></div>
   </section>
   <section class="panel elosec seas">
@@ -332,7 +333,8 @@
   <section class="panel rkhead">
     <div class="panel-head rkhero"><div class="sh-eye">🏆 Rocksmith Championship</div><h2 class="rkinfo" data-tip="How Rodman’s Rankings work&#10;&#10;Each path (Lead, Rhythm, Bass) and level (Beginner to Masterclass) has its own leaderboard covering the last 10 weeks.&#10;&#10;Points: on each challenge the top 4 earn 10, 5, 3 and 1 points, and anyone who counts gets 1 more point for a 100% score or a Master Mode score (played from memory), added up over the 10 weeks. Players with the same points share a rank.&#10;&#10;Who counts: only the main challenges (bonus and God challenges don’t count). Places go to players in that class or playing one class up, using the class they were in that week, so after a rank-up their points start counting in the new class. Players playing down, two or more classes up, or marked on the sheet as a new player or with no class on that path are skipped, and the next player takes the place.&#10;&#10;Arrows show how many places a player’s own rank moved since last week; New means they just entered the list, and Out means they have no points left in the last 10 weeks. With ties, one player can move without another moving the other way: if two players shared 1st last week and one pulls ahead, that one stays 1st (no change) and the other drops to 2nd (↓1).&#10;&#10;Rodman’s official table is kept in the scoreboard sheet. Tap the weeks pill for the latest 10 weeks, worked out by the site with the same rules. Players’ profiles and forum banners use whichever is more recent.">Rodman’s Rankings <span class="infoi" aria-hidden="true">ⓘ</span></h2><span class="sub" id="rk-sub"></span></div>
     <div class="twstats" id="rk-stats"></div>
-    <div class="wpathbar rkpathin"><div class="tiers rktiers" id="rkpath" aria-label="Level shown for each path"></div><button type="button" class="clear" id="rkall" hidden>Show all levels</button></div>
+    <p class="sbhint">Tap <b style="color:var(--s-orange)">Lead</b>, <b style="color:var(--s-green)">Rhythm</b> or <b style="color:var(--s-blue)">Bass</b> to change the class ranked on that path: All → Beginner → Intermediate → Advanced → Masterclass → All. Each path has its own box. <b>👤 Your classes</b> (when you’re logged in) shows only your own class on each path; <b>Show all classes</b> goes back to every class.</p>
+    <div class="wpathbar rkpathin"><div class="tiers rktiers" id="rkpath" aria-label="Class shown for each path"></div><button type="button" class="clear" id="rkall" hidden>Show all classes</button></div>
   </section>
   <div id="rk-body" class="rkbody"></div>
   <section class="panel yebox" id="rk-year" hidden></section>
