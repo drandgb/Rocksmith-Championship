@@ -114,14 +114,14 @@ function sbRender(){
   const sbNext=sbWeek>cur[0];
   $("sbmeta").innerHTML=`<div>${(wk?`${fmt(wk[1])}${wk[2]&&wk[2]!==LOST?` · hosted by <b>${esc(wk[2])}</b>`:""}`:"")}${sbLive&&typeof closeFor==="function"&&closeFor(sbWeek)?` · ${cdChip(sbWeek)}`:""}</div><div class="sbstat">${(sbNext?'<span class="pill nextwk" style="width:auto" data-tip="Next week: scores can be posted already. It becomes the current week, and this week&#39;s winners are decided, at 9 pm CET (Central European time) on its start Saturday">UPCOMING</span> ':sbLive?'<span class="pill new" style="width:auto">IN PROGRESS</span> ':'<span class="pill done" style="width:auto">CONCLUDED</span> ')}</div>`;
   $("sbseg").innerHTML=["Lead","Rhythm","Bass"].map((k,i)=>{const t=sbLv[i], on=i===sbPath, nx=SB_CYC[(SB_CYC.indexOf(t)+1)%SB_CYC.length];
-    return `<button type="button" class="tier" data-path="${i}" aria-pressed="${on}" style="--pc:${PATH_C[i]};--tc:${t?(TIER_C[t]||"var(--s-red)"):"var(--fg)"}" title="${on?`${k}: showing ${t?LV_NAME[t]:"all levels"} · click for ${nx?LV_NAME[nx]:"all levels"}`:`Show ${k}`}"><small>${k}</small><b>${t||"All"}</b><i>${t?LV_NAME[t]:"all levels"}</i></button>`}).join("");
-  // "Your cards": every card where the highlighted player (or you, when logged in) is ranked in their own class, Lead, Rhythm and Bass together
+    return `<button type="button" class="tier" data-path="${i}" aria-pressed="${on}" style="--pc:${PATH_C[i]};--tc:${t?(TIER_C[t]||"var(--s-red)"):"var(--fg)"}" title="${on?`${k}: showing ${t?LV_NAME[t]:"all classes"} · click for ${nx?LV_NAME[nx]:"all classes"}`:`Show ${k}`}"><small>${k}</small><b>${t||"All"}</b><i>${t?LV_NAME[t]:"all classes"}</i></button>`}).join("");
+  // "My classes": every card where the highlighted player (or you, when logged in) is ranked in their own class, Lead, Rhythm and Bass together
   const mineWho=(sbFind||myPlayer()||"").toLowerCase();
   // Your cards was open last time but the login hasn't loaded yet: show Lead for now and go back to Your cards once it has
   if(sbPath===3&&!mineWho){sbPath=0; sbWant3=true} else if(sbWant3&&mineWho){sbPath=3; sbWant3=false}
-  $("sbseg").insertAdjacentHTML("afterbegin",mineWho?`<button type="button" class="tier mine" data-path="3" aria-pressed="${sbPath===3}" style="--pc:var(--s-yellow);--tc:var(--fg)" title="All of ${esc(sbFind||myPlayer())}'s ranked cards this week (their own class on Lead, Rhythm and Bass) in one place"><small>Your cards</small><b aria-hidden="true">👤</b><i>L · R · B</i></button>`:"");
-  // "All cards": every card this week, Lead, Rhythm and Bass side by side
-  $("sbseg").insertAdjacentHTML("beforeend",`<button type="button" class="tier allc" data-path="4" aria-pressed="${sbPath===4}" style="--pc:var(--accent);--tc:var(--fg)" title="Every card this week, Lead, Rhythm and Bass side by side"><small>All cards</small><b>All</b><i>L · R · B</i></button>`);
+  $("sbseg").insertAdjacentHTML("afterbegin",mineWho?`<button type="button" class="clear sbmode" data-path="3" aria-pressed="${sbPath===3}" title="All of ${esc(sbFind||myPlayer())}'s ranked cards this week (their own class on Lead, Rhythm and Bass) in one place">My classes</button>`:"");
+  // "All classes": every card this week, Lead, Rhythm and Bass side by side
+  $("sbseg").insertAdjacentHTML("beforeend",`<button type="button" class="clear sbmode" data-path="4" aria-pressed="${sbPath===4}" title="Every card this week, Lead, Rhythm and Bass side by side">All classes</button>`);
   const all=ch.flatMap(c=>c[6]), players=new Set(all.map(e=>SB.names[e[0]].replace(/[*~]+$/,"")));
   const pathEnts=ch.filter(c=>c[0]===sbPath).flatMap(c=>c[6]);
   // players this week = posted a score this week (as on the Players page chart); competing = everyone on the board,
