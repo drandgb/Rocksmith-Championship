@@ -65,21 +65,22 @@ end $$;
 
 -- 4. "Public Can Execute SECURITY DEFINER Function": these run with the owner's rights, and anyone, even without
 -- logging in, could call them directly. Each one already checks who's asking, but they don't need to be open:
---   * trigger functions run by themselves when a row changes; nobody needs to call them, so no one can now
+--   * trigger functions (vote_log_trg, log_claim, row_cap, …, and rls_auto_enable, which runs when a table is made)
+--     run by themselves; nobody needs to call them, so no one can now
 --   * the website's admin and account actions are only for logged-in users, so visitors can't call them now
 --   * the helpers the access rules use (is_admin, is_host, host_of, my_player) stay open to logged-in users, and to
 --     visitors only where a rule that applies to visitors uses them
--- (rls_auto_enable isn't one of ours, so it's left as it is.)
+-- ("Signed-In Users Can Execute" stays for those last two groups: logged-in users need them.)
 do $$
 declare f record; uses_anon boolean;
 begin
-  for f in select p.oid::regprocedure as sig, p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
-           where n.nspname = 'public' and p.prosecdef and p.proname in
-             ('claims_animal','claims_guard','log_claim','protect_own_rating','reclaim_ratings','row_cap',
-              'delete_my_login','list_admins','remove_claim','set_admin','set_removed_claim',
-              'is_admin','is_host','host_of','my_player') loop
+  for f in select p.oid::regprocedure as sig, p.proname, p.prorettype in ('trigger'::regtype, 'event_trigger'::regtype) as trg
+           from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+           where n.nspname = 'public' and p.prosecdef and (p.prorettype in ('trigger'::regtype, 'event_trigger'::regtype)
+             or p.proname in ('delete_my_login','list_admins','remove_claim','set_admin','set_removed_claim',
+                              'is_admin','is_host','host_of','my_player')) loop
     execute format('revoke execute on function %s from public, anon', f.sig);
-    if f.proname in ('claims_animal','claims_guard','log_claim','protect_own_rating','reclaim_ratings','row_cap') then
+    if f.trg then
       execute format('revoke execute on function %s from authenticated', f.sig);
     else
       execute format('grant execute on function %s to authenticated', f.sig);
@@ -89,6 +90,24 @@ begin
                      and (coalesce(qual, '') || ' ' || coalesce(with_check, '')) ~ ('\m' || f.proname || '\(')) into uses_anon;
       if uses_anon then execute format('grant execute on function %s to anon', f.sig); end if;
     end if;
+  end loop;
+end $$;
+
+-- 5. "No Primary Key" (votes_archive): give each archived rating its own number. The same rating can be archived
+-- more than once (a name claimed, removed and claimed again), so none of the existing columns would do.
+alter table public.votes_archive add column if not exists archive_id bigint generated always as identity primary key;
+
+-- 6. "Unindexed foreign keys": an index on each column that points at another table (mostly user_id), so deleting a
+-- login or a player doesn't have to read the whole table. Only adds the ones that are missing.
+do $$
+declare k record;
+begin
+  for k in select c.conrelid::regclass as tbl, c.conname, a.attname
+           from pg_constraint c
+           join pg_attribute a on a.attrelid = c.conrelid and a.attnum = c.conkey[1]
+           where c.contype = 'f' and c.connamespace = 'public'::regnamespace and array_length(c.conkey, 1) = 1
+             and not exists (select 1 from pg_index i where i.indrelid = c.conrelid and i.indkey[0] = c.conkey[1]) loop
+    execute format('create index if not exists %I on %s (%I)', left(k.conname, 55) || '_idx', k.tbl, k.attname);
   end loop;
 end $$;
 
