@@ -279,7 +279,8 @@ function friBlocks(){const w=TW_LIVE; if(!SB.weeks[w])return null; const names=t
   B.push(["👋 Have a great weekend if we don't see you!"]);
   B.push(["🗳️ <b>Thank you</b> to everyone that has submitted their votes for this week's difficulty ratings so far, votes will be averaged tomorrow once the week ends!"]);
   if(open.length){const L=["🏆 <b>For active players, these trophies are yet to be claimed:</b>"];
-    open.forEach(c=>{const lv=cardLv(c[2]), on=new Set(c[6].map(x=>SB.names[x[0]].replace(/[*~]+$/,"").toLowerCase()));
+    // tags the players this week whose class on that path is the card's (Masterclass players for a God of … card)
+    open.forEach(c=>{const lv=cardLv(c[2])==="G"?"M":cardLv(c[2]), on=new Set(c[6].map(x=>SB.names[x[0]].replace(/[*~]+$/,"").toLowerCase()));
       const could="BIAM".includes(lv)&&lv?names.filter(n=>tiersOf(n).charAt(c[0])===lv&&!on.has(n.toLowerCase())).sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:"base"})):[];
       L.push(`<b>${e(PATHS[c[0]])} ${e(c[2])}:</b> ${e(c[3])}${could.length?` · ${e(could.map(at).join(", "))}`:""}`)}); B.push(L)}
   B.push(["🎸 And if you've been thinking about joining us, <b>now is the time!</b> You only need to post one score to get started. Come on in 🤘"]);
