@@ -69,7 +69,7 @@ end $$;
 --     run by themselves; nobody needs to call them, so no one can now
 --   * the website's admin and account actions are only for logged-in users, so visitors can't call them now
 --   * the helpers the access rules use (is_admin, is_host, host_of, my_player) stay open to logged-in users, and to
---     visitors only where a rule that applies to visitors uses them
+--     visitors where a rule that applies to visitors, or a view they read, uses them
 -- ("Signed-In Users Can Execute" stays for those last two groups: logged-in users need them.)
 do $$
 declare f record; uses_anon boolean;
@@ -86,8 +86,11 @@ begin
       execute format('grant execute on function %s to authenticated', f.sig);
     end if;
     if f.proname in ('is_admin','is_host','host_of','my_player') then
+      -- (a view's functions run as whoever reads it, so one the visitors' views use, like is_admin, stays open to them)
       select exists (select 1 from pg_policies where (roles && array['public','anon']::name[])
-                     and (coalesce(qual, '') || ' ' || coalesce(with_check, '')) ~ ('\m' || f.proname || '\(')) into uses_anon;
+                     and (coalesce(qual, '') || ' ' || coalesce(with_check, '')) ~ ('\m' || f.proname || '\('))
+          or exists (select 1 from pg_views where schemaname in ('public','private') and definition ~ ('\m' || f.proname || '\('))
+        into uses_anon;
       if uses_anon then execute format('grant execute on function %s to anon', f.sig); end if;
     end if;
   end loop;
