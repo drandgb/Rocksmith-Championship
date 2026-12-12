@@ -360,8 +360,9 @@ function hostRatingsOf(p,song){
 // The rating shown for a song on a path: the average of the hosts' initial ratings and the players' ratings.
 // Each host counts once (their most recent initial rating for the song), a multi-week God run counts once,
 // and a host who also rated the song as a player only counts with that player rating (their latest).
-// Newer ratings count more: a rating's weight halves every 2 years since it was given (a player's last change, or the
-// week of a host's rating), but never drops below ¼, so a song rated only long ago isn't decided by its newest rating.
+// Newer ratings count more: a rating's weight halves for every 2 years it's older than the song's newest rating (dates: a
+// player's last change, or the week of a host's rating), but never drops below ¼, so a song rated only long ago isn't
+// decided by its newest rating. Measured from the newest rating, not today, so a song nobody rates keeps its average.
 // A host's initial rating and a rating for the same player: the player's rating counts if they gave it themselves on the
 // site; one a host or admin gave for them ("Add ratings for a player") counts only if it's newer than that host rating
 function voteOwn(v){return v.o!==false}   // o: the database's "own" (the player's own login, or one since deleted), so login ids stay private
@@ -375,8 +376,11 @@ function songRating(p,song){
     if(v&&!replaced)drop.add(v.p.toLowerCase());   // the host rating is newer than the one given for them: it stands
     hosts.push({w:x.w,t:x.t,d:x.d,cp:x.cp,h:h&&h!==LOST?h:null,replaced})});
   players=players.filter(v=>!drop.has(v.p.toLowerCase()));
-  const RATE_HALF=2*365.25*864e5, now=Date.now(), wt=at=>at>0?Math.max(.25,Math.pow(.5,Math.max(0,now-at)/RATE_HALF)):1;
-  players.forEach(v=>v.wt=wt(v.t?Date.parse(v.t):0)); hosts.forEach(x=>x.wt=wt(WEEKS[x.w-1]?Date.parse(WEEKS[x.w-1][1]+"T00:00:00Z"):0));
+  const RATE_HALF=2*365.25*864e5;
+  players.forEach(v=>v.at=v.t?Date.parse(v.t):0); hosts.forEach(x=>x.at=WEEKS[x.w-1]?Date.parse(WEEKS[x.w-1][1]+"T00:00:00Z"):0);
+  const newest=Math.max(0,...players.map(v=>v.at||0),...hosts.filter(x=>!x.replaced).map(x=>x.at||0));
+  const wt=at=>at>0&&newest>0?Math.max(.25,Math.pow(.5,Math.max(0,newest-at)/RATE_HALF)):1;
+  players.forEach(v=>v.wt=wt(v.at)); hosts.forEach(x=>x.wt=wt(x.at));
   const pool=players.map(v=>[v.r,v.wt]).concat(hosts.filter(x=>!x.replaced).map(x=>[x.d,x.wt]));
   const tw=pool.reduce((a,b)=>a+b[1],0), avg=pool.length?(Math.round(pool.reduce((a,b)=>a+b[0]*b[1],0)/tw*10)/10).toFixed(1):null;
   const cnt=w=>w<.95?` · counts ${w<.26?"¼":(Math.round(w*100)/100)}×`:"";
@@ -390,7 +394,7 @@ function songRating(p,song){
   const sheetNow=lastC&&typeof lastC[4]==="number"?`Scoreboard rating: ${lastC[4]} (Week ${lastW})\n\n`:"";
   const tip=sheetNow+(list.length?`Ratings:\n`+list.slice(0,24).join("\n")+(list.length>24?`\n… and ${list.length-24} more`:""):"No ratings yet")
     +(anon.length?`\n\nInitial rating${anon.length>1?"s":""} (no host that week):\n`+anon.slice(0,8).map(x=>`• Week ${x.w} · ${lv(x)}: ${x.d}${cnt(x.wt)}`).join("\n"):"")
-    +(avg?`\n\nAverage: ${avg} from ${pool.length} rating${pool.length===1?"":"s"}`+(pool.some(x=>x[1]<.95)?" (newer ratings count more: half as much every 2 years, never less than ¼)":""):"");
+    +(avg?`\n\nAverage: ${avg} from ${pool.length} rating${pool.length===1?"":"s"}`+(pool.some(x=>x[1]<.95)?" (newer ratings count more: half as much for every 2 years older than the newest, never less than ¼)":""):"");
   return {avg,players,hosts,n:pool.length,tip};
 }
 // the rating dropdown laid invisibly over a rating badge, so clicking the number opens the list.
