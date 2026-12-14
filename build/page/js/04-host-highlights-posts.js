@@ -387,7 +387,7 @@ function bonusPartSection(){const I=sbIx(), end=TW_MAX-1, wk={};
         const rel=avg(L.map(r=>r.rel).filter(x=>x!=null)), d=rel!=null?Math.round((rel-1)*1000)/10:null;
         return `<tr><th>${g}</th><td class="num">${L.length}</td><td class="num">${avg(L.map(r=>r.n)).toFixed(1)}</td><td class="num">${d==null?"–":(d>0?"+":"")+d.toFixed(1)+"%"}</td><td class="num">${avg(L.map(r=>r.e/r.n)).toFixed(1)}</td><td class="num">${avg(L.map(r=>r.nw)).toFixed(2)}</td></tr>`}).join("")}</tbody></table>`};
   return `<div class="adm acctsec engsec"><h3>Bonus songs and participation</h3>
-    <p class="dim">Finished weeks grouped by how many bonus challenges they had, on top of the main challenges (12 a week for years now). <b>Vs nearby weeks</b> compares each week's players with the 4 weeks either side, so the championship growing or a quiet season isn't mistaken for the bonus songs' doing. <b>Scores each</b>: scores per player that week.</p>
+    <p class="dim">Finished weeks grouped by how many bonus challenges they had, on top of the main challenges (12 a week since Week 650). <b>Vs nearby weeks</b> compares each week's players with the 4 weeks either side, so the championship growing or a quiet season isn't mistaken for the bonus songs' doing. <b>Scores each</b>: scores per player that week.</p>
     ${end-103>first?table(end-103,"Last 2 years"):""}${table(first,"Since the first bonus song")}
     <p class="dim">These show what went together, not why: song picks, seasons and other changes play a part too.</p></div>`}
 // the Friday post and the recruitment post remind you on their day: a badge on the profile button, the tab and the
