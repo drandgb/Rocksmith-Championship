@@ -376,6 +376,30 @@ function engSection(){const E=engStats(); if(!E.sheet||!E.site)return "";
     ${yoy([{h:yc.lab,a:yrOf(yc.x),b:yc.x}])}`:""}
     ${svgY?`<h4>Players per week, ${+Y-1} and ${Y}</h4><p class="dim"><span class="englg" style="background:#5b6478"></span> ${+Y-1} and <span class="englg" style="background:var(--accent)"></span> ${Y}, week for week on the same scale (a line where ${Y} is lower or the same); the dashed lines are where this year's events fall.${rpKey} <span style="color:var(--s-green);font-weight:700">+N</span>: new players in a week without a recruitment post; <span style="color:#8b93a7;font-weight:700">+N</span>: ${+Y-1}'s new players.</p>${svgY}`:""}
     <p class="dim">These show what changed, not why: seasons, song picks and word of mouth play a part too.</p></div>`}
+// Admin tab: do weeks with more bonus songs bring more players, or more scores from the same players? Finished weeks
+// since the first bonus song, grouped by how many bonus challenges the week had. "Vs nearby weeks" compares each week's
+// players with the median of the 4 weeks either side, so growth or a quiet season over the years doesn't count.
+function bonusPartSection(){const I=sbIx(), end=TW_MAX-1, wk={};
+  Object.entries(I.wk).forEach(([k,W])=>W.forEach(w=>{(wk[w]=wk[w]||{p:new Set()}).p.add(k)}));
+  const ok=c=>c[3]&&!/^n\/a$/i.test(c[3]), rows=[];
+  Object.keys(SB.weeks).map(Number).filter(w=>w<=end).forEach(w=>{const C=SB.weeks[w].filter(ok); if(!C.length)return;
+    rows.push({w,b:C.filter(c=>/bonus/i.test(c[2])).length,n:new Set(C.flatMap(c=>c[6].map(x=>SB.names[x[0]].replace(/[*~]+$/,"").toLowerCase()))).size,
+      e:C.reduce((a,c)=>a+c[6].length,0),nw:Object.values(I.wk).filter(W=>W[0]===w).length})});
+  const first=(rows.find(r=>r.b>0)||{}).w; if(!first)return "";
+  const by={}; rows.forEach(r=>by[r.w]=r);
+  const med=a=>{const s=a.slice().sort((x,y)=>x-y), m=s.length>>1; return s.length?(s.length%2?s[m]:(s[m-1]+s[m])/2):null};
+  rows.forEach(r=>{const near=[]; for(let y=r.w-4;y<=r.w+4;y++)if(y!==r.w&&by[y])near.push(by[y].n); const m=med(near); r.rel=m?r.n/m:null});
+  const G=[["Few bonus songs (0–2)",r=>r.b<=2],["Some (3–6)",r=>r.b>=3&&r.b<=6],["Many (7+)",r=>r.b>=7]];
+  const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null;
+  const table=(from,lab)=>{const R=rows.filter(r=>r.w>=from);
+    return `<h4>${lab} <small class="dim">Weeks ${from}–${end}</small></h4><table class="engt"><thead><tr><th></th><th>Weeks</th><th title="Players with a score that week">Players</th><th title="Each week's players compared with the median of the 4 weeks before and after it">Vs nearby weeks</th><th title="Scores per player that week">Scores each</th><th title="Players whose first week it was">New players</th></tr></thead><tbody>${
+      G.map(([g,f])=>{const L=R.filter(f); if(!L.length)return `<tr><th>${g}</th><td class="num">0</td><td class="num">–</td><td class="num">–</td><td class="num">–</td><td class="num">–</td></tr>`;
+        const rel=avg(L.map(r=>r.rel).filter(x=>x!=null)), d=rel!=null?Math.round((rel-1)*1000)/10:null;
+        return `<tr><th>${g}</th><td class="num">${L.length}</td><td class="num">${avg(L.map(r=>r.n)).toFixed(1)}</td><td class="num">${d==null?"–":(d>0?"+":"")+d.toFixed(1)+"%"}</td><td class="num">${avg(L.map(r=>r.e/r.n)).toFixed(1)}</td><td class="num">${avg(L.map(r=>r.nw)).toFixed(2)}</td></tr>`}).join("")}</tbody></table>`};
+  return `<div class="adm acctsec engsec"><h3>Bonus songs and participation</h3>
+    <p class="dim">Finished weeks grouped by how many bonus challenges they had, on top of the main challenges (12 a week since Week 650). <b>Vs nearby weeks</b> compares each week's players with the 4 weeks either side, so the championship growing or a quiet season isn't mistaken for the bonus songs' doing. <b>Scores each</b>: scores per player that week.</p>
+    ${end-103>first?table(end-103,"Last 2 years"):""}${table(first,"Since the first bonus song")}
+    <p class="dim">These show what went together, not why: song picks, seasons and other changes play a part too.</p></div>`}
 // the Friday post and the recruitment post remind you on their day: a badge on the profile button, the tab and the
 // section, from Friday (Saturday) in your own time until you copy the post that day
 const isCurHost=()=>{try{return !!hostIssueWeek()}catch(e){return false}};
