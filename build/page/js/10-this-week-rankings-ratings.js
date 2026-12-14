@@ -442,10 +442,11 @@ async function acctLoadWeek(){
   if(ACCT.weekLoading||!ACCT.sb)return; ACCT.weekLoading=true;   // one read at a time (each player card asks for them)
   const {data,error}=await ACCT.sb.from("votes_public").select("*"); // hidden ratings (removed claims) only reach admins, and never count
   ACCT.weekLoading=false; if(error)return;
-  const best={}, mine={}, rows={}, me=ACCT.claim&&ACCT.claim.player, voters={};
+  const best={}, mine={}, rows={}, me=ACCT.claim&&ACCT.claim.player, voters={}, rated={};
   (data||[]).forEach(v=>{
     if(v.hidden)return;
     (voters[v.week]=voters[v.week]||new Set()).add(v.player);   // who rated each week's songs (ratings a host put in for a player count as theirs)
+    {const R=rated[v.week]=rated[v.week]||{}, k=v.player.toLowerCase(); (R[k]=R[k]||new Set()).add(v.path+"|"+v.slot)}   // which of the week's cards each player rated
     const song=v.song||songAt(v.week,v.path,v.slot); if(!song)return;
     const k=arrP(v.week,v.path,v.slot)+"|"+acctSongKey(song), id=k+"|"+v.player;
     (rows[k+"|"+v.player]=rows[k+"|"+v.player]||[]).push({week:v.week,path:v.path,slot:v.slot});
@@ -453,7 +454,7 @@ async function acctLoadWeek(){
     if(!best[id]||String(v.updated_at)>String(best[id].t))best[id]={k,p:v.player,r:+v.rating,t:v.updated_at,o:v.own};
   });
   const S={}; Object.values(best).forEach(x=>(S[x.k]=S[x.k]||[]).push({p:x.p,r:x.r,o:x.o,t:x.t}));
-  ACCT.songs=S; ACCT.mine=mine; ACCT.rows=rows; ACCT.voters=voters; sbRenderSoon();
+  ACCT.songs=S; ACCT.mine=mine; ACCT.rows=rows; ACCT.voters=voters; ACCT.rated=rated; sbRenderSoon();
   {const t=document.querySelector(".acctdlg #hltext"), h=t&&t.closest(".hlbox"); if(h)h.outerHTML=hlSection()}   // the highlights thank the voters (only the Weekly highlights box: other boxes share its look, like the Friday post)
   if($("acct").open&&(ACCT.tab==="host"||ACCT.tab==="admin"))admRateRedraw();
   if($("acct").open&&ACCT.tab==="week"&&!ACCT.rateDrawn){ACCT.rateDrawn=true; try{acctDraw()}catch(e){console.error(e)}}

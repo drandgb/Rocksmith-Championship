@@ -115,7 +115,14 @@ function hlHostLeaders(w){const out=[], h=(WEEKS.find(x=>x[0]===w)||[])[2]; if(!
 const HL_VOTERS="\u0000voters", HL_PARTS={};
 function hlParts(w){const pre=typeof ML_PRE!=="undefined"&&ML_PRE&&ML_PRE.hl&&ML_PRE.hl[w], P=HL_PARTS[w]||(HL_PARTS[w]=pre||hlParts0(w)), V=ACCT.voters&&ACCT.voters[w];
   const line=V&&V.size?`🙏 **Thank you** to everyone who submitted their vote for the difficulty ratings of Week ${w}'s songs: ${[...V].sort((a,b)=>a.localeCompare(b,undefined,{sensitivity:"base"})).map(n=>"@"+n).join(", ")}`:null;
-  return P.map(g=>g.flatMap(x=>x===HL_VOTERS?(line?[line]:[]):[x])).filter(g=>g.length)}
+  // how many of the week's players rated at least one of the songs they played, and how many rated every one
+  const share=V&&V.size?hlRatedShare(w):null;
+  return P.map(g=>g.flatMap(x=>x===HL_VOTERS?(line?[line].concat(share?[share]:[]):[]):[x])).filter(g=>g.length)}
+function hlRatedShare(w){const R=(ACCT.rated||{})[w]||{}, cards={};
+  (SB.weeks[w]||[]).forEach(c=>{if(!c[3]||/^n\/a$/i.test(c[3]))return; c[6].forEach(x=>{const k=SB.names[x[0]].replace(/[*~]+$/,"").toLowerCase(); (cards[k]=cards[k]||[]).push(c[0]+"|"+c[1])})});
+  const ks=Object.keys(cards), n=ks.length; if(!n)return null;
+  const some=ks.filter(k=>R[k]&&cards[k].some(x=>R[k].has(x))).length, all=ks.filter(k=>R[k]&&cards[k].every(x=>R[k].has(x))).length, pc=x=>Math.round(x/n*100)+"%";
+  return `📝 **${pc(some)} of players** (${some} of ${n}) rated at least one song they played, and **${pc(all)}** (${all}) rated every song they played`}
 function hlText(w){return hlParts(w).map(g=>g.join("\n").replace(/\*\*/g,"")).join("\n\n")}
 function hlHtml(w){return hlParts(w).flat().map(x=>`<p>${esc(x).replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>")}</p>`).join("")}   // every line its own paragraph, so the forum editor can turn each @name into a tag
 let HL_WINW=null;   // each player's weeks with a win, for "Back on top"
@@ -126,6 +133,9 @@ function hlParts0(w){eloBuild(); const I=sbIx(), L=[], G1=[], G2=[], G2b=[], G3=
   // players away for the same number of weeks share one "(after N weeks away)", after the last of them
   const bk=hmBack(w), aw=[...new Set(bk.map(x=>x.away))], back=aw.map(n=>`${both(bk.filter(x=>x.away===n).map(x=>"@"+x.n))} (after ${n} week${n===1?"":"s"} away)`);
   if(back.length)G1.push(`🎟️ **Welcome back** to the championship, ${both(back)}!`);
+  // players away for the last 4 weeks (last played in Week w-4): invite them back (moved here from Messages for players).
+  // hmLapsed(w+1) is that list: the week after their 4th week away, so each player shows in one week's highlights
+  {const lp=hmLapsed(w+1).map(x=>"@"+x.n); if(lp.length)G1.push(`💭 **We miss you**, ${both(lp)}! We haven't seen you in the championship for ${HM_LAPSED} weeks. How have you been? We'd love to have you back 🎸`)}
   const ups=(WR.ups||[]).filter(u=>u[4]===w&&LVI.indexOf(u[3])>LVI.indexOf(u[2])).map(u=>`@${u[0]} (${PATHS[u[1]]} ${TIER_NAME[u[2]]||u[2]} → ${TIER_NAME[u[3]]||u[3]})`); if(ups.length)G1.push(`⬆️ **Rank-ups**: ${ups.join(", ")}`);
   // firsts: a medal collected for the first time ever this week, other than the ones the Host tab's player messages already cover
   const gains=[];   // every medal count that went up this week: who, which kind, the new total and how many were added

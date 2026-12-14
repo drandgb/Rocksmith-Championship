@@ -135,7 +135,7 @@ let HM_N={k:"",n:0};
 // (the section is in the Host tab: this week's host and admins)
 function hmUnsentN(){try{if(!((isCurHost()||ACCT.admin)&&hostTab()))return 0; const w=hmWeeks()[0]; if(!w)return 0; hmImpLoad(); const P=hmImpPosted()[w]||{}, k=w+"|"+Object.keys(P).length+"|"+(HM_IMP.t||0);
   if(HM_N.k===k)return HM_N.n; const sent=hmSentFn(w,P);
-  const J=[...hmJoin(hmWelcome(w),sent),...hmAlso(w,P),...hmUpClass(w,sent),...hmJoin(hmBack(w),sent),...hmJoin(hmLapsed(w),sent)];   // (milestones are in Weekly highlights now)
+  const J=[...hmJoin(hmWelcome(w),sent),...hmAlso(w,P),...hmUpClass(w,sent),...hmJoin(hmBack(w),sent)];   // (players missing for 4 weeks are in Weekly highlights now)   // (milestones are in Weekly highlights now)
   const n=J.filter(x=>!(x.parts||[x.t]).every(sent)).length;
   HM_N={k,n}; return n}catch(e){return 0}}
 const hmBadge=()=>{if(hmImpWait())return ""; const n=hmUnsentN(); return n?`<span class="nbadge nbemo" data-bk="hm" title="${n} message${n===1?"":"s"} for players not sent yet this week">💬</span>`:""};
@@ -151,7 +151,7 @@ function hmSection(){const ws=hmWeeks(); if(!ws.length)return ""; const w=ACCT.h
   const WT=Object.fromEntries(W.map(x=>[x.t,x])), inList=n=>!!PLAYERS.find(p=>p[0].toLowerCase()===n.toLowerCase())||HM_ADD.done.has(n.toLowerCase());
   const who=x=>(x.parts||[x.t]).map(t=>WT[t]).filter(y=>y&&y.c), addBtn=x=>{const P=who(x); if(!P.length||!hostRunOk())return ""; const todo=P.filter(y=>!inList(y.n));
     return todo.length?`<button type="button" class="btn ghost hmaddb" data-hmadd="${w}" data-hmwho="${esc(JSON.stringify(todo.map(y=>({n:y.n,c:y.c}))))}" title="Add ${esc(andList(todo.map(y=>y.n)))} to PlayersList with ${todo.length===1?"this class":"these classes"}, then format the player names in Week ${w}"${HM_ADD.busy?" disabled":""}>Add</button>`:`<button type="button" class="btn ghost hmaddb" disabled title="In PlayersList">Added ✓</button>`};
-  const allNew=W.filter(y=>y.c&&!inList(y.n)), allMsgs=[...Wj,...hmAlso(w,P),...hmUpClass(w,sent),...Bj,...hmJoin(hmLapsed(w),sent)], unsentKeys=allMsgs.filter(x=>!(x.parts||[x.t]).every(sent)).flatMap(x=>[x.t,...(x.parts||[])]);
+  const allNew=W.filter(y=>y.c&&!inList(y.n)), allMsgs=[...Wj,...hmAlso(w,P),...hmUpClass(w,sent),...Bj], unsentKeys=allMsgs.filter(x=>!(x.parts||[x.t]).every(sent)).flatMap(x=>[x.t,...(x.parts||[])]);
   const nU=hmUnsentN();
   return `<div class="acctsec hmsec"><h3>Messages for players${nU?`<span class="nbadge tybadge" title="${nU} message${nU===1?"":"s"} not sent yet in Week ${ws[0]}">${nU}</span>`:""} <select class="hlsel" data-hmweek>${ws.map(x=>`<option value="${x}"${x===w?" selected":""}>Week ${x}</option>`).join("")}</select></h3>
     <p class="dim">Ready to copy into a forum reply or message.${w>DATA_WEEK?" This week is still running, so medals can still change.":""}</p>
@@ -163,7 +163,6 @@ function hmSection(){const ws=hmWeeks(); if(!ws.length)return ""; const w=ACCT.h
       const ch=hostRunOk()?`<button type="button" class="btn ghost hmaddb" data-hmcls="${w}" data-hmwho="${esc(JSON.stringify({n:x.n,pi:x.pi,L:x.L,cur:x.cur}))}"${done||HM_ADD.busy?" disabled":""} title="${done?"Changed in PlayersList":`Change ${esc(x.n)}'s ${PATHS[x.pi]} class in PlayersList from ${TIER_NAME[x.cur]} to ${TIER_NAME[x.L]}, then format the player names in Week ${w}`}">${done?"Changed ✓":"Change"}</button>`:"";
       return row(x.t,`${PATHS[x.pi]}: ${TIER_NAME[x.cur]} → ${TIER_NAME[x.L]}`,null,ch)}).join("")}</ul>`})()}
     <h4>🔁 Welcome back</h4>${B.length?`<ul class="hml">${Bj.map(x=>row(x.t,`${x.away} weeks away${x.many?` · ${x.many} players`:""}`,x.parts)).join("")}</ul>`:`<p class="dim">Nobody back from a break in Week ${w}.</p>`}
-    ${(()=>{const Lp=hmLapsed(w); return `<h4>💭 Missing for ${HM_LAPSED} weeks</h4>${Lp.length?`<ul class="hml">${hmJoin(Lp,sent).map(x=>row(x.t,`last played Week ${x.last}${x.many?` · ${x.many} players`:""}`,x.parts)).join("")}</ul>`:`<p class="dim">Nobody has been away for ${HM_LAPSED} weeks since Week ${w-HM_LAPSED-1}.</p>`}`})()}
     ${allMsgs.length?`<div class="hmall">${allNew.length&&hostRunOk()?`<button type="button" class="btn ghost" data-hmadd="${w}" data-hmwho="${esc(JSON.stringify(allNew.map(y=>({n:y.n,c:y.c}))))}"${HM_ADD.busy?" disabled":""}>Add all</button>`:""}<button type="button" class="btn ghost" data-hmcopy="${esc(allMsgs.map(x=>x.t).join("\n\n"))}">Copy all</button><button type="button" class="btn ghost" data-hmsentall="${w}" data-hmkeys="${esc(JSON.stringify(unsentKeys))}"${unsentKeys.length?"":" disabled"}>${unsentKeys.length?"Sent all":"All sent ✓"}</button></div>`:""}
     ${HM_ADD.res?`<p class="${HM_ADD.res.ok?"fetchok":"fetcherr"} hmaddres">${esc(HM_ADD.res.msg)}</p>`:""}</div>`}
 // every player's first week, newest first, folded under Welcome new players
