@@ -353,9 +353,14 @@ function hrIndex(){if(HR_INDEX)return HR_INDEX; const I={}, add=(k,x)=>(I[k]=I[k
   return HR_INDEX=I}
 function hostRatingsOf(p,song){
   const out=(hrIndex()[p+"|"+acctSongKey(song)]||[]).slice();
-  // a multi-week God run counts once, with the initial rating of its most recent week
-  const god=new Set(out.filter(x=>x.t==="G").map(x=>x.w));
-  return out.filter(x=>!(x.t==="G"&&god.has(x.w+1))).sort((a,b)=>b.w-a.w);
+  // a multi-week God run counts once, with its first week's host rating: the later weeks only carry it over (their
+  // sheet rating is a copy, so it isn't their host's rating). That host rating gives way, as any does, when its host
+  // rates the song on the website
+  // (the run's first week that has a rating: some old runs only got theirs in a later week)
+  const has=x=>x.d!=null&&x.d>0, god=out.filter(x=>x.t==="G").sort((a,b)=>a.w-b.w), keep=new Set(); let run=[];
+  const end=()=>{if(run.length)keep.add(run.find(has)||run[0]); run=[]};
+  god.forEach(x=>{if(run.length&&x.w!==run[run.length-1].w+1)end(); run.push(x)}); end();
+  return out.filter(x=>x.t!=="G"||keep.has(x)).sort((a,b)=>b.w-a.w);
 }
 // The rating shown for a song on a path: the average of the hosts' initial ratings and the players' ratings.
 // Each host counts once (their most recent initial rating for the song), a multi-week God run counts once,

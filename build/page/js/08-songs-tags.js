@@ -86,10 +86,13 @@ function renderSongs(){$("view-songs").classList.toggle("noanim",SONGS_QUIET); S
   // merge spelling/case variants of the same band or song under the most common spelling
   const canon=(key)=>{const cnt={};cards.forEach(c=>{const k=c[key].toLowerCase().replace(/^the /,'').replace(/\s+/g,' ').trim();(cnt[k]=cnt[k]||{})[c[key]]=(cnt[k][c[key]]||0)+1});const best={};Object.entries(cnt).forEach(([k,v])=>best[k]=Object.entries(v).sort((a,b)=>b[1]-a[1])[0][0]);cards.forEach(c=>c[key]=best[c[key].toLowerCase().replace(/^the /,'').replace(/\s+/g,' ').trim()])};
   canon('artist'); cards.forEach(c=>c.song=c.artist+' - '+c.title); canon('song');
-  // a God challenge that runs several weeks in a row has one initial rating: the run's most recent week.
-  // The earlier weeks of the run are marked cont and left out of rating counts and averages.
-  {const g=new Set(cards.filter(c=>c.card==="G").map(c=>c.p+"|"+acctSongKey(c.song)+"|"+c.w));
-   cards.forEach(c=>{c.cont=c.card==="G"&&g.has(c.p+"|"+acctSongKey(c.song)+"|"+(c.w+1))});}
+  // a God challenge that runs several weeks in a row has one initial rating: the run's first week (the later weeks
+  // only carry it over). The later weeks of the run are marked cont and left out of rating counts and averages.
+  // (the run's first week that has a rating: some old runs only got theirs in a later week)
+  {const runs={}; cards.filter(c=>c.card==="G").sort((a,b)=>a.w-b.w).forEach(c=>{const k=c.p+"|"+acctSongKey(c.song), R=runs[k]=runs[k]||[], r=R[R.length-1];
+     if(r&&r[r.length-1].w===c.w-1)r.push(c); else R.push([c])});
+   cards.forEach(c=>{if(c.card==="G")c.cont=true});
+   Object.values(runs).forEach(R=>R.forEach(r=>{(r.find(c=>c.diff!=null&&c.diff>0)||r[0]).cont=false}));}
   const scored=cards.filter(c=>c.n!=null);
   songCards=cards;
   setTimeout(()=>{try{renderSongLookup()}catch(e){console.error(e)}},0);
