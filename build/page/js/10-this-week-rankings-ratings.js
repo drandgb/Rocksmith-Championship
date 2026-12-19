@@ -536,11 +536,11 @@ function hmClasses(w){const C={}; (SB.weeks[w]||[]).forEach(c=>{const L=cardLv(c
 const andList=xs=>xs.length<2?xs.join(""):xs.slice(0,-1).join(", ")+" and "+xs[xs.length-1];
 function hmWelcome(w){const byName=Object.fromEntries(PLAYERS.map(p=>[p[0].toLowerCase(),p])), C=hmClasses(w), live=w>DATA_WEEK;
   return Object.keys(C).filter(n=>{const p=byName[n.toLowerCase()]; return live?(!p||p[1]===w):(p&&p[1]===w)}).sort((a,b)=>a.localeCompare(b)).map(n=>{const x=C[n], cls=Object.entries(x.p).sort((a,b)=>a[0]-b[0]).map(([pi,L])=>`${TIER_NAME[L]} ${PATHS[pi]}`);
-    return {n,c:cls.length?[0,1,2].map(pi=>x.p[pi]||""):null,t:cls.length?`Welcome to the championship @${n}, you have been placed in **${andList(cls)}**. Let us know if you prefer to be placed in a different difficulty bracket. 👋`
-      :`Welcome to the championship @${n}! You're playing as a FreeBird for now. Let us know which difficulty bracket you'd like to be placed in. 👋`}})}
+    return {n,c:cls.length?[0,1,2].map(pi=>x.p[pi]||""):null,t:cls.length?`Welcome to the championship @${n} 👋, you have been placed in **${andList(cls)}**. Let us know if you prefer to be placed in a different difficulty bracket.`
+      :`Welcome to the championship @${n} 👋! You're playing as a FreeBird for now. Let us know which difficulty bracket you'd like to be placed in.`}})}
 // a player's welcome counts as sent once any version of it was (their classes can change during the week); the paths each
 // sent version named (from the saved sent marks): lowercased name -> Set of paths
-function hmWelCov(P){const cov={}; Object.keys(P).forEach(k=>{const m=/^sent\|welcome to the championship @(.+?), you have been placed in (.+?)\. let us/.exec(k); if(!m)return;
+function hmWelCov(P){const cov={}; Object.keys(P).forEach(k=>{const m=/^sent\|welcome to the championship @(.+?)(?: 👋)?, you have been placed in (.+?)\. let us/.exec(k); if(!m)return;
   const S=cov[m[1]]=cov[m[1]]||new Set(); m[2].split(/, | and /).forEach(x=>{const i=["lead","rhythm","bass"].indexOf(x.trim().split(" ").pop()); if(i>=0)S.add(i)})}); return cov}
 function hmSentFn(w,P){const base=t=>hmIsSent(P,t), cov=hmWelCov(P), WT={}; hmWelcome(w).forEach(x=>WT[x.t]=x); return t=>base(t)||!!(WT[t]&&cov[WT[t].n.toLowerCase()])}
 // a follow-up for paths a player's sent welcome didn't name (they played another path later in the week)

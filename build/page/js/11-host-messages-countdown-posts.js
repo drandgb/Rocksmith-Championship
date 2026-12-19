@@ -204,7 +204,13 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-hmsentall]
 function postLogSection(){try{hmImpLoad()}catch(e){}
   return `<div class="adm acctsec postlogs"><h3>Posted log</h3>${HM_IMP.st===false?`<p class="dim">Not set up yet: run build/supabase/improve_posted.sql in Supabase.</p>`:hlPostLog()}</div>`}
 document.addEventListener("change",e=>{const s=e.target.closest("[data-hmweek]"); if(!s)return; ACCT.hmWeek=+s.value; const el=document.querySelector(".acctdlg .hmsec:not(.hmhost)"); if(el)el.outerHTML=hmSection(); const eh=document.querySelector(".acctdlg .hmhost"); if(eh)eh.outerHTML=hostMsgSection()});
-document.addEventListener("click",e=>{const b=e.target.closest("[data-hmcopy]"); if(!b)return; const lab=b.dataset.lab||(b.dataset.lab=b.textContent); try{navigator.clipboard.writeText(b.dataset.hmcopy).then(()=>{b.textContent="Copied ✓";
+// copied for the forum: real bold (the forum's editor takes **…** as plain text), each line its own paragraph so the editor
+// turns each @name into a tag; the plain-text copy has the ** taken out
+function hmClip(t){const plain=t.replace(/\*\*(.+?)\*\*/g,"$1");
+  try{if(window.ClipboardItem&&navigator.clipboard.write){const html=t.split(/\n/).map(x=>`<p>${x?esc(x).replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>"):"<br>"}</p>`).join("");
+    return navigator.clipboard.write([new ClipboardItem({"text/html":new Blob([html],{type:"text/html"}),"text/plain":new Blob([plain],{type:"text/plain"})})]).catch(()=>navigator.clipboard.writeText(plain))}}catch(e){}
+  return navigator.clipboard.writeText(plain)}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-hmcopy]"); if(!b)return; const lab=b.dataset.lab||(b.dataset.lab=b.textContent); try{hmClip(b.dataset.hmcopy).then(()=>{b.textContent="Copied ✓";
   const im=b.dataset.hmimp; if(im){const i=im.indexOf("|"); hmImpMark(+im.slice(0,i),JSON.parse(im.slice(i+1)))}   // a big improvement: remembered, so the next one is new
   setTimeout(()=>{b.textContent=lab; if(im)hmRedraw()},1500)})}catch(err){}});
 // ---------- week close countdown (set in the Host tab by the next week's host, who closes the week, or an admin; week_close.sql) ----------
